@@ -6,6 +6,10 @@
 
 `index.html` をブラウザーで開きます。インストールや外部サービスへのアカウント登録は不要です。GitHub Pages から公開する場合も、静的ファイルとして動作します。
 
+## GitHub Pages
+
+リポジトリの **Settings → Pages → Build and deployment → Source** を **GitHub Actions** に設定してください。以後、`main` ブランチのアプリまたは設計書が更新されると、Pagesへ自動デプロイします。デプロイ先は `https://libertyyoshida-sudo.github.io/financial/` です。
+
 ## 主な機能
 
 - 会社ごとの複数期データ管理
