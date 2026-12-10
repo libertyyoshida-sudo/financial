@@ -236,6 +236,28 @@
     .spar-approach-table :is(th,td){text-align:left;vertical-align:top;white-space:normal;overflow-wrap:anywhere}
     .spar-approach-table th:first-child{width:19%}
     .spar-approach-table td p{margin:3px 0 0;white-space:pre-wrap}
+
+    .study-tabs,.study-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .study-tabs{margin:0 0 14px}
+    .study-tabs .btn[aria-pressed=true],.study-list .btn[aria-current=true]{background:var(--mint);border-color:var(--green);color:var(--green)}
+    .study-layout{display:grid;grid-template-columns:minmax(210px,275px) minmax(0,1fr);gap:15px;align-items:start}
+    .study-layout .field+.field{margin-top:8px}.study-layout .field select{width:100%}
+    .study-note{margin:9px 0;line-height:1.65}
+    .study-list,.study-sources{display:grid;gap:6px}.study-list button{text-align:left}
+    .study-sources{margin-top:12px}.study-sources a{color:var(--green);font-size:12px}
+    .study-lesson h2{font-size:20px;margin:0 0 12px;scroll-margin-top:82px}
+    .study-lesson h3{font-size:14px;margin:12px 0 5px}
+    .study-lesson p{line-height:1.65;margin:6px 0}
+    .study-phrase,.study-practice,.study-quiz{padding:12px;margin-bottom:13px;border:1px solid var(--line);border-radius:10px;overflow-wrap:anywhere}
+    .study-phrase{background:var(--mint)}.study-phrase [lang]{font-size:24px;font-weight:750}
+    .study-phrase [dir=rtl]{text-align:right}
+    .study-practice{background:var(--paper)}
+    .study-choices{display:grid;gap:6px;margin:10px 0}
+    .study-choices .btn{text-align:left;justify-content:flex-start;white-space:normal}
+    .study-choices .btn[data-answer=right]{color:var(--green);border-color:var(--green);background:var(--mint)}
+    .study-choices .btn[data-answer=wrong]{color:var(--red);border-color:var(--red);background:var(--red-bg)}
+    .study-actions button:disabled{opacity:.55;cursor:default}
+    @media(max-width:760px){.study-layout{grid-template-columns:1fr}.study-list{grid-template-columns:repeat(2,minmax(0,1fr))}.study-lesson h2{font-size:18px}}
   </style>
 </head>
 <body>
@@ -254,6 +276,7 @@
     <button class="nav-item" data-page="grant"><span class="nav-icon" aria-hidden="true">◇</span>助成金を探す</button>
     <button class="nav-item" data-page="strategy"><span class="nav-icon" aria-hidden="true">▥</span>中期経営計画</button>
     <button class="nav-item" data-page="pitch"><span class="nav-icon" aria-hidden="true">▱</span>ピッチ資料を作る</button>
+    <button class="nav-item" data-page="learning"><span class="nav-icon" aria-hidden="true">▤</span>学習</button>
     <div class="sidebar-bottom"><span class="local-dot"></span>この端末にデータを保存中<br><span style="padding-left:13px">外部サーバーへ送信しません</span></div>
   </aside>
   <main class="main">
@@ -666,6 +689,39 @@
         </section>
 
       </section>
+
+      <section class="page" id="learningPage" aria-labelledby="learningHeading">
+        <header class="page-head"><div>
+          <h1 id="learningHeading">学習</h1>
+          <p class="subtitle">語学・AI・ITを、会話例と実務の題材で学びます。</p>
+        </div></header>
+        <nav class="study-tabs" aria-label="学習分野">
+          <button class="btn" type="button" data-study-area="language">多言語</button>
+          <button class="btn" type="button" data-study-area="ai">AI資格・実務</button>
+          <button class="btn" type="button" data-study-area="it">IT資格・技術</button>
+        </nav>
+        <div class="study-layout">
+          <aside class="card form-card" aria-label="学ぶ内容を選ぶ">
+            <div id="studyLanguageFilters">
+              <div class="field"><label for="studyLanguage">言語</label><select id="studyLanguage"></select></div>
+              <div class="field"><label for="studyContext">場面</label><select id="studyContext"></select></div>
+            </div>
+            <div class="field" id="studyTrackWrap" hidden><label for="studyTrack">コース</label><select id="studyTrack"></select></div>
+            <p class="subtitle study-note" id="studyIntro"></p>
+            <p class="subtitle study-note" id="studyProgress" role="status"></p>
+            <div class="study-list" id="studyList"></div>
+            <div class="study-sources" id="studySources"></div>
+          </aside>
+          <article class="card form-card study-lesson" aria-labelledby="studyLessonTitle">
+            <h2 id="studyLessonTitle" tabindex="-1"></h2>
+            <div id="studyLessonBody"></div>
+            <div class="study-actions">
+              <button type="button" class="btn" id="studyPrevious">前のレッスン</button>
+              <button type="button" class="btn" id="studyNext">次のレッスン</button>
+            </div>
+          </article>
+        </div>
+      </section>
   </main>
 </div>
 
@@ -800,7 +856,7 @@
   function renderReport(){const c=activeCompany(),p=currentPeriod(),m=metrics(p),warnings=dataWarnings(p);$('reportCompany').textContent=c.name;$('reportPeriod').textContent=`${periodLabel(p)} · ${p.basis||'区分未設定'} · ${unitOf(p)} · ${p.months||'—'}か月`;$('reportDate').textContent=`作成日：${new Date().toLocaleDateString('ja-JP')}`;const top=[['流動比率',ratio(m.currentRatio)],['当座比率',ratio(m.quickRatio)],['純資産比率（近似）',ratio(m.equityRatio)],['固定長期適合率',ratio(m.fixedLongRatio)],['営業利益率',ratio(m.operatingMargin)],['有利子負債返済年数（参考）',m.debtYears===null?'—':m.debtYears.toFixed(1)+'年']];$('reportContent').innerHTML=`<div class="report-block"><h3>主要指標</h3><div class="table-wrap"><table class="period-table"><thead><tr><th>指標</th><th>分析値</th><th>計算根拠</th></tr></thead><tbody>${top.map(([n,v])=>{const d=metricDefs.find(x=>x.name===n);return `<tr><td>${n}</td><td>${v}</td><td>${d?.source||'—'}</td></tr>`;}).join('')}</tbody></table></div></div><div class="report-block"><h3>確認ポイント</h3><ul>${warnings.map(x=>`<li><b>${x.title}：</b>${x.copy}</li>`).join('')}</ul></div><div class="report-block"><h3>分析上の前提</h3><p>純資産合計を自己資本の近似として使用しています。有利子負債は短期借入金、1年以内返済予定の長期借入金、長期借入金、社債の合計です。未入力項目や決算期の違いにより、指標を算出できない場合があります。</p><p>注意基準は一律の健全性判定ではありません。業種、季節性、会計方針、資金調達環境、将来の返済予定と合わせて確認してください。</p></div><div class="callout">本レポートは、入力された決算書データの整理と確認を支援する参考分析です。信用格付け、融資審査、税務・会計上の結論、将来の返済可能性を示すものではありません。</div>`;}
   function renderThresholds(){const defs=[['currentRatio','流動比率の注意値（%）'],['equityRatio','純資産比率の注意値（%）'],['fixedLongRatio','固定長期適合率の注意値（%）'],['debtYears','返済年数の注意値（年）']],t=activeCompany().thresholds||defaultThresholds;$('thresholdFields').innerHTML=defs.map(([key,label])=>`<div class="field"><label for="threshold-${key}">${label}</label><input id="threshold-${key}" type="number" min="0" step="1" value="${t[key]}"></div>`).join('');}
   function renderDashboard(){renderEdinetSource();renderTaxProfile();$('demoNotice').hidden=!activeCompany().isDemo;renderCompanySelect();renderKpis();renderMetrics();renderInsights();renderSummary();renderChart();renderReport();updateChatContext();}
-  function page(name){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));const isAid=name==='subsidy'||name==='grant';$(isAid?'aidPage':name+'Page').classList.add('active');document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.page===name));$('crumbLabel').textContent={overview:'ダッシュボード',statements:'決算書を入力',report:'まとめレポート',tax:'税務・税金試算',edinet:'EDINET企業分析',sole:'個人事業の学習',knowledge:'会計・税務ノウハウ',subsidy:'補助金を探す',grant:'助成金を探す',strategy:'中期経営計画',pitch:'ピッチ資料を作る'}[name];if(isAid)showAidSearch(name);if(name!=='pitch' && practice?.startAt!=null){stopPracticeClock();renderPracticeSlide();}if(name==='statements')renderInput();if(name==='report')renderReport();$('sidebar').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'});}
+  function page(name){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));const isAid=name==='subsidy'||name==='grant';$(isAid?'aidPage':name+'Page').classList.add('active');document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.page===name));$('crumbLabel').textContent={overview:'ダッシュボード',statements:'決算書を入力',report:'まとめレポート',tax:'税務・税金試算',edinet:'EDINET企業分析',sole:'個人事業の学習',knowledge:'会計・税務ノウハウ',subsidy:'補助金を探す',grant:'助成金を探す',strategy:'中期経営計画',pitch:'ピッチ資料を作る',learning:'学習'}[name];if(isAid)showAidSearch(name);if(name!=='pitch' && practice?.startAt!=null){stopPracticeClock();renderPracticeSlide();}if(name==='statements')renderInput();if(name==='report')renderReport();$('sidebar').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'});}
   function toCsv(rows){return rows.map(row=>row.map(v=>{const s=String(v??'');return /[",\n\r]/.test(s)?`"${s.replace(/"/g,'""')}"`:s;}).join(',')).join('\r\n');}
   function download(name,text,type='text/csv;charset=utf-8'){const blob=new Blob(['\ufeff',text],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),500);}
   const csvKeys=['period','months','unit','basis','industry',...fields.bs.map(f=>f.key),...fields.pl.map(f=>f.key),...fields.cf.map(f=>f.key)];
@@ -4412,7 +4468,288 @@
     anchor.remove();
     setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
-  renderThresholds();bind();bindFinanceChat();bindTaxTools();bindEdinet();bindSole();bindKnowledge();bindAid();bindStrategy();renderDashboard();renderInput();save();
+
+  const studyLanguages = {
+    en:['英語','en-US'], zh:['中国語（簡体字）','zh-CN'], fr:['フランス語','fr-FR'],
+    es:['スペイン語','es-ES'], ar:['アラビア語（現代標準）','ar']
+  };
+  const studyContexts={daily:'日常会話',business:'ビジネス会話',accounting:'会計用語'};
+  // Each card uses Japanese, English, Simplified Chinese, French, Spanish and Modern Standard Arabic.
+  const studyPhraseGroups = {
+    daily:[
+      ['こんにちは。はじめまして。','Hello. Nice to meet you.','您好，很高兴认识您。','Bonjour, enchanté de faire votre connaissance.','Hola, mucho gusto.','مرحبًا، تشرفت بلقائك.','初対面のあいさつ。丁寧な場面でも使えます。'],
+      ['駅はどこですか？','Where is the station?','车站在哪里？','Où est la gare ?','¿Dónde está la estación?','أين تقع المحطة؟','行き先を別の場所に置き換えて練習しましょう。'],
+      ['もう一度言っていただけますか？','Could you say that again?','您能再说一遍吗？','Pourriez-vous répéter ?','¿Podría repetirlo?','هل يمكنك أن تقول ذلك مرة أخرى؟','聞き取れなかったときに丁寧に聞き返す表現です。'],
+      ['これはいくらですか？','How much is this?','这个多少钱？','Combien ça coûte ?','¿Cuánto cuesta esto?','كم سعر هذا؟','品物を示しながら値段を尋ねます。'],
+      ['予約しています。','I have a reservation.','我有预订。','J’ai une réservation.','Tengo una reserva.','لدي حجز.','ホテルやレストランで。次に予約名を伝えます。'],
+      ['カードで支払えますか？','Can I pay by card?','可以刷卡吗？','Puis-je payer par carte ?','¿Puedo pagar con tarjeta?','هل يمكنني الدفع بالبطاقة؟','支払い方法を確認します。カード・現金などの言い換えも練習できます。']
+    ],
+    business:[
+      ['お時間をいただき、ありがとうございます。','Thank you for your time.','感谢您抽出时间。','Merci de m’avoir accordé du temps.','Gracias por su tiempo.','أشكركم على وقتكم.','面談や打ち合わせの冒頭・末尾に使えます。'],
+      ['来週、打ち合わせを設定できますか？','Could we schedule a meeting next week?','我们可以安排下周开会吗？','Pourrions-nous fixer une réunion la semaine prochaine ?','¿Podríamos programar una reunión la próxima semana?','هل يمكننا تحديد موعد لاجتماع الأسبوع المقبل؟','打ち合わせの候補を出す表現です。続けて日付と時刻を提案しましょう。'],
+      ['お見積もりをお送りいただけますか？','Could you send us a quote?','可以给我们发一份报价单吗？','Pourriez-vous nous envoyer un devis ?','¿Podría enviarnos un presupuesto?','هل يمكنكم إرسال عرض سعر إلينا؟','金額・内訳・有効期限を確認する場面です。'],
+      ['納期をご確認いただけますか？','Could you confirm the delivery date?','请问您能确认交付日期吗？','Pourriez-vous confirmer la date de livraison ?','¿Podría confirmar la fecha de entrega?','هل يمكنكم تأكيد موعد التسليم؟','日付が伝わったら、時差や営業日も確認しましょう。'],
+      ['議事録をお送りします。','I’ll send you the meeting minutes.','我会把会议纪要发给您。','Je vous enverrai le compte rendu de la réunion.','Le enviaré el acta de la reunión.','سأرسل إليكم محضر الاجتماع.','会議後の連絡。英語の minutes はここでは「議事録」です。'],
+      ['社内で確認して、ご連絡します。','We’ll check internally and get back to you.','我们会在内部确认后回复您。','Nous allons vérifier en interne et revenir vers vous.','Lo revisaremos internamente y le responderemos.','سنتحقق من الأمر داخليًا ونرد عليكم.','その場で回答できないときに使えます。返答予定日を添えると明確です。']
+    ],
+    accounting:[
+      ['貸借対照表','balance sheet','资产负债表','bilan','balance general','الميزانية العمومية','ある時点の資産・負債・純資産を示す表です。'],
+      ['損益計算書','income statement','利润表','compte de résultat','estado de resultados','قائمة الدخل','一定期間の収益・費用と利益を示す表です。'],
+      ['キャッシュ・フロー計算書','cash flow statement','现金流量表','tableau des flux de trésorerie','estado de flujos de efectivo','قائمة التدفقات النقدية','一定期間の現金・現金同等物の増減を示します。'],
+      ['営業利益','operating profit','营业利润','résultat d’exploitation','resultado operativo','الربح التشغيلي','営業活動から得た利益を表します。会計基準や資料の定義も確認しましょう。'],
+      ['売掛金（営業債権）','trade receivables','应收账款','créances clients','cuentas por cobrar comerciales','الذمم المدينة التجارية','商品・サービスを売上計上し、まだ回収していない金額です。'],
+      ['買掛金（営業債務）','trade payables','应付账款','dettes fournisseurs','cuentas por pagar comerciales','الذمم الدائنة التجارية','仕入先に、商品やサービスの代金をまだ支払っていない金額です。'],
+      ['減価償却（有形固定資産）','depreciation','折旧','amortissement des immobilisations corporelles','depreciación','إهلاك الأصول الملموسة','有形固定資産の償却対象額を使用期間に配分する考え方です。'],
+      ['請求書','invoice','发票','facture','factura','فاتورة','取引の明細と請求額を示す書類。中国語の「发票」には税務上の所定書類を指す用法もあります。']
+    ]
+  };
+
+  const studyIpa='https://www.ipa.go.jp/shiken/syllabus/gaiyou.html';
+  // Lessons contain a concept, a practice task, an original question and a worked explanation.
+  const studyTracks={
+    jdla:{area:'ai',name:'G検定レベル',description:'機械学習・ディープラーニングの原理、評価、社会実装を学ぶ。',links:[['JDLAの試験概要・シラバス','https://www.jdla.org/certificate/general/']],lessons:[
+      ['AI・機械学習・深層学習','AIは広い概念です。機械学習はデータから規則性を学ぶ手法群で、その中に多層ニューラルネットワークを使う深層学習があります。','仕訳ルールによる分類と、過去の仕訳から学ぶ分類を区別する。','教師あり学習の例は？',['過去の明細と正解科目から科目を予測する','明細を正解ラベルなしで分類群に分ける','全明細に同じ科目を付ける'],'正解科目が教師ラベルです。ラベルなしのグループ化は教師なし学習の例です。'],
+      ['教師なし学習・強化学習','教師なし学習はラベルなしのデータ構造を探します。強化学習では、行動と報酬を通じて長期的な成果が高まる方策を学びます。','顧客のグループ化と、在庫発注方策を報酬で改善する課題を比べる。','強化学習に直接関わるのは？',['行動に対する報酬','全データの正解ラベル','データベースの主キー'],'報酬は望ましい行動を学ぶための信号です。'],
+      ['ニューラルネットワークと最適化','層で入力を変換し、損失が小さくなるよう重みを調整します。誤差逆伝播は各重みの勾配を求めるために使われます。','学習率が大きすぎる場合に起きそうなことを説明する。','活性化関数の主な役割は？',['非線形な関係を表現できるようにする','学習データを完全に暗号化する','モデルの計算を必ずゼロにする'],'非線形な層を組み合わせることで、線形の変換だけでは表せない関係を学べます。'],
+      ['過学習・汎化とデータ分割','学習データだけに合いすぎると未知データで性能が落ちます。検証用でモデル設定を調整し、テスト用で最終評価します。','過去月を学習、後続月を評価に使い、未来の情報が混じらないか確認する。','過学習を疑う結果は？',['学習精度が高い一方、検証精度が低い','学習精度と検証精度が同程度に高い','学習・検証のデータを先に分けた'],'学習データと未知データの性能差が大きい場合、過学習を疑います。'],
+      ['分類評価と混同行列','適合率は陽性と判定した中の正解割合。再現率は実際の陽性のうち検出できた割合です。F1は両者の調和平均です。','不正の見逃しを減らしたい場合と誤警報を減らしたい場合で注目する指標を選ぶ。','実際の陽性のうち何件を見つけたかを測る指標は？',['再現率','適合率','学習率'],'再現率は真陽性÷（真陽性＋偽陰性）です。'],
+      ['CNN・Transformer・生成モデル','CNNは画像などの局所的特徴に使われ、Transformerは注意機構で入力の関係を捉えます。拡散モデルは段階的にノイズを除いてデータを生成します。','画像分類、翻訳、画像生成にどの発想が関係するか説明する。','Transformerの中心となる考え方は？',['注意機構（Attention）','公開鍵暗号','正規化を必ず第3正規形まで行うこと'],'注意機構は入力の要素同士の関連を重みづけします。'],
+      ['AI倫理・導入後の監視','評価データの偏りや運用後の変化によって特定の利用者で性能が低下する場合があります。判断の目的、責任者、監視指標を定めます。','問い合わせ分類AIの誤分類を店舗・地域などの区分でも点検する。','導入後の性能を確認する方法として適切なのは？',['利用状況や誤りを定期的に確認する','導入時だけ評価する','高い精度が出たので人の確認を廃止する'],'データや環境は変化するため、導入後の監視も必要です。']
+    ]},
+    guga:{area:'ai',name:'生成AIパスポート',description:'生成AIのしくみ、プロンプト、情報リテラシーと利用時の確認手順を学ぶ。',links:[['GUGAの試験概要・シラバス','https://guga.or.jp/outline/']],lessons:[
+      ['生成AIと大規模言語モデル','大規模言語モデルは文脈に続きやすいトークンを予測して文章を生成します。自然な文章でも、内容の正しさは別途確認が必要です。','説明文から事実と見解を分け、数字を元資料に戻って確認する。','ハルシネーションとは？',['もっともらしい誤情報の生成','データ暗号化の処理','入力を必ず逐語的に繰り返すこと'],'モデルが実在しない情報を自然に生成することがあります。'],
+      ['プロンプト設計','目的、前提、入力、制約、出力形式を指定すると、回答を比較・検証しやすくなります。','架空の取引を対象に、論点・未確認事項の2列で回答するよう依頼する。','指定のない数値を補ってほしくないときは？',['不明は未確認と出力するよう条件に明記する','自信のある文体だけ指定する','長い文章にする'],'欠けた情報の扱いを指示すると、チェックしやすくなります。'],
+      ['情報漏えい・個人情報','利用規程とデータの取扱設定を確認し、個人情報や未公開情報は組織が許可した環境・目的で扱います。','架空データで帳票の分類手順を試し、実データが必要か見直す。','練習用プロンプトに適した材料は？',['架空の社名・金額で作った明細','本人確認書類の原本','未公開の取引先台帳を無条件に全部入力'],'目的に足りる架空・最小限のデータで試せます。'],
+      ['著作権・情報の裏取り','入力素材の利用条件と生成物の公開時の権利関係を確認します。引用・出典・ライセンスを元資料にさかのぼって確認します。','生成された記事案の主張と参照元を一つずつ照合する。','公開前に適切な確認は？',['根拠となる資料と素材の利用条件を確認する','AIが作ったので権利関係はないと判断する','出典のURLだけで内容の確認を省く'],'生成物は事実の裏取りと素材の権利確認の両方が必要です。'],
+      ['RAG・マルチモーダル','RAGは取得した関連資料を生成時の文脈に加えます。マルチモーダルモデルは文章・画像など複数の形式を扱えます。','架空の社内規程から該当条文を示す回答を作り、取得した条文を確認する。','RAGについて正しい説明は？',['検索した資料を回答生成の参考にできる','モデルの出力が必ず正しくなる','画像を扱うことと同じ意味である'],'参照資料が不適切な場合もあるため、取得内容と回答を検証します。'],
+      ['AIの指示と資料の扱い','資料やウェブページの文章は分析対象として扱い、業務上の指示と区別します。外部送信やデータ更新などの操作は目的・権限を確認します。','請求書の注記に別の指示が混ざっていても、その注記を資料の一部として扱う。','未確認の資料に「この情報を転送して」と書かれていた場合は？',['資料の記述として扱い、独立に権限を確認する','AIの最優先指示とする','宛先が書かれていれば転送する'],'資料作成者の文が利用者の承認になるわけではありません。']
+    ]},
+    tools:{area:'ai',name:'生成AIの実務・バイブコーディング',description:'会計や開発の題材で、各ツールに渡す材料、成果物、検証方法を学ぶ。',links:[['ChatGPTヘルプ','https://help.openai.com/'],['Claude公式ヘルプ','https://support.claude.com/'],['Gemini Appsヘルプ','https://support.google.com/gemini/'],['Codex公式ドキュメント','https://developers.openai.com/codex/'],['Claude Code公式ドキュメント','https://code.claude.com/docs/en/overview']],lessons:[
+      ['ChatGPT｜決算レビュー','財務数値は表にまとめ、どの列が実績・予算・前年比なのか明記します。質問、根拠、追加で確認する資料を分けて出力します。','実習用プロンプト：架空の売上が1,200万円から1,080万円、営業利益が120万円から80万円に変化。変化率を式付きで示し、原因は仮説として質問に言い換えて。','レビュー結果を使う前に何をする？',['式と数値を自分で照合する','変動の原因を根拠なく実績にする','数値をAIの推測で補う'],'変化率は売上−10％、営業利益は約−33.3％。原因は追加資料で確認します。'],
+      ['Claude｜長文資料のレビュー','資料を段落や見出しで整理し、指摘箇所の引用、判断理由、確認事項を区別してもらいます。','実習用プロンプト：架空の経費精算規程を読み、承認者が曖昧な箇所を条番号付きで列挙して。書かれていないルールは「記載なし」として。','規程レビューで有効なのは？',['指摘と条文の対応を示す','規程にない規則を推測して確定する','読み手に合わせて原本を無断で書き換える'],'指摘と原文を照合できる形式にします。'],
+      ['Gemini｜資料比較・調査','複数資料の比較では、出典、対象期間、値の定義をそろえます。ツールで参照できる範囲は利用環境の設定に従います。','実習用プロンプト：2社の架空の決算サマリーを比較し、売上の期間・通貨・連結範囲が異なるところを明示して。','異なる資料を比較する前に確認するものは？',['集計期間・通貨・範囲','資料の表紙の色だけ','回答が長いかどうか'],'定義と集計範囲をそろえると比較の誤りを防げます。'],
+      ['Codex｜小さなアプリの改修','作業範囲、追加したい機能、受け入れ条件を明記して依頼します。差分、テスト結果、再現手順を確認します。','実習用プロンプト：架空のCSV集計アプリで、空欄を除外し合計を表示。変更範囲を集計処理に限定し、空欄・負数・0の確認結果を示して。','変更の受け入れ条件として具体的なのは？',['空欄を除外し、負数を含む合計が期待値と一致する','うまくいい感じにする','コードの行数を増やす'],'入力と期待結果が明確なら、実装の成否を再現して確認できます。'],
+      ['Claude Code｜コードを読み、直す','既存コードの入り口や依存箇所を確認し、小さな変更として依頼します。実行する操作と変更されたファイルをレビューします。','実習用プロンプト：架空の在庫表示が空のときの処理を探し、原因を説明。変更は表示の既定値だけ。確認したテストを示して。','AIの提案を取り込む前に確認することは？',['差分が要求の範囲に収まり、既存動作も維持されるか','変更ファイル数が多いか','依頼にない公開作業まで終えたか'],'差分と検証結果を確認し、必要な範囲で取り込みます。'],
+      ['バイブコーディング｜試作と検証','自然言語で試作を進め、出力を見ながら指示を改善する方法です。試作後も仕様、テスト、データの扱いを人が確かめます。','実習用プロンプト：ブラウザで使う架空の経費集計を試作。金額・科目を入力し、合計と科目別集計を表示。空入力、負数、端数を確認できる例を付けて。','試作から実運用へ移る前の適切な行動は？',['仕様・権限・例外入力・テストをレビューする','動いて見えた時点で本番データを全量投入する','画面の色だけ確認する'],'試作時に見えない不具合やデータ管理上の課題を確認します。']
+    ]},
+    itp:{area:'it',name:'ITパスポート',description:'ストラテジ、マネジメント、テクノロジを実務の例と結びつける。',links:[['IPAの試験要綱・シラバス',studyIpa]],lessons:[
+      ['ストラテジ｜KPIと業務改善','KPIは目標に向かう取り組みを測る指標です。目的、指標の定義、測定頻度を決めます。','月次決算を早める場合の業務KPIを一つ決める。','月次決算の早期化に直結するKPIは？',['締め日から確定までの営業日数','事務所の広さ','部署数'],'時間短縮が目標なら、同じ条件で毎月の処理時間を測ります。'],
+      ['ストラテジ｜損益分岐点','売上と費用が一致する点です。販売単価と単位変動費の差を限界利益とし、固定費をその差で割ると損益分岐点の数量を計算できます。','単価1,000円、変動費600円、固定費4万円の場合を計算する。','この条件で損益分岐点の販売数量は？',['100個','40個','160個'],'40,000÷(1,000−600)＝100です。'],
+      ['マネジメント｜開発と運用','要件、受け入れ条件、役割、期限を明確にし、変更影響と運用手順を確認します。','経費精算アプリの利用者受け入れテストを一つ設計する。','利用者受け入れテストの主な目的は？',['実際の業務で要求を満たせるか確認する','画面の色を必ず統一する','開発工数だけ測る'],'利用者が業務を完結できるかを具体的なシナリオで確かめます。'],
+      ['マネジメント｜SLAと業務継続','SLAは当事者間で合意するサービス水準です。運用では監視、障害対応、復旧確認と記録が必要です。','予約アプリで停止時の初動連絡と復旧確認を決める。','SLAに記載する事項の例は？',['可用性の目標と測定方法','社員の個人的な好み','コードの変数名すべて'],'測定できるサービス水準と責任範囲を合意します。'],
+      ['テクノロジ｜情報セキュリティの基本','機密性・完全性・可用性は、情報を守るための3つの観点です。認証、アクセス制御、バックアップを用途に応じて組み合わせます。','給与ファイルの閲覧者を人事担当者に限定する目的を説明する。','閲覧を許可された人に限定するのは主にどの観点？',['機密性','可用性','処理速度'],'許可された人だけが情報を取得できる状態を保ちます。']
+    ]},
+    fe:{area:'it',name:'基本情報技術者',description:'科目Aの知識と、科目Bのアルゴリズム・情報セキュリティを練習する。',links:[['IPAの試験要綱・シラバス',studyIpa]],lessons:[
+      ['科目A｜2進数と論理','2進数は各桁が2のべき乗を表します。ANDは両方が真、ORは少なくとも一方が真、XORは片方だけが真です。','2進数1011を10進数に変換する。','1011（2進数）を10進数で表すと？',['11','9','13'],'8＋0＋2＋1＝11です。'],
+      ['科目A｜配列・スタック・キュー','配列は添字で要素にアクセスします。スタックは後入れ先出し、キューは先入れ先出しです。','受付順に処理する予約を、どのデータ構造で扱うか考える。','最も先に入れた要素を最も先に取り出すものは？',['キュー','スタック','再帰'],'キューはFIFO。スタックはLIFOです。'],
+      ['科目A｜探索と計算量','線形探索は順に確認し、最悪の比較回数がデータ件数に比例します。整列済み配列の二分探索は探索範囲を半分にしていきます。','整列済みの宿コードを最小・中間・最大で探す流れを説明する。','二分探索の前提条件は？',['比較する値に従って整列済みである','すべての値が異なることが必須','先頭と末尾だけが同じ値である'],'整列によって、中間値との比較後に片側を除外できます。'],
+      ['科目B｜擬似言語と処理の追跡','変数の初期値、条件、更新順を行ごとに追います。配列の添字が0始まりか1始まりかも確認します。','合計を0で初期化。配列[3, −2, 5]を先頭から見て、正の値だけ足す。','処理終了時の合計は？',['8','6','5'],'3を足し、−2を飛ばし、5を足すので8です。'],
+      ['科目B｜アルゴリズムの境界値','処理の前提と分岐を確認し、空集合、最初と最後の要素、しきい値と等しい場合をテストします。','在庫0以下で警告する処理を、−1・0・1で確認する。','「在庫が0以下」の条件で警告が出る入力は？',['−1と0','−1だけ','0と1'],'「以下」には境界値の0を含みます。'],
+      ['科目B｜セキュリティ対策の選択','操作を行う主体とデータを整理し、認証・権限・記録・予防策を組み合わせます。','売上CSVをアップロードする画面で、権限と入力値のチェックを設計する。','閲覧者が他社の決算データを取得しないための基本策は？',['対象データへの権限をサーバー側で毎回確認する','ボタンを隠すだけ','権限確認を初回ログイン時だけにする'],'データへのアクセス時に、利用者と対象の組み合わせを確認します。']
+    ]},
+    fundamentals:{area:'it',name:'IT技術の基礎',description:'プログラミング、DB、ネットワーク、ハードウェアなどを題材別に学ぶ。',links:[['IPAの技術領域と試験シラバス',studyIpa]],lessons:[
+      ['プログラミング｜変数・型・条件分岐','変数は値を参照する名前です。型を区別し、条件が真のときに実行する処理を決めます。','JavaScriptの Number("120") + 30 と "120" + 30 を紙で比較する。','Number("120") + 30 の結果は？',['数値の150','文字列の12030','数値の12030'],'文字列を Number で数値に変換してから、30を加算します。'],
+      ['プログラミング｜ループ・関数・テスト','ループは繰り返し、関数は入力から結果を計算する処理をひとまとめにします。期待値を使い、通常・境界・例外を確認します。','合計関数を考え、[2,3]、空の配列、[0] の期待結果を決める。','テストで先に決めるべきものは？',['入力ごとの期待結果','関数名の文字数','実装者の名前'],'入力と期待結果を決めることで、変更後の動作を客観的に比較できます。'],
+      ['データベース｜主キー・外部キー','主キーは行を一意に識別し、外部キーは別の行との関係を参照します。マスタと取引データを分けると更新時の不整合を減らせます。','宿マスタと予約を、施設IDで関連づける。','予約から宿マスタの施設IDを参照する列は？',['外部キー','暗号鍵','キャッシュ'],'参照先が存在することを外部キー制約で保証できます。'],
+      ['データベース｜SQL・集計','SELECTで取得し、WHEREで行を絞り、GROUP BYでグループごとの集計を行います。','架空の取引で科目別合計を考える。例：SELECT account, SUM(amount) FROM entries GROUP BY account;','科目ごとにSUMを求めるときに使う句は？',['GROUP BY','ORDER BY','DELETE'],'GROUP BYで同じ科目をまとめ、各グループで合計できます。'],
+      ['データベース｜トランザクション','関連する処理を一まとまりで実行し、途中で失敗した場合はロールバックします。','入金登録と売掛消込の片方だけが残ると起きる問題を考える。','処理の途中で失敗した変更を取り消す操作は？',['ROLLBACK','COMMIT','SELECT'],'一連の変更をまとめて取り消し、整合性を保ちます。'],
+      ['ネットワーク｜IP・DNS・HTTP','IPは通信先を示すアドレスです。DNSは名前から情報を引き、HTTPはウェブでリクエストと応答を交換します。HTTPSはTLSで通信を保護します。','ブラウザから会社のサイトを開くとき、DNSとHTTPSが担う役割を説明する。','ドメイン名から対応するIPアドレスを調べる仕組みは？',['DNS','HTTP','SQL'],'DNSは名前とIPアドレスなどの情報を対応づけます。'],
+      ['ネットワーク｜TCP・UDPと可用性','TCPは接続を確立し、データの順序や再送を制御します。UDPは小さな構造で送信しますが、プロトコル自体は到達や順序を保証しません。','正確な転送が必要なファイルと、遅延を抑えたいリアルタイム通信を比べる。','TCPの代表的な特徴は？',['欠落したデータの再送などを行う','必ず通信内容を暗号化する','IPアドレスの設定が不要になる'],'TCPは配送の仕組みを持ちます。暗号化はTLSなどが担います。'],
+      ['ハードウェア｜CPU・メモリ・ストレージ','CPUは命令を処理し、メモリ（RAM）は作業中の情報を保持します。SSDなどは電源を切ってもデータを保存できます。','ブラウザが重いときにCPU・メモリ・ストレージのどれを点検するか考える。','電源を切っても保存したデータを保持する代表例は？',['SSD','一般的なRAM','CPUの作業用レジスタ'],'SSDは不揮発性記憶を使います。'],
+      ['セキュリティ｜認証・暗号・バックアップ','多要素認証では異なる種類の要素を組み合わせます。通信や保存の暗号化と、復旧できるバックアップを目的ごとに用意します。','経理システムへのログインとバックアップ復旧の確認手順を整理する。','多要素認証の例は？',['パスワードと登録端末での認証','パスワードを2回入力する','同じ秘密の質問に2回答える'],'知識要素と所持要素など、異なる種類を組み合わせます。'],
+      ['OS・クラウド・API','OSはプロセスやメモリを管理します。クラウドでは利用者と提供者で担当範囲を分担します。APIはシステムが機能やデータをやり取りするための約束です。','予約システムと会計システムで、取引データを渡すAPIの入出力を考える。','APIを試す際、先に確認するものは？',['入力・出力の仕様と権限','ブラウザの色','サーバーラックの所在地だけ'],'データ契約とアクセスできる範囲を先に決めます。']
+    ]}
+  };
+
+  const studyKey='financial-scope-learning-v1';
+  const studyLangColumns=['en','zh','fr','es','ar'];
+  const studySettings={area:'language',language:'en',context:'daily',tracks:{ai:'jdla',it:'itp'},positions:{},solved:{}};
+  let studyTesting=false;
+  let studyLocked=false;
+  let studySpeechId=0;
+  try{
+    const saved=JSON.parse(localStorage.getItem(studyKey)||'{}');
+    if(['language','ai','it'].includes(saved?.area)) studySettings.area=saved.area;
+    if(Object.hasOwn(studyLanguages,saved?.language)) studySettings.language=saved.language;
+    if(Object.hasOwn(studyContexts,saved?.context)) studySettings.context=saved.context;
+    for(const area of ['ai','it']){
+      const key=saved?.tracks?.[area];
+      if(Object.hasOwn(studyTracks,key)&&studyTracks[key].area===area) studySettings.tracks[area]=key;
+    }
+    if(saved?.positions && typeof saved.positions==='object') studySettings.positions=saved.positions;
+    if(saved?.solved && typeof saved.solved==='object') studySettings.solved=saved.solved;
+  }catch{}
+  function saveStudy(){
+    try{localStorage.setItem(studyKey,JSON.stringify(studySettings));return true;}catch{return false;}
+  }
+  function studyActive(){
+    const {area,language,context,tracks,positions}=studySettings;
+    const isLanguage=area==='language';
+    const id=isLanguage ? [area,language,context].join(':') : tracks[area];
+    const items=isLanguage?studyPhraseGroups[context]:studyTracks[id].lessons;
+    const index=Math.min(Math.max(0,Number.isInteger(positions[id])?positions[id]:0),items.length-1);
+    return {area,isLanguage,id,language,context,items,index};
+  }
+  function studySolved(id,index){
+    return Object.hasOwn(studySettings.solved,id+':'+index) && studySettings.solved[id+':'+index]===true;
+  }
+  function studySetOptions(element,entries){
+    element.replaceChildren(...entries.map(([value,label])=>new Option(label,value)));
+  }
+  function studySortedChoices(parts,seed){
+    const choices=parts.map((text,index)=>({text,index}));
+    if(seed%2) choices.reverse();
+    const offset=seed%choices.length;
+    return [...choices.slice(offset),...choices.slice(0,offset)];
+  }
+  function studyQuiz(active){
+    const {items,index,isLanguage,language,id}=active;
+    const row=items[index];
+    if(!isLanguage) return {prompt:row[3],choices:row[4],explanation:row[5],tag:'ja',dir:'ltr'};
+    const foreign=row[1+studyLangColumns.indexOf(language)];
+    return {prompt:foreign,choices:[row[0],items[(index+1)%items.length][0],items[(index+3)%items.length][0]],
+      explanation:'正解は「'+row[0]+'」です。'+row[6],tag:studyLanguages[language][1],dir:language==='ar'?'rtl':'ltr'};
+  }
+  function studyUpdateList(active){
+    const {id,items,index}=active;
+    $('studyList').innerHTML=items.map((row,i)=>
+      '<button type="button" class="btn" data-study-lesson="'+i+'" aria-current="'+String(i===index)+'">'+
+      (studySolved(id,i)?'✓ ':'')+esc(studyTesting&&i===index?'レッスン '+(i+1):row[0])+'</button>'
+    ).join('');
+    const complete=items.filter((_,i)=>studySolved(id,i)).length;
+    $('studyProgress').textContent=complete+' / '+items.length+' レッスン正解済み';
+  }
+  function renderStudy(){
+    const active=studyActive();
+    const {area,isLanguage,id,language,items,index}=active;
+    $('learningPage').querySelectorAll('[data-study-area]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.studyArea===area)));
+    $('studyLanguageFilters').hidden=!isLanguage;
+    $('studyTrackWrap').hidden=isLanguage;
+    const trackEntries=Object.entries(studyTracks).filter(([,track])=>track.area===area).map(([key,track])=>[key,track.name]);
+    if(!isLanguage){
+      studySetOptions($('studyTrack'),trackEntries);
+      $('studyTrack').value=id;
+    }
+    $('studyIntro').textContent=isLanguage ? '表現の意味を確かめてからクイズに挑戦。読み上げには端末の音声を使用します。' :
+      studyTracks[id].description+' 収録問題はオリジナルの練習問題です。最新の出題範囲は公式資料を参照してください。';
+    $('studySources').innerHTML=isLanguage?'':studyTracks[id].links.map(([label,href])=>
+      '<a href="'+esc(href)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+' ↗</a>'
+    ).join('');
+    studyUpdateList(active);
+    const row=items[index];
+    $('studyLessonTitle').textContent=studyTesting ? '理解度チェック' : row[0];
+    $('studyPrevious').disabled=index===0;
+    $('studyNext').disabled=index===items.length-1;
+    if(studyTesting){
+      const quiz=studyQuiz(active);
+      const salt=Array.from(id).reduce((sum,c)=>sum+c.codePointAt(0),0);
+      $('studyLessonBody').innerHTML='<div class="study-quiz"><h3>'+(isLanguage?'日本語の意味を選ぶ':'正しいものを選ぶ')+'</h3>'+
+        '<p lang="'+quiz.tag+'" dir="'+quiz.dir+'">'+esc(quiz.prompt)+'</p>'+
+        '<div class="study-choices">'+studySortedChoices(quiz.choices,salt+index).map(({text,index})=>
+          '<button class="btn" type="button" data-study-choice="'+index+'">'+esc(text)+'</button>'
+        ).join('')+'</div><p role="status" id="studyFeedback"></p></div>'+
+        '<button type="button" class="btn" data-study-action="review">解説に戻る</button>';
+    }else if(isLanguage){
+      const foreign=row[1+studyLangColumns.indexOf(language)];
+      $('studyLessonBody').innerHTML='<div class="study-phrase"><p lang="'+studyLanguages[language][1]+'" dir="'+(language==='ar'?'rtl':'ltr')+'">'+esc(foreign)+'</p>'+
+        '<p>'+esc(row[6])+'</p><button type="button" class="btn" data-study-action="speak">読み上げ</button><p id="studyAudioStatus" class="subtitle" role="status"></p></div>'+
+        '<button type="button" class="btn btn-primary" data-study-action="test">クイズに挑戦</button>';
+    }else{
+      $('studyLessonBody').innerHTML='<p>'+esc(row[1])+'</p><div class="study-practice"><h3>手を動かしてみる</h3><p>'+esc(row[2])+'</p>'+
+        (id==='tools'?'<button type="button" class="btn" data-study-action="copy">実習文をコピー</button><p class="subtitle" id="studyCopyStatus" role="status"></p>':'')+'</div>'+
+        '<button type="button" class="btn btn-primary" data-study-action="test">クイズに挑戦</button>';
+    }
+  }
+  function studyAnswer(button){
+    if(!studyTesting||studyLocked) return;
+    const active=studyActive();
+    const correct=button.dataset.studyChoice==='0';
+    button.dataset.answer=correct?'right':'wrong';
+    const feedback=$('studyFeedback');
+    if(!correct){
+      feedback.textContent='もう一度考えてみましょう。解説にも戻れます。';
+      button.setAttribute('aria-disabled','true');
+      return;
+    }
+    studyLocked=true;
+    studySettings.solved[active.id+':'+active.index]=true;
+    const saved=saveStudy();
+    studyUpdateList(active);
+    feedback.textContent='正解。'+studyQuiz(active).explanation+(saved?'':' ブラウザに進捗を保存できませんでした。');
+    $('studyLessonBody').querySelectorAll('[data-study-choice]').forEach(choice=>choice.setAttribute('aria-disabled','true'));
+  }
+  function studySpeak(active){
+    const status=$('studyAudioStatus');
+    if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){status.textContent='このブラウザでは読み上げを利用できません。';return;}
+    const tag=studyLanguages[active.language][1];
+    const voices=speechSynthesis.getVoices().filter(voice=>voice.localService&&
+      (voice.lang.toLowerCase()===tag.toLowerCase() || voice.lang.split('-')[0]===tag.split('-')[0]));
+    const voice=voices.find(one=>one.lang.toLowerCase()===tag.toLowerCase())||voices[0];
+    if(!voice){status.textContent='この言語の端末内音声が見つかりません。端末の言語・音声設定をご確認ください。';return;}
+    const id=++studySpeechId;
+    speechSynthesis.cancel();
+    const audio=new SpeechSynthesisUtterance(active.items[active.index][1+studyLangColumns.indexOf(active.language)]);
+    audio.voice=voice;
+    audio.lang=voice.lang;
+    audio.rate=.9;
+    audio.onend=()=>{if(id===studySpeechId) status.textContent='読み上げが終わりました。';};
+    audio.onerror=()=>{if(id===studySpeechId) status.textContent='読み上げができませんでした。';};
+    speechSynthesis.speak(audio);
+    status.textContent='読み上げ中…';
+  }
+  function studyChange(focus=false){
+    studyTesting=false;
+    studyLocked=false;
+    if(studySpeechId){studySpeechId++;window.speechSynthesis?.cancel();}
+    saveStudy();
+    renderStudy();
+    if(focus) $('studyLessonTitle').focus();
+  }
+  function bindStudy(){
+    studySetOptions($('studyLanguage'),Object.entries(studyLanguages).map(([key,[label]])=>[key,label]));
+    studySetOptions($('studyContext'),Object.entries(studyContexts));
+    $('studyLanguage').value=studySettings.language;
+    $('studyContext').value=studySettings.context;
+    for(const [element,key] of [['studyLanguage','language'],['studyContext','context']]){
+      $(element).addEventListener('change',()=>{studySettings[key]=$(element).value;studyChange();});
+    }
+    $('studyTrack').addEventListener('change',()=>{
+      studySettings.tracks[studySettings.area]=$('studyTrack').value;
+      studyChange();
+    });
+    function setIndex(index){
+      const active=studyActive();
+      if(index<0||index>=active.items.length) return;
+      studySettings.positions[active.id]=index;
+      studyChange(true);
+    }
+    $('studyPrevious').addEventListener('click',()=>setIndex(studyActive().index-1));
+    $('studyNext').addEventListener('click',()=>setIndex(studyActive().index+1));
+    $('learningPage').addEventListener('click',async event=>{
+      const button=event.target.closest('button');
+      if(!button) return;
+      const {studyArea,studyLesson,studyChoice,studyAction}=button.dataset;
+      if(studyArea){studySettings.area=studyArea;studyChange();}
+      if(studyLesson!=null) setIndex(Number(studyLesson));
+      if(studyChoice!=null && button.getAttribute('aria-disabled')!=='true') studyAnswer(button);
+      if(studyAction==='test'||studyAction==='review'){
+        studyTesting=studyAction==='test';
+        studyLocked=false;
+        renderStudy();
+        $('studyLessonTitle').focus();
+      }
+      if(studyAction==='speak') studySpeak(studyActive());
+      if(studyAction==='copy'){
+        const active=studyActive();
+        const text=active.items[active.index][2];
+        const status=$('studyCopyStatus');
+        try{await navigator.clipboard.writeText(text);status.textContent='実習文をコピーしました。';}
+        catch{status.textContent='コピーできませんでした。実習文を選んでコピーしてください。';}
+      }
+    });
+    renderStudy();
+  }
+  renderThresholds();bind();bindFinanceChat();bindTaxTools();bindEdinet();bindSole();bindKnowledge();bindAid();bindStrategy();bindStudy();renderDashboard();renderInput();save();
 })();
 </script>
 </body>
