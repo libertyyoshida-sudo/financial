@@ -94,6 +94,22 @@
     .chat-voice-text + .chat-voice-text:not(:empty){font-weight:650;margin-top:2px}
     .chat-form .mic-button{padding:6px 8px;min-width:35px;justify-content:center}
     .mic-button[aria-pressed="true"]{background:var(--red-bg);color:var(--red);border-color:var(--red)}
+
+    .tax-layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(220px,1fr);gap:15px;align-items:start}
+    .tax-switch{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+    .tax-switch button[aria-pressed="true"]{background:var(--green);color:white;border-color:var(--green)}
+    .tax-form .fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .tax-form .field{margin-bottom:8px}
+    .tax-check{display:flex;align-items:flex-start;gap:8px;margin:10px 0 14px}
+    .tax-result{margin-top:14px;padding:13px;background:var(--mint);border-radius:10px}
+    .tax-result:empty{display:none}
+    .tax-result dl{margin:0}.tax-result dl>div{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;padding:4px 0}
+    .tax-result dd{margin:0;font-weight:750;font-variant-numeric:tabular-nums}
+    .tax-source-list{padding-left:19px;margin:.6em 0}.tax-source-list li{margin:.45em 0}
+    .tax-source-list a{color:var(--green);text-underline-offset:2px}
+    .tax-question-list{display:flex;flex-direction:column;gap:6px;align-items:flex-start;margin:12px 0}
+    @media(max-width:830px){.tax-layout{grid-template-columns:1fr}}
+    @media(max-width:420px){.tax-form .fields{grid-template-columns:1fr}}
   </style>
 </head>
 <body>
@@ -104,13 +120,14 @@
     <button class="nav-item active" data-page="overview"><span class="nav-icon">◫</span>お金チェック</button>
     <button class="nav-item" data-page="statements"><span class="nav-icon">▤</span>決算書を入力</button>
     <button class="nav-item" data-page="report"><span class="nav-icon">▧</span>まとめレポート</button>
+    <button class="nav-item" data-page="tax"><span class="nav-icon" aria-hidden="true">¥</span>税務・税金試算</button>
     <div class="sidebar-bottom"><span class="local-dot"></span>この端末にデータを保存中<br><span style="padding-left:13px">外部サーバーへ送信しません</span></div>
   </aside>
   <main class="main">
     <header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="btn mobile-menu" id="menuBtn" aria-label="メニュー">☰</button><div class="crumb">財務スコープ　/　<span id="crumbLabel">ダッシュボード</span></div></div><div class="top-actions"><label class="style-picker"><span>カラー</span><select id="themePicker" aria-label="画面カラー"><option value="gal">💖 ギャル</option><option value="kids">🌈 キッズ</option><option value="anime">✨ アニメ</option><option value="school">🎒 高校生</option><option value="street">🔥 ヤンキー</option><option value="accountant">🧾 会計士</option><option value="consultant">📊 コンサル</option><option value="comedian">🎙️ お笑い</option></select></label><span class="crumb top-hide" id="savedLabel">保存済み</span><button class="btn top-hide" id="exportBtn">↓ CSV出力</button><button class="btn btn-primary" id="printBtn">レポートを印刷</button></div></header>
     <div class="content">
       <section class="page active" id="overviewPage">
-        <div class="page-head money-hero"><div><h1>会社のお金、<br>のぞいてみよ<span aria-hidden="true"> ✦</span></h1><p class="subtitle">支払いに余裕ある？ 本業でちゃんと稼げてる？ 決算書から、会社のお金の今が見えてくる。</p></div><div class="page-head-right"><select class="company-select" id="companySelect" aria-label="分析対象の会社"></select><div class="actions"><button class="btn" id="duplicateCompanyBtn">複製</button><button class="btn btn-danger" id="deleteCompanyBtn">削除</button><button class="btn" id="newCompanyBtn">＋ 会社を追加</button></div></div></div>
+        <div class="page-head money-hero"><div><h1>会社のお金、<br>のぞいてみよ<span aria-hidden="true"> ✦</span></h1><p class="subtitle">支払いに余裕ある？ 本業でちゃんと稼げてる？ 決算書から、会社のお金の今が見えてくる。</p></div><div class="page-head-right"><select class="company-select" id="companySelect" aria-label="分析対象の会社"></select><label class="style-picker"><span>法人・個人</span><select id="overviewEntity" aria-label="法人・個人"><option value="corporate">法人</option><option value="individual">個人</option></select></label><div class="actions"><button class="btn" id="duplicateCompanyBtn">複製</button><button class="btn btn-danger" id="deleteCompanyBtn">削除</button><button class="btn" id="newCompanyBtn">＋ 会社を追加</button></div></div></div>
         <div class="notice" id="demoNotice"><span>ⓘ</span><div><b>まずはデモで見てみよ。</b> 最初に出てくる「しずく旅館」は架空の会社。自分で調べるなら「会社を追加」からスタート。</div></div>
         <div class="section-head"><div><h2>まず見る４つの数字</h2><p id="overviewPeriod"></p></div></div><div class="grid kpis" id="kpiGrid"></div>
         <div class="grid two-col"><article class="card"><div class="card-head"><div><div class="card-title">お金の変化をグラフで</div><div class="card-sub">売上・会社に残る資産・本業のもうけ</div></div><span class="card-sub">全対象期間</span></div><div class="chart-area"><div id="trendChart"></div><div class="legend" id="chartLegend"></div></div></article><article class="card"><div class="card-head"><div><div class="card-title">ここ、チェックしてみよ</div><div class="card-sub">気になった数字と、次に見るところ</div></div></div><div class="insights" id="insights"></div></article></div>
@@ -131,6 +148,71 @@
         <div class="page-head"><div><h1>まとめレポート</h1><p class="subtitle">数字の意味、計算式、見直したいところをまとめて確認できます。</p></div><button class="btn btn-primary" id="reportPrintBtn">印刷 / PDF保存</button></div>
         <article class="card"><div class="report-head"><div><div class="card-title" id="reportCompany"></div><div class="card-sub" id="reportPeriod"></div></div><div class="card-sub" id="reportDate"></div></div><div class="report-content" id="reportContent"></div></article>
         <p class="footer-note">このレポートは入力された決算書数値に基づく参考分析です。融資判断、信用格付け、将来の返済可能性を保証するものではありません。</p>
+      </section>
+
+      <section class="page" id="taxPage">
+        <div class="page-head"><div><h1>税務相談・税金シミュレーション</h1><p class="subtitle">日本の税制。金額はすべて円で入力します。</p></div></div>
+        <div class="form-actions"><div id="taxContext" class="crumb"></div><label class="style-picker"><span>分析対象の区分</span><select id="taxEntity" aria-label="分析対象の区分"><option value="corporate">法人</option><option value="individual">個人</option></select></label></div>
+        <div class="tax-switch" id="taxTopics" aria-label="シミュレーションする税金">
+          <button type="button" class="btn" data-tax-topic="income" aria-pressed="true">所得税・法人税</button>
+          <button type="button" class="btn" data-tax-topic="inheritance" aria-pressed="false">相続税</button>
+          <button type="button" class="btn" data-tax-topic="consumption" aria-pressed="false">消費税</button>
+        </div>
+        <div class="tax-layout">
+          <article class="card form-card">
+            <form id="incomeTaxForm" class="tax-form">
+              <h2 class="form-title" id="incomeTaxTitle"></h2>
+              <p class="subtitle" id="incomeTaxHelp"></p>
+              <div class="field"><label for="incomeTaxBase">課税所得（円）</label><input id="incomeTaxBase" type="number" inputmode="numeric" min="0" max="100000000000000" step="1" required></div>
+              <div id="corporateTaxFields">
+                <div class="field"><label for="corporateRate">適用する法人区分</label><select id="corporateRate">
+                  <option value="standard">普通法人の本則税率（23.2%）</option>
+                  <option value="small">中小企業者等の軽減特例（15%・17%）を確認済み</option>
+                  <option value="small19">年800万円以下の部分に本則19%が適用されると確認済み</option>
+                </select></div>
+                <label class="tax-check"><input type="checkbox" id="defenseTax" checked>令和8年（2026年）4月1日以後開始の事業年度</label>
+              </div>
+              <button type="submit" class="btn btn-primary">税額を試算</button>
+              <div class="tax-result" id="incomeTaxResult" role="status"></div>
+            </form>
+            <form id="inheritanceTaxForm" class="tax-form" hidden>
+              <h2 class="form-title">相続税の総額を試算</h2>
+              <p class="subtitle">評価額の調整や債務等の控除を済ませた、申告上の課税価格の合計を入力します。</p>
+              <div class="field"><label for="estateBase">課税価格の合計（基礎控除前・円）</label><input id="estateBase" type="number" inputmode="numeric" min="0" max="100000000000000" step="1" required></div>
+              <label class="tax-check"><input type="checkbox" id="estateSpouse" checked>法律上の配偶者がいる</label>
+              <div class="fields">
+                <div class="field"><label for="estateRelation">配偶者以外の相続人の区分</label><select id="estateRelation">
+                  <option value="children">子</option><option value="parents">父母・祖父母など</option><option value="siblings">兄弟姉妹</option><option value="none">なし</option>
+                </select></div>
+                <div class="field"><label for="estateHeirs">配偶者以外の法定相続人数</label><input id="estateHeirs" type="number" min="1" max="50" value="1" required></div>
+              </div>
+              <p class="footer-note">各区分内で法定相続分を均等とするケースが対象です。代襲相続、半血の兄弟姉妹、養子や放棄で人数・持分の判定が必要な場合は、法定相続人数と持分を確認してください。配偶者の軽減・2割加算などの前の総額を表示します。</p>
+              <button type="submit" class="btn btn-primary">税額を試算</button>
+              <div class="tax-result" id="inheritanceTaxResult" role="status"></div>
+            </form>
+            <form id="consumptionTaxForm" class="tax-form" hidden>
+              <h2 class="form-title">消費税・地方消費税を試算</h2>
+              <p class="subtitle">本則課税の概算です。対象期間の課税売上と、全額を仕入税額控除に使えることを確認した仕入・経費だけを入力します。</p>
+              <div class="field"><label for="vatBasis">入力する金額の区分</label><select id="vatBasis"><option value="included">税込</option><option value="excluded">税抜</option></select></div>
+              <div class="fields">
+                <div class="field"><label for="sales10">標準10%の課税売上（円）</label><input id="sales10" type="number" inputmode="numeric" min="0" max="100000000000000" step="1" ></div>
+                <div class="field"><label for="sales8">軽減8%の課税売上（円）</label><input id="sales8" type="number" inputmode="numeric" min="0" max="100000000000000" step="1" ></div>
+                <div class="field"><label for="purchases10">標準10%の控除対象仕入・経費（円）</label><input id="purchases10" type="number" inputmode="numeric" min="0" max="100000000000000" step="1" ></div>
+                <div class="field"><label for="purchases8">軽減8%の控除対象仕入・経費（円）</label><input id="purchases8" type="number" inputmode="numeric" min="0" max="100000000000000" step="1" ></div>
+              </div>
+              <p class="footer-note">空欄は0円。簡易課税・経過措置の特例・控除の按分・申告書の端数処理は含めません。</p>
+              <button type="submit" class="btn btn-primary">税額を試算</button>
+              <div class="tax-result" id="consumptionTaxResult" role="status"></div>
+            </form>
+          </article>
+          <aside class="card form-card">
+            <h2 class="form-title">税務をチャットで聞く</h2>
+            <p class="subtitle">計算の出発点や、申告前に確認する項目を調べられます。</p>
+            <div class="tax-question-list" id="taxQuestions"></div>
+            <h3 class="form-title">国税庁の資料</h3>
+            <ul class="tax-source-list" id="taxSources"></ul>
+          </aside>
+        </div>
       </section>
     </div>
   </main>
@@ -165,7 +247,7 @@
   </form>
 </dialog>
 <div class="toast" id="toast"></div>
-<div class="modal-backdrop" id="companyModal"><div class="modal"><h2>分析対象を追加</h2><p>会社名はこの端末内にのみ保存されます。</p><div class="field"><label for="newCompanyName">会社名</label><input id="newCompanyName" maxlength="60" placeholder="例：サンプル商事株式会社"></div><div class="modal-footer"><button class="btn" id="cancelCompany">キャンセル</button><button class="btn btn-primary" id="createCompany">追加する</button></div></div></div>
+<div class="modal-backdrop" id="companyModal"><div class="modal"><h2>分析対象を追加</h2><p>会社名はこの端末内にのみ保存されます。</p><div class="field"><label for="newCompanyName">会社名・個人名</label><input id="newCompanyName" maxlength="60" placeholder="例：サンプル商事株式会社"></div><div class="field"><label for="newCompanyType">区分</label><select id="newCompanyType"><option value="corporate">法人</option><option value="individual">個人</option></select></div><div class="modal-footer"><button class="btn" id="cancelCompany">キャンセル</button><button class="btn btn-primary" id="createCompany">追加する</button></div></div></div>
 <script>
 (() => {
   'use strict';
@@ -266,8 +348,8 @@
   function renderChart(){const ps=activeCompany().periods;const keys=[['sales','売上高','var(--chart-1,#b42070)'],['equity','純資産','var(--chart-2,#8750c5)'],['operatingIncome','営業利益','var(--chart-3,#236b87)']];const w=760,h=214,left=54,right=16,top=12,bottom=35,iw=w-left-right,ih=h-top-bottom;const all=ps.flatMap(p=>keys.map(([k])=>val(p,k))).filter(x=>x!==null);if(ps.length<1||!all.length){$('trendChart').innerHTML='<div class="empty">決算データを入力すると推移を表示します。</div>';return;}let min=Math.min(0,...all),max=Math.max(...all);if(min===max)max=min+1;const pad=(max-min)*.12;min-=pad;max+=pad;const x=i=>left+(ps.length===1?iw/2:i*iw/(ps.length-1));const y=v=>top+ih-(v-min)/(max-min)*ih;const grid=[];for(let i=0;i<4;i++){const gy=top+ih*i/3,valy=max-(max-min)*i/3;grid.push(`<line x1="${left}" y1="${gy}" x2="${w-right}" y2="${gy}" stroke="#e9efeb"/><text x="${left-8}" y="${gy+3}" text-anchor="end" font-size="9" fill="#8a9994">${Math.round(valy).toLocaleString('ja-JP')}</text>`);}const series=keys.map(([k,name,color])=>{const pts=ps.map((p,i)=>({x:x(i),y:y(val(p,k)),v:val(p,k)})).filter(q=>q.v!==null);if(!pts.length)return'';const path=pts.map((q,i)=>`${i?'L':'M'} ${q.x} ${q.y}`).join(' ');return `<path d="${path}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>${pts.map((q,i)=>`<circle cx="${q.x}" cy="${q.y}" r="4" fill="white" stroke="${color}" stroke-width="2"><title>${name}: ${money(q.v,unitOf(ps[Math.min(i,ps.length-1)]))}</title></circle>`).join('')}`;}).join('');const labels=ps.map((p,i)=>`<text x="${x(i)}" y="${h-8}" text-anchor="middle" font-size="9" fill="#7b8b85">${p.period?p.period.slice(0,4)+'年':'未設定'}</text>`).join('');$('trendChart').innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="財務指標の期別推移">${grid.join('')}${series}${labels}</svg>`;$('chartLegend').innerHTML=keys.map(([k,n,col])=>`<span><i style="background:${col}"></i>${n}</span>`).join('');}
   function renderReport(){const c=activeCompany(),p=currentPeriod(),m=metrics(p),warnings=dataWarnings(p);$('reportCompany').textContent=c.name;$('reportPeriod').textContent=`${periodLabel(p)} · ${p.basis||'区分未設定'} · ${unitOf(p)} · ${p.months||'—'}か月`;$('reportDate').textContent=`作成日：${new Date().toLocaleDateString('ja-JP')}`;const top=[['流動比率',ratio(m.currentRatio)],['当座比率',ratio(m.quickRatio)],['純資産比率（近似）',ratio(m.equityRatio)],['固定長期適合率',ratio(m.fixedLongRatio)],['営業利益率',ratio(m.operatingMargin)],['有利子負債返済年数（参考）',m.debtYears===null?'—':m.debtYears.toFixed(1)+'年']];$('reportContent').innerHTML=`<div class="report-block"><h3>主要指標</h3><div class="table-wrap"><table class="period-table"><thead><tr><th>指標</th><th>分析値</th><th>計算根拠</th></tr></thead><tbody>${top.map(([n,v])=>{const d=metricDefs.find(x=>x.name===n);return `<tr><td>${n}</td><td>${v}</td><td>${d?.source||'—'}</td></tr>`;}).join('')}</tbody></table></div></div><div class="report-block"><h3>確認ポイント</h3><ul>${warnings.map(x=>`<li><b>${x.title}：</b>${x.copy}</li>`).join('')}</ul></div><div class="report-block"><h3>分析上の前提</h3><p>純資産合計を自己資本の近似として使用しています。有利子負債は短期借入金、1年以内返済予定の長期借入金、長期借入金、社債の合計です。未入力項目や決算期の違いにより、指標を算出できない場合があります。</p><p>注意基準は一律の健全性判定ではありません。業種、季節性、会計方針、資金調達環境、将来の返済予定と合わせて確認してください。</p></div><div class="callout">本レポートは、入力された決算書データの整理と確認を支援する参考分析です。信用格付け、融資審査、税務・会計上の結論、将来の返済可能性を示すものではありません。</div>`;}
   function renderThresholds(){const defs=[['currentRatio','流動比率の注意値（%）'],['equityRatio','純資産比率の注意値（%）'],['fixedLongRatio','固定長期適合率の注意値（%）'],['debtYears','返済年数の注意値（年）']],t=activeCompany().thresholds||defaultThresholds;$('thresholdFields').innerHTML=defs.map(([key,label])=>`<div class="field"><label for="threshold-${key}">${label}</label><input id="threshold-${key}" type="number" min="0" step="1" value="${t[key]}"></div>`).join('');}
-  function renderDashboard(){$('demoNotice').hidden=!activeCompany().isDemo;renderCompanySelect();renderKpis();renderMetrics();renderInsights();renderSummary();renderChart();renderReport();updateChatContext();}
-  function page(name){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));$(name+'Page').classList.add('active');document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.page===name));$('crumbLabel').textContent={overview:'ダッシュボード',statements:'決算書を入力',report:'まとめレポート'}[name];if(name==='statements')renderInput();if(name==='report')renderReport();$('sidebar').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'});}
+  function renderDashboard(){renderTaxProfile();$('demoNotice').hidden=!activeCompany().isDemo;renderCompanySelect();renderKpis();renderMetrics();renderInsights();renderSummary();renderChart();renderReport();updateChatContext();}
+  function page(name){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));$(name+'Page').classList.add('active');document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.page===name));$('crumbLabel').textContent={overview:'ダッシュボード',statements:'決算書を入力',report:'まとめレポート',tax:'税務・税金試算'}[name];if(name==='statements')renderInput();if(name==='report')renderReport();$('sidebar').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'});}
   function toCsv(rows){return rows.map(row=>row.map(v=>{const s=String(v??'');return /[",\n\r]/.test(s)?`"${s.replace(/"/g,'""')}"`:s;}).join(',')).join('\r\n');}
   function download(name,text,type='text/csv;charset=utf-8'){const blob=new Blob(['\ufeff',text],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),500);}
   const csvKeys=['period','months','unit','basis','industry',...fields.bs.map(f=>f.key),...fields.pl.map(f=>f.key),...fields.cf.map(f=>f.key)];
@@ -299,10 +381,272 @@
     reader.readAsText(file,'utf-8');
   }
   function makeTemplate(){const sample=blankPeriod();sample.period='2026-03-31';sample.industry='';download('financial-template.csv',toCsv([csvKeys,csvKeys.map(k=>sample[k]??'') ]));toast('CSVテンプレートを出力しました');}
-  function createCompany(name){const c={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),name:name.trim(),periods:[blankPeriod()],thresholds:{...defaultThresholds}};state.companies.push(c);state.activeId=c.id;selectedPeriod=0;save();renderThresholds();renderDashboard();renderInput();}
+  function createCompany(name,entityType){const c={entityType,id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),name:name.trim(),periods:[blankPeriod()],thresholds:{...defaultThresholds}};state.companies.push(c);state.activeId=c.id;selectedPeriod=0;save();renderThresholds();renderDashboard();renderInput();}
   function bind(){document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>page(b.dataset.page)));document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>page(b.dataset.goto)));$('companySelect').addEventListener('change',e=>{state.activeId=e.target.value;selectedPeriod=activeCompany().periods.length-1;renderThresholds();renderDashboard();renderInput();save();});$('periodSelect').addEventListener('change',e=>{selectedPeriod=Number(e.target.value);renderInput();renderDashboard();});document.querySelector('.content').addEventListener('input',onFieldChange);document.querySelector('.content').addEventListener('change',onFieldChange);$('thresholdFields').addEventListener('input',e=>{const key=e.target.id?.replace('threshold-',''),t=activeCompany().thresholds;if(!key||!(key in t))return;const n=Number(e.target.value);if(Number.isFinite(n)&&n>=0){t[key]=n;save();renderDashboard();}});
     $('addPeriodBtn').addEventListener('click',()=>{activeCompany().periods.push(blankPeriod());selectedPeriod=activeCompany().periods.length-1;renderInput();renderDashboard();save();page('statements');});$('deletePeriodBtn').addEventListener('click',()=>{if(activeCompany().periods.length<=1){toast('各社に最低1期のデータが必要です');return;}if(confirm(`${periodLabel(currentPeriod())}を削除しますか？`)){activeCompany().periods.splice(selectedPeriod,1);selectedPeriod=Math.max(0,selectedPeriod-1);renderInput();renderDashboard();save();}});$('saveBtn').addEventListener('click',()=>save(true));$('exportBtn').addEventListener('click',exportCsv);$('templateBtn').addEventListener('click',makeTemplate);$('importFile').addEventListener('change',e=>{if(e.target.files?.[0])importCsv(e.target.files[0]);});$('printBtn').addEventListener('click',()=>window.print());$('reportPrintBtn').addEventListener('click',()=>window.print());$('menuBtn').addEventListener('click',()=>$('sidebar').classList.toggle('open'));
-    $('newCompanyBtn').addEventListener('click',()=>{$('newCompanyName').value='';$('companyModal').classList.add('open');$('newCompanyName').focus();});$('duplicateCompanyBtn').addEventListener('click',()=>{const c=activeCompany(),copy={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),name:`${c.name}（複製）`,periods:JSON.parse(JSON.stringify(c.periods)),thresholds:{...c.thresholds}};state.companies.push(copy);state.activeId=copy.id;selectedPeriod=copy.periods.length-1;save();renderThresholds();renderDashboard();renderInput();toast('会社データを複製しました');});$('deleteCompanyBtn').addEventListener('click',()=>{if(state.companies.length<=1){toast('最後の1社は削除できません');return;}if(confirm(`「${activeCompany().name}」と登録データを削除しますか？`)){state.companies=state.companies.filter(c=>c.id!==state.activeId);state.activeId=state.companies[0].id;selectedPeriod=activeCompany().periods.length-1;save();renderThresholds();renderDashboard();renderInput();toast('会社データを削除しました');}});$('cancelCompany').addEventListener('click',()=>$('companyModal').classList.remove('open'));$('createCompany').addEventListener('click',()=>{const n=$('newCompanyName').value.trim();if(!n){toast('会社名を入力してください');return;}createCompany(n);$('companyModal').classList.remove('open');page('statements');});$('companyModal').addEventListener('click',e=>{if(e.target===$('companyModal'))$('companyModal').classList.remove('open');});$('newCompanyName').addEventListener('keydown',e=>{if(e.key==='Enter')$('createCompany').click();});}
+    $('newCompanyBtn').addEventListener('click',()=>{$('newCompanyName').value='';$('newCompanyType').value=entityType();$('companyModal').classList.add('open');$('newCompanyName').focus();});$('duplicateCompanyBtn').addEventListener('click',()=>{const c=activeCompany(),copy={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),name:`${c.name}（複製）`,entityType:entityType(),periods:JSON.parse(JSON.stringify(c.periods)),thresholds:{...c.thresholds}};state.companies.push(copy);state.activeId=copy.id;selectedPeriod=copy.periods.length-1;save();renderThresholds();renderDashboard();renderInput();toast('会社データを複製しました');});$('deleteCompanyBtn').addEventListener('click',()=>{if(state.companies.length<=1){toast('最後の1社は削除できません');return;}if(confirm(`「${activeCompany().name}」と登録データを削除しますか？`)){state.companies=state.companies.filter(c=>c.id!==state.activeId);state.activeId=state.companies[0].id;selectedPeriod=activeCompany().periods.length-1;save();renderThresholds();renderDashboard();renderInput();toast('会社データを削除しました');}});$('cancelCompany').addEventListener('click',()=>$('companyModal').classList.remove('open'));$('createCompany').addEventListener('click',()=>{const n=$('newCompanyName').value.trim();if(!n){toast('会社名を入力してください');return;}createCompany(n,$('newCompanyType').value);$('companyModal').classList.remove('open');page('statements');});$('companyModal').addEventListener('click',e=>{if(e.target===$('companyModal'))$('companyModal').classList.remove('open');});$('newCompanyName').addEventListener('keydown',e=>{if(e.key==='Enter')$('createCompany').click();});}
+
+
+  const taxReferences = {
+    income:['所得税の税率・復興特別所得税（国税庁）','https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2260.htm'],
+    corporate:['法人税の税率（国税庁）','https://www.nta.go.jp/taxes/shiraberu/taxanswer/hojin/5759.htm'],
+    defense:['防衛特別法人税（国税庁）','https://www.nta.go.jp/publication/pamph/hojin/aramashi2026/pdf/01-05.pdf'],
+    inheritance:['相続税の計算（国税庁）','https://www.nta.go.jp/taxes/shiraberu/taxanswer/sozoku/4152.htm'],
+    inheritanceRates:['相続税の税率（国税庁）','https://www.nta.go.jp/taxes/shiraberu/taxanswer/sozoku/4155.htm'],
+    shares:['法定相続人と相続分（国税庁）','https://www.nta.go.jp/taxes/shiraberu/taxanswer/sozoku/4132.htm'],
+    deadline:['相続税の申告と納税（国税庁）','https://www.nta.go.jp/taxes/shiraberu/taxanswer/sozoku/4205.htm'],
+    spouse:['配偶者の税額の軽減（国税庁）','https://www.nta.go.jp/taxes/shiraberu/taxanswer/sozoku/4158.htm'],
+    vat:['消費税の税率（国税庁）','https://www.nta.go.jp/taxes/shiraberu/taxanswer/shohi/6303.htm'],
+    vatCalc:['消費税の納付税額の計算（国税庁）','https://www.nta.go.jp/taxes/shiraberu/taxanswer/shohi/6351.htm'],
+    exempt:['消費税の納税義務の免除（国税庁）','https://www.nta.go.jp/taxes/shiraberu/taxanswer/shohi/6501.htm']
+  };
+
+  // Each row is [exclusive upper limit in yen, rate in percent, deduction in yen].
+  // NTA Tax Answer 2260 and 4155. Scope: 2026.
+  const incomeBands = [
+    [1950000,5,0], [3300000,10,97500], [6950000,20,427500], [9000000,23,636000],
+    [18000000,33,1536000], [40000000,40,2796000], [Infinity,45,4796000]
+  ];
+  // NTA inheritance brackets include their upper endpoint.
+  const inheritanceBands = [
+    [10000001,10,0], [30000001,15,500000], [50000001,20,2000000], [100000001,30,7000000],
+    [200000001,40,17000000], [300000001,45,27000000], [600000001,50,42000000], [Infinity,55,72000000]
+  ];
+  function progressiveTax(base,bands){
+    const [,rate,deduction] = bands.find(([upper])=>base<upper);
+    return Math.max(0,Math.floor(base*rate/100)-deduction);
+  }
+
+  function calculateIncomeTax(base){
+    const rounded = Math.floor(base/1000)*1000;
+    const income = progressiveTax(rounded,incomeBands);
+    const surtax = Math.floor(income*21/1000);
+    return {base:rounded,income,surtax,total:income+surtax};
+  }
+
+  function calculateCorporateTax(base,category,defenseApplies){
+    const rounded = Math.floor(base/1000)*1000;
+    const lowerRate = category==='small' ? (rounded>1000000000 ? 170 : 150)
+      : category==='small19' ? 190 : 232;
+    const lower = Math.min(rounded,8000000);
+    const corporate = Math.floor((lower*lowerRate+(rounded-lower)*232)/1000);
+    const defenseBase = Math.floor(Math.max(0,corporate-5000000)/1000)*1000;
+    const defense = defenseApplies ? Math.floor(defenseBase*4/100) : 0;
+    return {base:rounded,corporate,defense,total:corporate+defense};
+  }
+
+  function calculateInheritanceTax(base,spouse,relation,others){
+    const count = (spouse ? 1 : 0) + others;
+    if(count===0) return null;
+    const deduction = 30000000 + 6000000*count;
+    const taxable = Math.max(0,base-deduction);
+    const spouseFraction = {children:[1,2],parents:[2,3],siblings:[3,4],none:[1,1]};
+    const [numerator,denominator] = spouse ? spouseFraction[relation] : [0,1];
+    const spouseBase = Math.floor(taxable*numerator/(denominator*1000))*1000;
+    const otherBase = others ? Math.floor(taxable*(denominator-numerator)/(denominator*others*1000))*1000 : 0;
+    const spouseTax = progressiveTax(spouseBase,inheritanceBands);
+    const otherTax = progressiveTax(otherBase,inheritanceBands);
+    return {count,deduction,taxable,spouseBase,otherBase,spouseTax,otherTax,total:spouseTax+otherTax*others};
+  }
+
+  function calculateConsumptionTax({sales10,sales8,purchases10,purchases8,included}){
+    const vat10 = included ? 10/110 : .10;
+    const vat8 = included ? 8/108 : .08;
+    const output = sales10*vat10+sales8*vat8;
+    const input = purchases10*vat10+purchases8*vat8;
+    return {output:Math.round(output),input:Math.round(input),difference:Math.round(output-input)};
+  }
+
+  let taxTopic = 'income';
+  const taxIds = {
+    income:['incomeTaxForm','incomeTaxResult'],
+    inheritance:['inheritanceTaxForm','inheritanceTaxResult'],
+    consumption:['consumptionTaxForm','consumptionTaxResult']
+  };
+  const entityType = () => activeCompany()?.entityType==='individual' ? 'individual' : 'corporate';
+  const entityLabel = () => entityType()==='corporate' ? '法人' : '個人';
+  let taxCompany;
+  function renderTaxProfile(){
+    const company = activeCompany();
+    const changedCompany = taxCompany!==company;
+    if(changedCompany){
+      taxCompany = company;
+      Object.values(taxIds).forEach(([form,result])=>{$(form).reset();$(result).replaceChildren();});
+      $('estateHeirs').disabled = false;
+    }
+    $('overviewEntity').value = entityType();
+    $('taxEntity').value = entityType();
+    $('taxContext').textContent = company.name + ' ／ ' + entityLabel();
+    const corporate = entityType()==='corporate';
+    $('corporateTaxFields').hidden = !corporate;
+    $('incomeTaxTitle').textContent = corporate ? '法人税の試算（国税）' : '所得税の試算（国税）';
+    $('incomeTaxHelp').textContent = corporate
+      ? '2026年に開始する12か月の事業年度。税務調整後の課税所得を入力。地方税・税額控除などは別計算です。'
+      : '2026年分の総合課税。所得控除後の課税所得を入力。住民税・分離課税・税額控除・高所得者の特例は別計算です。';
+    if(changedCompany) renderTaxSidebar();
+  }
+
+  function setTaxTopic(topic){
+    if(!Object.hasOwn(taxIds,topic)) return;
+    taxTopic = topic;
+    Object.entries(taxIds).forEach(([key,[id]])=>{$(id).hidden=key!==topic;});
+    $('taxTopics').querySelectorAll('button').forEach(button=>{
+      button.setAttribute('aria-pressed',String(button.dataset.taxTopic===topic));
+    });
+    renderTaxSidebar();
+  }
+
+  function renderTaxSidebar(){
+    const corporate = entityType()==='corporate';
+    const groups = {
+      income:corporate
+        ? {questions:['法人税の計算に必要な数字は？','防衛特別法人税って何？','法人税の中小法人向け税率は？'],refs:['corporate','defense']}
+        : {questions:['所得税を試算したい','所得税は売上高にかかるの？','住民税もかかる？'],refs:['income']},
+      inheritance:{questions:['相続税の基礎控除は？','相続税の申告期限は？','相続税の配偶者軽減とは？'],refs:['inheritance','inheritanceRates','shares','deadline','spouse']},
+      consumption:{questions:['消費税の10%と8%の違いは？','消費税の納税義務は？','消費税の仕入税額控除とは？'],refs:['vat','vatCalc','exempt']}
+    };
+    const group = groups[taxTopic];
+    $('taxQuestions').replaceChildren(...group.questions.map(question=>{
+      const button = document.createElement('button');
+      button.type = 'button'; button.className = 'btn'; button.textContent = question;
+      button.addEventListener('click',()=>{
+        if(!$('financeChat').open) $('chatOpen').click();
+        sendChat(question,{preset:true});
+      });
+      return button;
+    }));
+    $('taxSources').replaceChildren(...group.refs.map(key=>{
+      const [label,url] = taxReferences[key], li = document.createElement('li'), a = document.createElement('a');
+      a.href = url; a.textContent = label; a.target = '_blank'; a.rel = 'noopener noreferrer'; li.append(a);
+      return li;
+    }));
+  }
+
+  function showTaxResult(id,rows,note){
+    const result = $(id);
+    const list = document.createElement('dl');
+    for(const [label,amount] of rows){
+      const row = document.createElement('div');
+      const term = document.createElement('dt'), value = document.createElement('dd');
+      term.textContent = label;
+      value.textContent = typeof amount==='number' ? amount.toLocaleString('ja-JP')+' 円' : amount;
+      row.append(term,value); list.append(row);
+    }
+    const info = document.createElement('p');
+    info.className='footer-note'; info.textContent=note;
+    result.replaceChildren(list,info);
+  }
+
+  function bindTaxTools(){
+    const changeType = event=>{
+      const company = activeCompany();
+      company.entityType = event.target.value;
+      $('incomeTaxBase').value = '';
+      $('incomeTaxResult').replaceChildren();
+      save();
+      renderTaxProfile();
+      renderTaxSidebar();
+    };
+    $('overviewEntity').addEventListener('change',changeType);
+    $('taxEntity').addEventListener('change',changeType);
+    $('taxTopics').addEventListener('click',event=>{
+      const topic = event.target.closest('[data-tax-topic]')?.dataset.taxTopic;
+      if(topic) setTaxTopic(topic);
+    });
+    $('estateRelation').addEventListener('change',()=>{
+      $('estateHeirs').disabled = $('estateRelation').value==='none';
+    });
+    for(const [id,result] of Object.values(taxIds)){
+      $(id).addEventListener('input',()=>$(result).replaceChildren());
+      $(id).addEventListener('change',()=>$(result).replaceChildren());
+    }
+    $('incomeTaxForm').addEventListener('submit',event=>{
+      event.preventDefault();
+      const base = Number($('incomeTaxBase').value);
+      if(entityType()==='corporate'){
+        const category = $('corporateRate').value;
+        const applies = $('defenseTax').checked;
+        const r = calculateCorporateTax(base,category,applies);
+        const rows = [['課税所得',r.base],['法人税',r.corporate]];
+        if(applies) rows.push(['防衛特別法人税',r.defense]);
+        rows.push(['国税の試算合計',r.total]);
+        showTaxResult('incomeTaxResult',rows,'税額控除前の概算。地方税・均等割・中間納付は含みません。');
+      }else{
+        const r = calculateIncomeTax(base);
+        showTaxResult('incomeTaxResult',[['課税所得（千円未満切捨て）',r.base],['所得税',r.income],
+          ['復興特別所得税',r.surtax],['国税の試算合計',r.total]],'2026年分の概算。税額控除・源泉徴収・申告時の端数処理は反映していません。');
+      }
+    });
+    $('inheritanceTaxForm').addEventListener('submit',event=>{
+      event.preventDefault();
+      const relation = $('estateRelation').value, others = relation==='none' ? 0 : Number($('estateHeirs').value);
+      const r = calculateInheritanceTax(Number($('estateBase').value),$('estateSpouse').checked,relation,others);
+      if(!r){$('inheritanceTaxResult').textContent = '法定相続人が1人以上いる場合の試算です。配偶者と人数をご確認ください。';return;}
+      const rows = [['法定相続人数',r.count+' 人'],['基礎控除',r.deduction],['課税遺産総額',r.taxable]];
+      if($('estateSpouse').checked) rows.push(['配偶者の法定相続分に基づく仮の税額',r.spouseTax]);
+      if(others) rows.push(['配偶者以外の1人あたりの仮の税額',r.otherTax]);
+      rows.push(['相続税の総額（加算・控除前）',r.total]);
+      showTaxResult('inheritanceTaxResult',rows,'実際の納付額は、取得した課税価格で総額を按分し、各人の加算・控除を適用して算定します。');
+    });
+    $('consumptionTaxForm').addEventListener('submit',event=>{
+      event.preventDefault();
+      const amounts = Object.fromEntries(['sales10','sales8','purchases10','purchases8'].map(id=>[id,Number($(id).value)]));
+      const r = calculateConsumptionTax({...amounts,included:$('vatBasis').value==='included'});
+      const estimate = r.difference>=0 ? ['納付の目安',r.difference] : ['還付の目安',-r.difference];
+      showTaxResult('consumptionTaxResult',[['売上に係る税額',r.output],['控除対象の仕入税額',r.input],estimate],
+        '消費税と地方消費税の合計の概算。納税義務や還付要件は別途確認が必要です。');
+    });
+  }
+
+
+  function taxGuideAnswer(question){
+    const q = question.normalize('NFKC');
+    if(/相続|遺産|贈与|inheritance|estate tax|상속|遗产|继承/i.test(q)){
+      if(/贈与|相続時精算/.test(q)) return ['inheritance','贈与は、贈与日・贈与者との関係・過去の贈与・課税方式で扱いが変わります。相続税の試算には、加算が必要な贈与を含めた課税価格の合計を入力してください。','inheritance'];
+      if(/期限|いつまで/.test(q)) return ['inheritance','相続税の申告と納税は、原則として死亡を知った日の翌日から10か月以内です。遺産分割が済んでいない場合も、期限を先に確認しましょう。','deadline'];
+      if(/配偶者|妻|夫/.test(q)) return ['inheritance','配偶者が実際に取得した正味の遺産額が、1億6,000万円と法定相続分相当額のいずれか多い額までなら、配偶者の税額を軽減できます。遺産分割と申告の要件も確認してください。試算画面はこの軽減を適用する前の総額を表示します。','spouse'];
+      return ['inheritance','相続税の基礎控除は「3,000万円＋600万円×法定相続人数」です。まず、基礎控除前の課税価格の合計・配偶者の有無・その他の法定相続人の区分と人数を確認します。試算画面で税額控除前の総額を確認できます。','inheritance'];
+    }
+    if(/消費税|インボイス|仕入税額控除|vat\b|consumption tax|부가가치세|消费税|增值税/i.test(q)){
+      if(/免税|納税義務|1[,，]?000万|インボイス/.test(q)) return ['consumption','基準期間の課税売上高が1,000万円以下なら原則免税です。インボイス登録、特定期間の売上高等、新設法人の条件などで課税になる場合があります。まず基準期間・特定期間の数字と登録日を確認します。','exempt'];
+      if(/簡易|割特例|経過措置/.test(q)) return ['consumption','簡易課税や経過措置の特例は、対象時期・基準期間の売上・届出や登録の状況で適用が変わります。試算は本則課税のため、これらの制度による納付額は別に確認してください。','vatCalc'];
+      if(/10%|8%|軽減|税率/.test(q)) return ['consumption','標準税率は10%、軽減税率は8%です。軽減の主な対象は、酒類・外食を除く飲食料品と、一定の定期購読新聞です。売上と仕入を税率別に分けて入力してください。','vat'];
+      return ['consumption','本則課税では、売上に係る消費税額から控除対象の仕入税額を差し引きます。10%と8%を分け、控除できる仕入・経費だけを入力してください。適格請求書等の保存要件や、課税売上割合も確認します。','vatCalc'];
+    }
+    if(/法人税|防衛特別法人|corporate tax|법인세|企业所得税|法人所得税/i.test(q)){
+      if(/防衛/.test(q)) return ['income','防衛特別法人税は、2026年4月1日以後に開始する事業年度が対象です。基準法人税額から年500万円を控除した残額に4%をかけます。試算は12か月の普通法人を前提に、税額控除前の法人税額から概算します。','defense'];
+      return ['income','法人税は、会計上の利益に税務調整を加えた課税所得から計算します。普通法人の原則税率は23.2%です。中小法人などは適用条件を満たす場合に、年800万円以下の部分に19%または特例税率が適用されます。資本金・大法人との資本関係・所得などで区分を確認してください。','corporate'];
+    }
+    if(/所得税|復興特別|住民税|income tax|소득세|个人所得税/i.test(q)){
+      return ['income','個人の総合課税の所得税は、所得控除後の課税所得に5〜45%の累進税率を適用します。2026年分の試算には復興特別所得税も含めます。住民税、分離課税、税額控除は別に確認してください。','income'];
+    }
+    if(/税務|税金|税額|確定申告|納税|tax simulation|tax advice|taxes\b|세금|세무|税务|税金/i.test(q)){
+      return ['income',entityType()==='corporate' ?
+        '現在の区分は法人です。法人税を試算するなら、12か月の事業年度と、決算利益を税務調整した後の課税所得を用意します。消費税や相続税なら、税目を指定して聞いてください。' :
+        '現在の区分は個人です。所得税を試算するなら、収入額から所得を計算し、さらに所得控除を差し引いた後の課税所得を用意します。消費税や相続税なら、税目を指定して聞いてください。',
+        entityType()==='corporate'?'corporate':'income'];
+    }
+    return null;
+  }
+
+  function addTaxChatReply(persona,reply){
+    const [topic,message,ref] = reply;
+    const [source,url] = taxReferences[ref];
+    const notices = {en:'Japan tax guide (Japanese).',ko:'일본 세무 가이드입니다. 답변은 일본어로 표시됩니다.',zh:'日本税务指南，以下答案以日文显示。'};
+    const notice = notices[chatLocaleId];
+    addChatMessage('guide',chatAuthor(persona),(notice ? notice+'\n' : '')+message);
+    const tools = document.createElement('p');
+    tools.className = 'chat-message';
+    tools.lang = 'ja';
+    const button = document.createElement('button');
+    button.type = 'button'; button.className = 'btn'; button.textContent = '税額の試算を開く';
+    button.addEventListener('click',()=>{$('financeChat').close();setTaxTopic(topic);page('tax');});
+    const a = document.createElement('a');
+    a.href = url; a.textContent = source; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    tools.append(button,document.createElement('br'),a);
+    $('chatLog').append(tools);
+    $('chatLog').scrollTop = $('chatLog').scrollHeight;
+  }
 
   const chatLocales = {
     "ja": {
@@ -1294,6 +1638,8 @@
     stopChatMic();
     $('chatVoiceStatus').textContent = '';
     addChatMessage('user',t.you,question);
+    const taxReply = taxGuideAnswer(question);
+    if(taxReply){addTaxChatReply(currentPersona(),taxReply);return;}
     const facts = buildChatFacts();
     const persona = currentPersona();
     const guideAnswer = chatLocaleId==='ja' ? answerFromGuide(question,facts) : answerFromLocalizedGuide(question,facts);
@@ -1406,7 +1752,7 @@
     refreshChatAiMode();
   }
 
-  renderThresholds();bind();bindFinanceChat();renderDashboard();renderInput();save();
+  renderThresholds();bind();bindFinanceChat();bindTaxTools();renderDashboard();renderInput();save();
 })();
 </script>
 </body>
