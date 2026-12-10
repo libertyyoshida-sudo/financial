@@ -281,6 +281,9 @@
     #wealthPage h2{font-size:17px;margin:0 0 10px}
     .wealth-basics h3{font-size:14px;margin:16px 0 4px}
     .wealth-basics p{margin:0}
+    .page-persona{max-width:330px;margin:0 0 16px}
+    .page-persona span{font-weight:400}
+    @media print{.page-persona{display:none}}
     .wealth-coach-picker{max-width:340px;margin-bottom:12px}
     .wealth-coach-name{display:block;margin-bottom:4px}
     .wealth-basics .tax-result{margin:9px 0}
@@ -322,6 +325,7 @@
   <main class="main">
     <header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="btn mobile-menu" id="menuBtn" aria-label="メニュー">☰</button><div class="crumb">財務スコープ　/　<span id="crumbLabel">ダッシュボード</span></div></div><div class="top-actions"><label class="style-picker"><span>カラー</span><select id="themePicker" aria-label="画面カラー"><option value="gal">💖 ギャル</option><option value="kids">🌈 キッズ</option><option value="anime">✨ アニメ</option><option value="school">🎒 高校生</option><option value="street">🔥 ヤンキー</option><option value="accountant">🧾 会計士</option><option value="consultant">📊 コンサル</option><option value="comedian">🎙️ お笑い</option></select></label><span class="crumb top-hide" id="savedLabel">保存済み</span><button class="btn top-hide" id="exportBtn">↓ CSV出力</button><button class="btn btn-primary" id="printBtn">レポートを印刷</button></div></header>
     <div class="content">
+      <div class="field page-persona"><label for="pagePersona">画面のキャラクター <span lang="en">· Page character</span></label><select id="pagePersona"></select></div>
       <section class="page active" id="overviewPage">
         <div class="page-head money-hero"><div><h1>会社のお金、<br>のぞいてみよ<span aria-hidden="true"> ✦</span></h1><p class="subtitle">支払いに余裕ある？ 本業でちゃんと稼げてる？ 決算書から、会社のお金の今が見えてくる。</p></div><div class="page-head-right"><select class="company-select" id="companySelect" aria-label="分析対象の会社"></select><label class="style-picker"><span>法人・個人</span><select id="overviewEntity" aria-label="法人・個人"><option value="corporate">法人</option><option value="individual">個人</option></select></label><div class="actions"><button class="btn" data-goto="edinet">EDINET取込</button><button class="btn" id="duplicateCompanyBtn">複製</button><button class="btn btn-danger" id="deleteCompanyBtn">削除</button><button class="btn" id="newCompanyBtn">＋ 会社を追加</button></div></div></div>
         <div class="notice edinet-source" id="edinetSource" hidden><div>資料の出所は <a href="https://disclosure2.edinet-fsa.go.jp/" target="_blank" rel="noopener noreferrer">EDINET（金融庁）</a> です。<br><span id="edinetSourceFile"></span></div></div>
@@ -1217,7 +1221,7 @@
       : '「しずく旅館」は架空の会社。自分のデータで分析するなら「会社を追加」からスタート。';
   }
   function renderDashboard(){renderEdinetSource();renderTaxProfile();renderDemoNotice();renderCompanySelect();renderKpis();renderMetrics();renderInsights();renderSummary();renderChart();renderReport();updateChatContext();}
-  function page(name){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));const isAid=name==='subsidy'||name==='grant';$(isAid?'aidPage':name+'Page').classList.add('active');document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.page===name));$('crumbLabel').textContent={overview:'ダッシュボード',statements:'決算書を入力',report:'まとめレポート',tax:'税務・税金試算',wealth:'資産形成・ふるさと納税',edinet:'EDINET企業分析',sole:'個人事業の学習',knowledge:'会計・税務ノウハウ',subsidy:'補助金を探す',grant:'助成金を探す',strategy:'中期経営計画',pitch:'ピッチ資料を作る',learning:'学習'}[name];if(isAid)showAidSearch(name);if(name!=='learning')$('studyAudio')?.pause();if(name!=='pitch' && practice?.startAt!=null){stopPracticeClock();renderPracticeSlide();}if(name==='statements')renderInput();if(name==='report')renderReport();if(name==='overview')renderChart();$('sidebar').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'});}
+  function page(name){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));const isAid=name==='subsidy'||name==='grant';$(isAid?'aidPage':name+'Page').classList.add('active');document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.page===name));$('crumbLabel').textContent={overview:'ダッシュボード',statements:'決算書を入力',report:'まとめレポート',tax:'税務・税金試算',wealth:'資産形成・ふるさと納税',edinet:'EDINET企業分析',sole:'個人事業の学習',knowledge:'会計・税務ノウハウ',subsidy:'補助金を探す',grant:'助成金を探す',strategy:'中期経営計画',pitch:'ピッチ資料を作る',learning:'学習'}[name];if(isAid)showAidSearch(name);if(name!=='learning')$('studyAudio')?.pause();if(name!=='pitch' && practice?.startAt!=null){stopPracticeClock();renderPracticeSlide();}if(name==='statements')renderInput();if(name==='report')renderReport();if(name==='overview')renderChart();renderPageVoice();$('sidebar').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'});}
   function toCsv(rows){return rows.map(row=>row.map(v=>{const s=String(v??'');return /[",\n\r]/.test(s)?`"${s.replace(/"/g,'""')}"`:s;}).join(',')).join('\r\n');}
   function download(name,text,type='text/csv;charset=utf-8'){const blob=new Blob(['\ufeff',text],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),500);}
   const csvKeys=['period','months','unit','basis','industry',...fields.bs.map(f=>f.key),...fields.pl.map(f=>f.key),...fields.cf.map(f=>f.key)];
@@ -1940,7 +1944,7 @@
     const copy = guideLocales[chatLocaleId];
     const metricsCopy = translatedMetrics[chatLocaleId];
     const q = question.normalize('NFKC');
-    if(copy.hello.test(q)) return currentPersona().icon + ' ' + copy.greeting;
+    if(copy.hello.test(q)) return chatGreeting(currentPersona());
     const comparing = copy.compare.test(q);
     const previous = comparableChatPeriods(facts.p,facts.previous) ? facts.previous : null;
     if(comparing && !previous) return copy.noPeriod;
@@ -2014,12 +2018,13 @@
   const characterIds = ['gal','kids','anime','school','street','accountant','consultant','comedian'];
 
   function localizedCharacter(persona){
-    return chatLocaleId==='ja' ? persona.name
-      : translatedCharacters[chatLocaleId][characterIds.indexOf(appearance.persona)];
+    return translatedCharacters[chatLocaleId]?.[characterIds.indexOf(appearance.persona)] ?? persona.name;
   }
 
   function chatGreeting(persona){
-    return chatLocaleId==='ja' ? persona.greeting : persona.icon + ' ' + guideLocales[chatLocaleId].greeting;
+    const profile = languageCharacters[appearance.persona];
+    if (profile ? profile[2]===chatLocaleId : chatLocaleId==='ja') return persona.greeting;
+    return persona.icon + ' ' + guideLocales[chatLocaleId].greeting;
   }
 
   function chatModelOptions(locale=chatLocaleId){
@@ -2053,8 +2058,7 @@
     $('personaPicker').setAttribute('aria-label',t.persona);
     for(const option of $('personaPicker').options){
       const persona = chatPersonas[option.value];
-      option.textContent = persona.icon + ' ' + (chatLocaleId==='ja' ? persona.name
-        : translatedCharacters[chatLocaleId][characterIds.indexOf(option.value)]);
+      option.textContent = persona.icon + ' ' + (translatedCharacters[chatLocaleId]?.[characterIds.indexOf(option.value)] ?? persona.name);
     }
     $('chatClose').setAttribute('aria-label',t.close);
     $('chatLog').setAttribute('aria-label',t.log);
@@ -2274,12 +2278,70 @@
       }
     }
   };
+  const languageCharacters = {
+    "easy": [
+      "🌱",
+      "やさしい日本語の先生",
+      "ja",
+      "ja",
+      "こんにちは。みじかい文で、一つずつ説明します。",
+      "みじかい文を使い、むずかしいことばを言いかえる。",
+      "数字やことばを、一つずつ見ます。",
+      "できました。次の例を見ましょう。",
+      "問題を、もう一度ゆっくり読みます。",
+      "kids"
+    ],
+    "english": [
+      "💬",
+      "Plain English Coach",
+      "en",
+      "en",
+      "Hi! Let’s go through your numbers one step at a time.",
+      "Use plain English and short examples.",
+      "Start with one clear example. Then try it yourself.",
+      "You’ve got it. Try one more example.",
+      "Look back at the key word and try again.",
+      "school"
+    ],
+    "hinglish": [
+      "🪷",
+      "Hinglish Coach",
+      "en",
+      "en-IN",
+      "Hi! Chalo, company ke numbers step by step samajhte hain.",
+      "Use conversational Roman-script Hinglish. Explain financial terms plainly.",
+      "Pehle example dekho. Phir khud try karo.",
+      "Bilkul sahi! Try a new example.",
+      "Keyword dobara dekho, then try again.",
+      "consultant"
+    ],
+    "singlish": [
+      "☕",
+      "Singlish Coach",
+      "en",
+      "en-SG",
+      "Hi! We go through the numbers together, can?",
+      "Use conversational Singapore English with occasional natural Singlish, avoiding caricature.",
+      "Start with one example first. Once clear, try another.",
+      "That’s right. Try another example, can?",
+      "Check the key word first. Then try again.",
+      "comedian"
+    ]
+  };
+  for (const [key,[icon,name,,,greeting,instruction]] of Object.entries(languageCharacters)) {
+    chatPersonas[key] = {
+      ...chatPersonas.school, icon,name,greeting,instruction,
+      value:'この期間の数字は {value} です。', attention:'ここを見ましょう。', compare:'前の期間と比べます。',
+      noValue:'計算に必要な数字がありません。',fallback:'売上、利益、支払いなど、知りたいことを教えてください。',
+      noPrevious:'前の期間の数字を入れると比べることができます。',tips:{}
+    };
+  }
   const appearanceKey = 'financial-scope-appearance-v1';
   function readAppearance(){
     try {
       const saved = JSON.parse(localStorage.getItem(appearanceKey) || '{}');
       return {
-        theme: Object.hasOwn(chatPersonas,saved?.theme) ? saved.theme : 'gal',
+        theme: Object.hasOwn(chatPersonas,saved?.theme) && !Object.hasOwn(languageCharacters,saved.theme) ? saved.theme : 'gal',
         persona: Object.hasOwn(chatPersonas,saved?.persona) ? saved.persona : 'gal'
       };
     } catch {
@@ -2532,13 +2594,15 @@
     const facts = buildChatFacts();
     const persona = currentPersona();
     const guideAnswer = chatLocaleId==='ja' ? answerFromGuide(question,facts) : answerFromLocalizedGuide(question,facts);
+    const profile = languageCharacters[appearance.persona];
+    const guideLead = profile?.[2]===chatLocaleId && guideAnswer && guideAnswer!==chatGreeting(persona) ? profile[6]+'\n' : '';
     const exact = /^(流動比率|当座比率|現金比率|純資産比率|負債比率|固定比率|固定長期適合率|売上総利益率|営業利益率|利息カバー倍率)(ってなに|とは|は)?[？?。]?$/.test(question);
     const useAi = chatAiEnabled && !(guideAnswer && (preset || exact));
     const fallback = chatLocaleId!=='ja' ? guideLocales[chatLocaleId].fallback : 'この質問には決算データガイドで答えられませんでした。' +
       ($('chatEnableAi').hidden ? '' : ' 自由な質問は「端末内AIを使う」から試せます。') +
       '\n試せる例：「去年より売上は伸びた？」「赤字？」「まず何を見ればいい？」';
     if(!useAi){
-      const reply = guideAnswer || fallback;
+      const reply = guideLead + (guideAnswer || fallback);
       addChatMessage('guide',chatAuthor(persona),reply);
       chatTurns = [...chatTurns.slice(-2), {質問:question,回答:reply}];
       return;
@@ -2579,6 +2643,7 @@
     const themePicker = $('themePicker');
     const personaPicker = $('personaPicker');
     themePicker.value = appearance.theme;
+    studySetOptions(personaPicker,Object.entries(chatPersonas).map(([key,{icon,name}])=>[key,icon+' '+name]));
     personaPicker.value = appearance.persona;
     document.documentElement.dataset.theme = appearance.theme;
     $('chatLocale').value = chatLocaleId;
@@ -2600,6 +2665,12 @@
       $('chatSend').disabled = false;
       chatTurns = [];
       chatLastMetric = undefined;
+      const preferredLocale = languageCharacters[appearance.persona]?.[2];
+      if (preferredLocale && preferredLocale !== chatLocaleId) {
+        $('chatLocale').value = preferredLocale;
+        $('chatLocale').dispatchEvent(new Event('change'));
+        return;
+      }
       const persona = currentPersona();
       addChatMessage('guide',chatAuthor(persona),chatGreeting(persona));
     });
@@ -4362,7 +4433,7 @@
   const sparFrameworkNames={lean:/lean canvas|リーンキャンバス/i,three:/\b3c\b|３ｃ|３Ｃ/i,stp:/stp/i,swot:/swot/i,tam:/\b(tam|sam|som)\b/i,unit:/ユニットエコノミクス|cac|顧客獲得費/i,prep:/prep/i,effectuation:/effectuation|エフェクチュエーション|エフェクチェーション/i,causation:/causation|コーゼーション|コゼーション/i};
   function sparFeedback({answer,step,framework,persona,tone,previous,current}){
     const [topic,,question,rule]=step;
-    const opening=sparVoice[persona][['kind','normal','strict'].indexOf(tone)];
+    const opening=sparVoice[persona]?.[['kind','normal','strict'].indexOf(tone)] ?? languageCharacters[persona]?.[6] ?? sparVoice.gal[1];
     const evidence=sparEvidence[rule];
     const excerpt=Array.from(answer.replace(/\s+/g,' ')).slice(0,65).join('');
     const quote='「'+excerpt+(answer.trim().length>65?'…':'')+'」';
@@ -5011,6 +5082,10 @@
       it:'似た用語を一組選び、「どっちが何を担当してる？」と掛け合いで整理しよう。',
       right:'その答え、筋が通ってる！ 次は間違えやすい選択肢に一言ツッコんでみよう。',wrong:'混ざりやすい所やね。二つ並べて、役割の違いを一言で説明してみよう。'}
   };
+  for (const [key,profile] of Object.entries(languageCharacters)) {
+    const [,,,,,,how,right,wrong] = profile;
+    studyTeachers[key] = {how,language:how,ai:how,it:how,right,wrong};
+  }
   const studyVoiceProfiles = {
     "gal":{"variant":"f3","speed":154,"pitch":69,"label":"明るく軽快"},
     "kids":{"variant":"m2","speed":116,"pitch":67,"label":"高めの声でゆっくり"},
@@ -5023,15 +5098,16 @@
   };
 
   function studyAudioPath(active,teacher=studyTeacher()){
-    return './learning-audio/'+teacher+'/'+active.language+'/'+active.context+'/'+(active.index+1)+'.mp3';
+    const voice = languageCharacters[teacher]?.[9] ?? teacher;
+    return './learning-audio/'+voice+'/'+active.language+'/'+active.context+'/'+(active.index+1)+'.mp3';
   }
   function syncStudyAudioVoice(active=studyActive()){
     const audio=$('studyAudio');
     if(!audio||!active.isLanguage) return;
     const key=studyTeacher();
     const path=studyAudioPath(active,key);
-    const coach=chatPersonas[key];
-    const audioLabel=coach.name+'のお手本（'+studyVoiceProfiles[key].label+'）';
+    const voice = languageCharacters[key]?.[9] ?? key;
+    const audioLabel=chatPersonas[voice].name+'のお手本（'+studyVoiceProfiles[voice].label+'）';
     $('studyAudioVoice').textContent=audioLabel;
     audio.setAttribute('aria-label',audioLabel);
     if(audio.getAttribute('src')!==path){
@@ -5137,17 +5213,117 @@
     }
   };
 
+  const pageVoiceCopy = {
+    overview: ["会社のお金","売上・利益と、支払いに使えるお金を見る","会社のお金を見ます","売った金額、もうけ、支払いに使えるお金を見ます。","Financial health","Compare sales, profit and the company’s ability to pay its bills.","Company ke paise","Sales, profit aur bills chukane ki capacity dekho.","Company money, made clear","Check sales, profit and whether the company can pay its bills."],
+    statements: ["決算書の入力","決算期と金額の単位を確かめて数字を入れる","決算書（会社のお金の記録）を入れます","いつの数字かを選びます。円・千円などの単位を確認して入力します。","Enter financial statements","Check the reporting period and currency unit before entering your figures.","Accounts ke numbers daalo","Pehle reporting period aur yen ki unit check karo, phir numbers daalo.","Enter your accounts","Check the period and yen unit first, then key in the numbers."],
+    report: ["財務レポート","大事な指標と計算式を確認する","会社のお金のまとめ","大事な数字と、どう計算したかを見ます。","Financial report","Review the key figures and how they were calculated.","Financial report dekho","Important numbers aur unka calculation check kar lo.","Your finance report","Main figures all clear? Check the calculations, then you can save the report."],
+    wealth: ["資産形成・ふるさと納税","寄附・iDeCo・NISA・株式を学び、条件を変えて試す","寄附と、お金をためる方法","ふるさと納税、iDeCo、NISA、株を学びます。数字を変えて計算できます。","Saving, investing and hometown donations","Learn about hometown donations, iDeCo, NISA and shares. Try different amounts.","Savings, shares aur donations","Furusato nozei, iDeCo, NISA aur shares ka farq dekho. Amount badal ke try karo.","Savings, shares and hometown donations","See how the four options work. Try a few amounts and compare."],
+    tax: ["税金の試算","法人か個人かを選び、知りたい税金を試算する","税金を計算します","会社か個人かを選びます。知りたい税金の目安を計算できます。","Estimate Japanese tax","Choose company or individual, then pick the tax to estimate.","Tax ka estimate","Company ya individual select karo, phir tax ka estimate dekho.","Work out your tax","Company or individual? Pick that first. Then choose which tax to estimate."],
+    edinet: ["EDINET企業分析","公開されている決算データを取り込み、会社を調べる","会社の決算書をさがします","EDINETで会社をさがします。CSVファイルを入れると、数字が見られます。","Analyse a company with EDINET","Find a public filing and import its financial data.","EDINET se company samjho","Public filing dhoondo, phir company ka CSV import karo.","Check a company with EDINET","Find the filing first, then load the CSV. Can compare the figures after that."],
+    knowledge: ["会計・税務の調べ方","ことばを検索し、仕訳や申告の手順を確かめる","会計と税金のことばを調べます","ことばを入れます。取引の記録や、税金の申告のやり方がわかります。","Accounting and tax reference","Search for a term and review the steps for bookkeeping or filing.","Accounting aur tax guide","Term search karo, phir entry ya filing ka process dekho.","Accounting and tax guide","Look up the term, then check how to record the transaction or file the return."],
+    sole: ["個人事業のお金","仕訳、確定申告、会社を作る場合の負担を学ぶ","一人で仕事をする人のお金","仕事のお金を記録します。税金の申告と、会社を作る場合の費用を学びます。","Sole proprietorship","Practise bookkeeping, prepare a tax return and compare incorporation costs.","Apna business, apni books","Bookkeeping practice karo, tax return samjho aur company banane ka cost dekho.","Work for yourself? Start here","Practise your entries, prepare for filing and see what incorporation might cost."],
+    subsidy: ["補助金探し","事業所の場所・業種・予定している取組から補助金を探す","事業の補助金をさがします","仕事をする場所と、やりたいことを選びます。事業に使えるお金の支援をさがします。","Find business subsidies","Filter by location, industry and what you plan to do.","Business subsidy dhoondo","Location, industry aur project daalo, phir schemes dekho.","Find business subsidies","Where’s the business and what’s the project? Start with those filters."],
+    grant: ["助成金探し","雇用や人材育成などの目的から助成金を探す","人をやとうための助成金をさがします","人をやとうときや、仕事を教えるときに使える支援をさがします。","Find employment grants","Look for programmes that support hiring or staff training.","Hiring aur training grants","Hiring ya training ka goal chuno, phir relevant schemes dekho.","Find employment grants","Hiring or training staff? Pick what you need and narrow the list down."],
+    strategy: ["中期経営計画","3〜5年の目標を立て、売上と営業利益を見積もる","3年から5年の計画を作ります","何をするかを書きます。売った金額と、ふだんの仕事のもうけを計算します。","Build a mid-term plan","Set three- to five-year targets and estimate sales and operating profit.","3–5 saal ka business plan","Targets aur actions likho, phir sales aur operating profit estimate karo.","Plan your next three to five years","Set your targets, then work out how sales and operating profit might move."],
+    pitch: ["ピッチ作りと練習","誰の課題を解決するかを整理し、資料と台本を作る","短い発表の準備をします","誰が困っているか、どう助けるかを書きます。資料を作って、話す練習をします。","Build and rehearse your pitch","Explain who needs your solution. Build slides and rehearse with a script.","Pitch banao aur practice karo","Customer ka problem samjho, slides banao aur script se practice karo.","Build your pitch and practise","Say who needs help and how you’ll help. Then build the slides and try a run-through."],
+    learning: ["語学・AI・ITの学習","会話の例やAI・ITの練習問題を一つずつ試す","ことば、AI、ITを学びます","学びたいことを選びます。会話の例や、練習の問題があります。","Learn languages, AI and IT","Pick a lesson and practise a phrase or answer a quiz.","Languages, AI aur IT seekho","Lesson chuno. Phrases bolo ya AI aur IT ke questions practice karo.","Learn languages, AI and IT","Pick a lesson and try one phrase or quiz at a time."]
+  };
+  const pageVoicePhrases = {"gal":["、いっしょに見よ💖","まずは","ところから始めよ。"],"kids":["を見てみよう🐻","いちばん先に、","ことからやってみよう。"],"anime":["を読み解こう✨","今回のテーマは、","ことだ。"],"school":["をいっしょに確認","最初は","ところからで大丈夫だよ。"],"street":["を押さえよう","まず","ところからだ。ひとつずついこうぜ。"],"accountant":["","この画面では、","ための手順を確認できます。"],"consultant":["","まずは、","ことから始めましょう。"],"comedian":["、やってみよか🎙️","最初は","ところからや。"]};
+  const pageVoiceLocales = {easy:2,english:4,hinglish:6,singlish:8};
+
+  function renderPageVoice(key = studyTeacher()) {
+    const pageName = document.querySelector('.nav-item.active')?.dataset.page ?? 'overview';
+    const copies = pageVoiceCopy[pageName];
+    if (!copies) return;
+    const pageId = ['subsidy','grant'].includes(pageName) ? 'aid' : pageName;
+    const header = $(pageId+'Page').querySelector('.page-head');
+    const title = header.querySelector('h1');
+    let intro = header.querySelector('.subtitle');
+    if (!intro) {
+      intro = document.createElement('p');
+      intro.className = 'subtitle';
+      title.after(intro);
+    }
+    const offset = pageVoiceLocales[key];
+    if (offset !== undefined) {
+      title.textContent = copies[offset];
+      intro.textContent = copies[offset+1];
+    } else {
+      const [tail,lead,end] = pageVoicePhrases[key];
+      title.textContent = copies[0]+tail;
+      intro.textContent = lead+copies[1]+end;
+    }
+    title.lang = intro.lang = languageCharacters[key]?.[3] ?? 'ja';
+  }
+
+  const languageAssetLessons = {
+    "easy": [
+      "応援したい町にお金を送ります。これを寄附（きふ）と言います。決められた金額の中で手続きをすると、税金が少なくなります。",
+      "老後のために毎月お金を入れます。このお金を掛金（かけきん）と言います。原則、60歳までは出せません。",
+      "NISAは、株などを買う口座です。対象の株を売ってもうかると、そのもうけに日本の税金がかかりません。株の値段が下がることもあります。",
+      [
+        "株を買うと、会社を持つ人の一人になります。この人を株主（かぶぬし）と言います。",
+        "買ったときより高く売ると、もうけが出ます。会社が株主に分けるお金を、配当（はいとう）と言います。",
+        "決算書は会社のお金の記録です。いくら売ったか、いくらもうかったかを見ます。",
+        "一つの会社だけにお金を使うと、その会社がうまくいかないときに大きく減ることがあります。",
+        "入れるお金を同じにして、もうけが少ないときと多いときを比べます。"
+      ]
+    ],
+    "english": [
+      "Pick a municipality to support and make a donation. After you file the required paperwork, an eligible donation can reduce tax. Use the calculator to estimate your limit.",
+      "iDeCo is a personal retirement plan. Contributions can reduce taxable income. You generally cannot withdraw the money before age 60.",
+      "NISA gives eligible investments tax-free treatment in Japan. Check this year’s purchase allowance and the overall holding limit. Investments can still fall in value.",
+      [
+        "A share gives you a small stake in a company. The owner of a share is a shareholder.",
+        "Selling above the purchase price gives you a gain. A dividend is a payment a company may make to shareholders. Both prices and dividends can fall.",
+        "Start with sales and profit. Compare the share price with earnings per share to understand the price-to-earnings ratio.",
+        "Owning shares in several companies reduces the impact of one company doing badly. A market-wide decline can still affect all of them.",
+        "Compare three rates of return using the same monthly amount. Check your total contributions and the final balance."
+      ]
+    ],
+    "hinglish": [
+      "Furusato nozei mein apni pasand ki municipality ko donate karo. Eligible amount aur sahi paperwork se tax kam ho sakta hai. Pehle apni limit ka estimate dekho.",
+      "iDeCo retirement ke liye hai. Contributions se taxable income kam ho sakti hai. Aam taur par paise 60 saal se pehle nikaal nahi sakte.",
+      "NISA mein eligible investments ke gains Japan mein tax-free ho sakte hain. Is saal ki buying limit aur overall limit alag samjho. Share ka price neeche bhi ja sakta hai.",
+      [
+        "Share kharidne se company mein chhota sa ownership stake milta hai. Isliye aap shareholder ho.",
+        "Buy price se zyada mein becha toh gain. Company shareholders ko payment de toh woh dividend hai. Dividend har baar mile, zaroori nahi.",
+        "Pehle sales aur profit dekho. Phir share price ko per-share earnings se compare karo.",
+        "Sara paisa ek company mein lagaoge toh uski problem ka asar zyada hoga. Companies aur sectors mein spread karo toh yeh risk kam ho sakta hai.",
+        "Monthly amount same rakho, return badlo aur final balance ko total contributions se compare karo."
+      ]
+    ],
+    "singlish": [
+      "Pick a town you want to support, then make the donation. If you meet the conditions and do the paperwork, you can get tax relief. Check the estimate first, can?",
+      "iDeCo is for retirement. Putting money in can reduce taxable income. Usually you leave it there until at least age 60, so check how much you can set aside.",
+      "NISA can keep eligible gains tax-free in Japan. Check this year’s buying limit and the overall limit separately. Prices can still drop, so look at losses as well.",
+      [
+        "Buy a share and you own a small piece of the company. That’s what makes you a shareholder.",
+        "Buy low and sell higher, you make a gain. A dividend is money the company may pay you. Prices and dividends can both go down.",
+        "Look at sales and profit first. Then see how many times earnings per share the share price is.",
+        "Spread your money across companies or industries so one bad result won’t hit the whole lot as hard. The whole market can still fall.",
+        "Keep the monthly sum the same, then change the return. See how far the ending balance moves from what you put in."
+      ]
+    ]
+  };
+
   function renderWealthTeacher(key) {
     const {name,icon} = chatPersonas[key];
     const section = $('wealthPage');
     section.querySelectorAll('[data-wealth-coach-name]').forEach(label => {
       label.textContent = icon + ' ' + name;
     });
+    const [furusato,ideco,nisa,stock] = languageAssetLessons[key] ?? [];
+    const guidance = {furusato,ideco,nisa};
+    const lang = languageCharacters[key]?.[3] ?? 'ja';
     section.querySelectorAll('[data-wealth-explanation]').forEach(paragraph => {
-      paragraph.textContent = wealthExplanations[paragraph.dataset.wealthExplanation][key];
+      const topic = paragraph.dataset.wealthExplanation;
+      paragraph.textContent = guidance[topic] ?? wealthExplanations[topic][key];
+      paragraph.lang = lang;
     });
     section.querySelectorAll('[data-stock-explanation]').forEach((paragraph,index) => {
-      paragraph.textContent = stockExplanations[key][index];
+      paragraph.textContent = (stock ?? stockExplanations[key])[index];
+      paragraph.lang = lang;
     });
   }
 
@@ -5157,7 +5333,9 @@
     const tutor=studyTeachers[key];
     $('studyCoachName').textContent=icon+' '+name;
     renderWealthTeacher(key);
-    $('studyCoachMethod').textContent=studyTesting?tutor[active.area]:tutor.how+' '+tutor[active.area];
+    renderPageVoice(key);
+    $('studyCoachMethod').lang = languageCharacters[key]?.[3] ?? 'ja';
+    $('studyCoachMethod').textContent=studyTesting || languageCharacters[key] ? tutor[active.area] : tutor.how+' '+tutor[active.area];
   }
   function studySolved(id,index){
     return Object.hasOwn(studySettings.solved,id+':'+index) && studySettings.solved[id+':'+index]===true;
@@ -5274,7 +5452,7 @@
     if(focus) $('studyLessonTitle').focus();
   }
   function bindStudy(){
-    const personaPickers = [$('studyPersona'),$('wealthPersona')];
+    const personaPickers = [$('pagePersona'),$('studyPersona'),$('wealthPersona')];
     const personaOptions = [['current','現在のチャット相手に合わせる'],...Object.entries(chatPersonas).map(([key,{icon,name}])=>[key,icon+' '+name])];
     for (const picker of personaPickers) {
       studySetOptions(picker,personaOptions);
