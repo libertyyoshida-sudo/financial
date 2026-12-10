@@ -139,6 +139,26 @@
     .inc-form tr.inc-total{font-weight:750;background:var(--mint)}
     .inc-summary{font-weight:750;margin:12px 0 6px}
     @media(max-width:810px){.sole-layout{grid-template-columns:1fr}}
+
+    .sidebar{overflow-y:auto}
+    .knowledge-filters{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px}
+    .knowledge-count{margin:10px 2px}
+    .knowledge-list{display:grid;gap:10px}
+    .knowledge-item summary{cursor:pointer;padding:15px 17px;font-weight:750;color:var(--ink)}
+    .knowledge-item[open] summary{background:var(--mint);border-radius:11px 11px 0 0}
+    .knowledge-item summary .subtitle{display:inline-block;margin-left:10px;font-weight:500;font-size:11px}
+    .knowledge-body{padding:12px 17px 16px}
+    .knowledge-body p{margin:4px 0 10px}
+    .knowledge-steps{margin:0 0 14px;padding-left:1.4em}
+    .knowledge-steps li+li{margin-top:5px}
+    .knowledge-links{display:flex;align-items:center;gap:10px 15px;flex-wrap:wrap}
+    .knowledge-links a{color:var(--green);font-size:12px}
+    .knowledge-tool{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px;margin:0 0 12px}
+    .knowledge-tool .fields{margin:10px 0;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr))}
+    .knowledge-tool .knowledge-output:empty{display:none}
+    .knowledge-tool .knowledge-output{white-space:pre-line;padding:8px 0 0}
+    @media(max-width:520px){.knowledge-filters{grid-template-columns:1fr}}
+    .knowledge-item{scroll-margin-top:82px}
   </style>
 </head>
 <body>
@@ -152,6 +172,7 @@
     <button class="nav-item" data-page="tax"><span class="nav-icon" aria-hidden="true">¥</span>税務・税金試算</button>
     <button class="nav-item" data-page="edinet"><span class="nav-icon" aria-hidden="true">↗</span>EDINET企業分析</button>
     <button class="nav-item" data-page="sole"><span class="nav-icon" aria-hidden="true">▤</span>個人事業の学習</button>
+    <button class="nav-item" data-page="knowledge"><span class="nav-icon" aria-hidden="true">◇</span>会計・税務ノウハウ</button>
     <div class="sidebar-bottom"><span class="local-dot"></span>この端末にデータを保存中<br><span style="padding-left:13px">外部サーバーへ送信しません</span></div>
   </aside>
   <main class="main">
@@ -276,6 +297,22 @@
         </form>
       </section>
 
+
+      <section class="page" id="knowledgePage" aria-labelledby="knowledgeHeading">
+        <div class="page-head">
+          <div>
+            <h1 id="knowledgeHeading">会計・税務ノウハウ</h1>
+            <p class="subtitle">仕訳や申告の手順を調べ、ケース別に金額を試算できます。</p>
+          </div>
+        </div>
+        <div class="card form-card knowledge-filters">
+          <div class="field"><label for="knowledgeSearch">キーワード</label><input id="knowledgeSearch" type="search" placeholder="例：開業費、インボイス、別表四"></div>
+          <div class="field"><label for="knowledgeCategory">分野</label><select id="knowledgeCategory"><option value="">すべての分野</option></select></div>
+        </div>
+        <p id="knowledgeCount" class="subtitle knowledge-count" role="status"></p>
+        <div id="knowledgeList" class="knowledge-list"></div>
+        <p class="footer-note">参照ページは研修資料「AIで学ぶ会計と経営」のページ番号です。税務の要件は対象年分・課税期間の公的資料で確認できます。</p>
+      </section>
       <section class="page" id="solePage">
         <div class="page-head"><div><h1>個人事業の学習</h1><p class="subtitle">日々の仕訳から確定申告、法人成りの比較まで。</p></div></div>
         <div class="tax-switch" id="soleTopics" aria-label="個人事業の学習メニュー">
@@ -506,7 +543,7 @@
   function renderReport(){const c=activeCompany(),p=currentPeriod(),m=metrics(p),warnings=dataWarnings(p);$('reportCompany').textContent=c.name;$('reportPeriod').textContent=`${periodLabel(p)} · ${p.basis||'区分未設定'} · ${unitOf(p)} · ${p.months||'—'}か月`;$('reportDate').textContent=`作成日：${new Date().toLocaleDateString('ja-JP')}`;const top=[['流動比率',ratio(m.currentRatio)],['当座比率',ratio(m.quickRatio)],['純資産比率（近似）',ratio(m.equityRatio)],['固定長期適合率',ratio(m.fixedLongRatio)],['営業利益率',ratio(m.operatingMargin)],['有利子負債返済年数（参考）',m.debtYears===null?'—':m.debtYears.toFixed(1)+'年']];$('reportContent').innerHTML=`<div class="report-block"><h3>主要指標</h3><div class="table-wrap"><table class="period-table"><thead><tr><th>指標</th><th>分析値</th><th>計算根拠</th></tr></thead><tbody>${top.map(([n,v])=>{const d=metricDefs.find(x=>x.name===n);return `<tr><td>${n}</td><td>${v}</td><td>${d?.source||'—'}</td></tr>`;}).join('')}</tbody></table></div></div><div class="report-block"><h3>確認ポイント</h3><ul>${warnings.map(x=>`<li><b>${x.title}：</b>${x.copy}</li>`).join('')}</ul></div><div class="report-block"><h3>分析上の前提</h3><p>純資産合計を自己資本の近似として使用しています。有利子負債は短期借入金、1年以内返済予定の長期借入金、長期借入金、社債の合計です。未入力項目や決算期の違いにより、指標を算出できない場合があります。</p><p>注意基準は一律の健全性判定ではありません。業種、季節性、会計方針、資金調達環境、将来の返済予定と合わせて確認してください。</p></div><div class="callout">本レポートは、入力された決算書データの整理と確認を支援する参考分析です。信用格付け、融資審査、税務・会計上の結論、将来の返済可能性を示すものではありません。</div>`;}
   function renderThresholds(){const defs=[['currentRatio','流動比率の注意値（%）'],['equityRatio','純資産比率の注意値（%）'],['fixedLongRatio','固定長期適合率の注意値（%）'],['debtYears','返済年数の注意値（年）']],t=activeCompany().thresholds||defaultThresholds;$('thresholdFields').innerHTML=defs.map(([key,label])=>`<div class="field"><label for="threshold-${key}">${label}</label><input id="threshold-${key}" type="number" min="0" step="1" value="${t[key]}"></div>`).join('');}
   function renderDashboard(){renderEdinetSource();renderTaxProfile();$('demoNotice').hidden=!activeCompany().isDemo;renderCompanySelect();renderKpis();renderMetrics();renderInsights();renderSummary();renderChart();renderReport();updateChatContext();}
-  function page(name){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));$(name+'Page').classList.add('active');document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.page===name));$('crumbLabel').textContent={overview:'ダッシュボード',statements:'決算書を入力',report:'まとめレポート',tax:'税務・税金試算',edinet:'EDINET企業分析',sole:'個人事業の学習'}[name];if(name==='statements')renderInput();if(name==='report')renderReport();$('sidebar').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'});}
+  function page(name){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));$(name+'Page').classList.add('active');document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.page===name));$('crumbLabel').textContent={overview:'ダッシュボード',statements:'決算書を入力',report:'まとめレポート',tax:'税務・税金試算',edinet:'EDINET企業分析',sole:'個人事業の学習',knowledge:'会計・税務ノウハウ'}[name];if(name==='statements')renderInput();if(name==='report')renderReport();$('sidebar').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'});}
   function toCsv(rows){return rows.map(row=>row.map(v=>{const s=String(v??'');return /[",\n\r]/.test(s)?`"${s.replace(/"/g,'""')}"`:s;}).join(',')).join('\r\n');}
   function download(name,text,type='text/csv;charset=utf-8'){const blob=new Blob(['\ufeff',text],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),500);}
   const csvKeys=['period','months','unit','basis','industry',...fields.bs.map(f=>f.key),...fields.pl.map(f=>f.key),...fields.cf.map(f=>f.key)];
@@ -1795,6 +1832,8 @@
     stopChatMic();
     $('chatVoiceStatus').textContent = '';
     addChatMessage('user',t.you,question);
+    const knowledgeReply = knowledgeGuideAnswer(question);
+    if(knowledgeReply){addKnowledgeChatReply(currentPersona(),knowledgeReply);return;}
     const soleReply = soleGuideAnswer(question);
     if(soleReply){addSoleChatReply(currentPersona(),soleReply);return;}
     const taxReply = taxGuideAnswer(question);
@@ -2484,7 +2523,245 @@
     $('chatLog').scrollTop=$('chatLog').scrollHeight;
   }
 
-  renderThresholds();bind();bindFinanceChat();bindTaxTools();bindEdinet();bindSole();renderDashboard();renderInput();save();
+
+  const knowledgeCategories = ['決算・記帳','個人事業・申告','消費税','相続・贈与','法人税・法人成り'];
+  const knowledgeSources = {
+    bookkeeping:'https://www.nta.go.jp/taxes/shiraberu/shinkoku/kojin_jigyo/index.htm',
+    opening:'https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2090.htm',
+    blue:'https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2072.htm',
+    family:'https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2075.htm',
+    expenses:'https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2210.htm',
+    startCosts:'https://www.kfs.go.jp/service/JP/73/09/index.html',
+    assets:'https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2100.htm',
+    income:'https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1300.htm',
+    selfUse:'https://www.nta.go.jp/taxes/shiraberu/taxanswer/shohi/6317.htm',
+    subsidies:'https://www.nta.go.jp/taxes/shiraberu/taxanswer/shohi/6157.htm',
+    subsidyAssets:'https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2202.htm',
+    vat:'https://www.nta.go.jp/taxes/shiraberu/taxanswer/shohi/6501.htm',
+    nonTaxable:'https://www.nta.go.jp/taxes/shiraberu/taxanswer/shohi/6201.htm',
+    simplified:'https://www.nta.go.jp/taxes/shiraberu/taxanswer/shohi/6505.htm',
+    invoice:'https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/invoice-review/index.htm',
+    gift:'https://www.nta.go.jp/taxes/shiraberu/taxanswer/zoyo/4408.htm',
+    heirs:'https://www.nta.go.jp/taxes/shiraberu/taxanswer/sozoku/4155.htm',
+    land:'https://www.nta.go.jp/taxes/shiraberu/taxanswer/sozoku/4124.htm',
+    rent:'https://www.nta.go.jp/taxes/shiraberu/taxanswer/hojin/5732.htm',
+    corporate:'https://www.nta.go.jp/publication/pamph/hojin/aramashi2026/pdf/01.pdf#page=28',
+    officer:'https://www.nta.go.jp/taxes/shiraberu/taxanswer/hojin/5211.htm'
+  };
+  const knowledgeItems = [
+    {id:'closing',category:0,pages:'27–29、85–87',title:'月次・決算を締める',match:/月次|残高照合|試算表|決算チェック|決算を締め|決算仕訳|複式簿記|二重計上|期ズレ/,
+      summary:'帳簿の残高を通帳・請求書・現物と照合し、差額の理由を確かめます。貸借対照表は期末の状態、損益計算書は期間の成績を示します。',
+      steps:['現預金は通帳、売掛金は請求書と期末後の入金、買掛金は請求書と期末後の支払で照合。','前月・前年と比較し、増減が大きい科目や期末前後の取引を元資料で確認。AIの指摘は確認候補として使う。'],source:'bookkeeping',go:['決算書の入力を開く','statements']},
+    {id:'audit',category:0,pages:'47–50',title:'監査報告書を読む',match:/会計監査|監査報告|監査意見|適正意見|意見不表明/,
+      summary:'決算書は経営者が作成し、監査人は監査証拠を得て意見を表明します。',
+      steps:['EDINETの有価証券報告書で、監査の対象年度・対象財務諸表・意見とその根拠を確認。','無限定適正意見、限定付適正意見、不適正意見、意見不表明のどれかを確認し、指摘があれば内容を読む。'],go:['EDINET企業分析を開く','edinet']},
+    {id:'cloud',category:0,pages:'59–65',title:'クラウド会計の自動仕訳と照合',match:/クラウド会計|自動仕訳|銀行連携|明細連携|レシートocr/,
+      summary:'口座・カード明細と証憑を取り込み、候補の科目・税区分・取引日を確認してから登録します。',
+      steps:['事業用と私用の口座・カードを分け、連携元と取込開始日を決める。','請求書・カード・銀行から同じ取引を取り込んだときは、消込や口座振替として対応づけ、二重計上を防ぐ。'],source:'bookkeeping'},
+    {id:'owner',category:0,pages:'87–93、113',title:'事業主貸・事業主借・家事消費',match:/事業主貸|事業主借|自家消費|家事消費|生活費.*引|個人資金|プライベート.*仕訳/,
+      summary:'個人事業用の口座から生活費を出せば事業主貸、事業費を私費で立て替えれば事業主借で記帳します。',
+      steps:['例：事業口座から生活費3万円 → 借方 事業主貸／貸方 普通預金。','例：事業口座へ私費10万円 → 借方 普通預金／貸方 事業主借。','商品を家事用に使ったら、数量と価額を記録し、所得税の収入計上と消費税の自家消費の扱いを確認。'],source:'selfUse',go:['仕訳ドリルを開く','sole','study']},
+    {id:'inventory',category:0,pages:'85、93',title:'棚卸と売上原価',match:/棚卸|在庫.*(原価|期末)|売上原価/,
+      summary:'売上原価は「期首棚卸高 ＋ 当期仕入高 − 期末棚卸高」で求めます。',
+      steps:['期末に品目・数量・単価を記録し、採用している評価方法で集計。期首在庫は前期末と照合。','例：期首8万円＋仕入50万円−期末10万円なら、売上原価は48万円。'],source:'bookkeeping'},
+    {id:'filing',category:1,pages:'66–71、94–101',title:'開業届・青色申告・e-Tax',match:/開業届|青色申告(特別控除|承認|の条件)|e-tax|65万円控除|青色申告.*期限/,
+      summary:'2026年1月1日以後の開業届は、その年分の確定申告期限まで。青色申告承認申請書には別の期限があります。',
+      steps:['青色申告承認申請は原則その年の3月15日まで。1月16日以後の開業なら開業日から2か月以内。','2026年分の65万円控除には、複式簿記と決算書類の添付・期限内申告に加え、e-Taxによる提出または要件を満たす電子帳簿保存が必要。'],source:'opening',more:'blue',go:['確定申告の準備を開く','sole','filing']},
+    {id:'income',category:1,pages:'94–114',title:'事業所得と所得控除を分ける',match:/所得(の種類|区分|分類)|10種類.*所得|所得控除.*(違|必要経費)|寄付金控除|利息.*配当/,
+      summary:'売上等の総収入から必要経費を引いて事業所得を計算し、医療費控除などの所得控除は別の段階で扱います。',
+      steps:['事業・給与・不動産・雑所得などを区分し、総合課税と分離課税の扱いを確認。','事業口座に入金された預金利息や配当を、その口座に入ったという理由だけで事業売上に含めない。寄付も内容に応じて控除の可否を確認。'],source:'income',go:['確定申告の準備を開く','sole','filing']},
+    {id:'subsidies',category:1,pages:'107–114',title:'補助金・助成金の処理',match:/補助金|助成金|給付金/,
+      summary:'対価性のない補助金は一般に消費税の課税対象外です。所得税では事業収入に含めることがあるため、制度ごとに確認します。',
+      steps:['交付決定書、入金記録、対象経費をひも付け、計上時期を確認。','固定資産の取得に充てた補助金は、国庫補助金等の総収入金額不算入の適用可否も確認。'],source:'subsidies',more:'subsidyAssets'},
+    {id:'starting',category:1,pages:'108、115–121',title:'開業費の任意償却',match:/開業費|任意償却|繰延資産/,
+      summary:'個人事業の開業準備のために特別に支出した費用は、該当すれば開業費とし、未償却残高の範囲で当年に償却する額を決められます。',
+      steps:['契約書・領収書・支出目的を保存。前払費用や固定資産の取得代金は別に判定する。','本年の償却額と翌年へ繰り越す残高を記録。'],source:'startCosts',tool:'opening'},
+    {id:'assets',category:1,pages:'109、122–130',title:'固定資産と減価償却',match:/減価償却|固定資産台帳|耐用年数|少額資産|一括償却/,
+      summary:'資産の種類・取得価額・事業で使い始めた日を確かめ、耐用年数と償却方法に従って各年に配分します。',
+      steps:['固定資産台帳に取得日、供用日、事業使用割合、償却方法を記録。','少額資産の取扱いは取得日・使用日・申告区分等で異なるため、適用時点の要件を確認。'],source:'assets'},
+    {id:'family',category:1,pages:'69、88、131–133',title:'家族への給与と専従者控除',match:/専従者|家族.{0,10}(?:給料|給与|経費)|配偶者.{0,6}働/,
+      summary:'青色事業専従者給与は、専従の実態があり、届出どおりに支払った相当な額を必要経費にできます。白色申告では事業専従者控除に要件があります。',
+      steps:['生計を一にする親族、年齢、専従期間を確認。届出期限、職務内容、給与水準、実際の支払いを記録。','専従者に該当する場合は、配偶者控除や扶養控除との関係も確認。'],source:'family'},
+    {id:'prorate',category:1,pages:'92、113、134–137',title:'自宅・車・通信費の家事按分',match:/家事按分|あん分|家事関連費|自宅.{0,12}(経費|家賃|光熱)|経費.{0,8}自宅|通信費|車.{0,5}按分/,
+      summary:'個人事業と私用が混在する支出は、事業で使った部分を合理的に区分して必要経費にします。',
+      steps:['家賃は事業用の面積、車は走行記録、通信費は利用状況など、費目に合う根拠を選ぶ。','請求書、面積図、利用ログ、計算メモを残す。'],source:'expenses',tool:'prorate'},
+    {id:'vat-status',category:2,pages:'138–141',title:'消費税の納税義務と税込・税抜',match:/消費税.{0,12}(納税義務|1000万|1,000万|免税事業者)|課税売上高.{0,8}(判定|基準)|特定期間|税込経理|税抜経理/,
+      summary:'基準期間の課税売上高に加え、特定期間、インボイス登録、新設法人等の条件を見て、課税事業者かを判定します。',
+      steps:['登録日と課税期間を確認。基準期間の課税売上高が1,000万円以下でも、例外に該当することがある。','帳簿は税込／税抜の運用を定め、入力時に税率と税区分を確認。'],source:'vat',go:['消費税の試算を開く','tax','consumption']},
+    {id:'vat-type',category:2,pages:'142–150、155',title:'課税・非課税・対象外・輸出免税',match:/非課税|不課税|輸出免税|消費税.*税区分|課税.*非課税|消費税.{0,15}(家賃|外注|給与)/,
+      summary:'取引の実態を基に、課税、非課税、対象外、輸出免税を区分します。課税取引は10％と軽減8％も確認します。',
+      steps:['例：給与は対象外。要件を満たす住宅の貸付は非課税、国内の事務所家賃は通常課税。','輸出免税は要件と証明書類を確認。契約書や請求書で取引の実態を記録。'],source:'nonTaxable'},
+    {id:'vat-method',category:2,pages:'151–158',title:'本則・簡易課税・インボイス特例を比べる',match:/インボイス|[二2三3]割特例|[8753]割控除|簡易課税|本則課税|みなし仕入/,
+      summary:'売上税額と控除できる仕入税額で計算する本則課税、業種ごとのみなし仕入率で計算する簡易課税、該当者向けの特例を比較します。',
+      steps:['簡易課税は基準期間の課税売上高5,000万円以下と届出等を確認。2割特例は2026年9月30日までの日の属する課税期間が対象。','2027・2028年分は要件を満たす個人事業者に3割特例。未登録事業者等からの仕入控除の経過措置は、取引日などの要件を確認。'],source:'invoice',more:'simplified',tool:'vat'},
+    {id:'gift',category:3,pages:'75',title:'贈与税の暦年課税',match:/贈与税|生前贈与|暦年(課税|贈与)|特例贈与/,
+      summary:'受贈者がその年に受けた暦年課税の贈与を合計し、基礎控除110万円を年に1回差し引きます。',
+      steps:['贈与年の1月1日に18歳以上の人が自分の父母・祖父母などから受けた財産は特例税率を確認。','一般と特例の財産が混在する場合は、合計にそれぞれの税率を当て、財産額の割合で配分。相続時精算課税等は別に確認。'],source:'gift',tool:'gift'},
+    {id:'heirs',category:3,pages:'76',title:'相続税の総額を求める',match:/相続税.{0,6}(総額|計算例)|相続.{0,8}1億|法定相続分.*試算/,
+      summary:'課税価格から基礎控除を差し引き、法定相続分で分けて税率を当て、相続税の総額を求めます。',
+      steps:['例：課税価格の合計1億円、配偶者と子2人なら、基礎控除4,800万円、課税遺産総額5,200万円。','法定相続分による総額は630万円。実際の各人の税額は取得割合で配分し、配偶者の軽減等を反映。'],source:'heirs',go:['相続税の試算を開く','tax','inheritance']},
+    {id:'land',category:3,pages:'77',title:'小規模宅地等と相当の地代',match:/小規模宅地|相当.{0,2}地代|相続.*宅地|貸付事業用宅地/,
+      summary:'相続する土地の用途・取得者・継続要件から、小規模宅地等の特例を確認します。法人へ土地を貸す場合の相当の地代は別の制度です。',
+      steps:['住宅用・事業用・貸付事業用を区分し、面積、保有・事業継続の要件、申告書類を確認。','法人と個人の間で土地を貸す場合は、権利金、土地評価、地代の改訂方法などを契約と照合。'],source:'land',more:'rent'},
+    {id:'corp',category:4,pages:'163–168',title:'決算書から法人税の別表へ',match:/別表|申告調整|税務調整|益金|損金|加算.*減算/,
+      summary:'P/Lの当期利益を出発点に、別表四で加算・減算して税務上の所得を計算します。別表一で税額を計算し、別表五（一）で利益積立金額等の増減を管理します。',
+      steps:['損金不算入・益金不算入など、会計と税務の差額を明細で把握。','繰越欠損金や税額控除などの適用を確認したうえで、税額計算に進む。'],source:'corporate',go:['税金試算を開く','tax','income']},
+    {id:'incorporation',category:4,pages:'159–171',title:'個人事業と法人成りを比べる',match:/法人成り|法人[化成]|個人事業.*法人|法人.*個人事業|役員報酬|役員給与/,
+      summary:'同じ事業利益を起点に、個人継続と法人の税額・社会保険・維持費・本人と法人に残る資金を比較します。',
+      steps:['役員報酬の損金算入、法人住民税均等割、設立費、社会保険、消費税、契約や資産の引継ぎを確認。','個人は暦年、法人は定めた事業年度で申告。初年度の期間とその後の平年を分けて試算。'],source:'officer',go:['法人成りの相談・試算を開く','sole','incorporation']}
+  ];
+
+  const giftBands = {
+    general:[[2000000,10,0],[3000000,15,100000],[4000000,20,250000],[6000000,30,650000],
+      [10000000,40,1250000],[15000000,45,1750000],[30000000,50,2500000],[Infinity,55,4000000]],
+    special:[[2000000,10,0],[4000000,15,100000],[6000000,20,300000],[10000000,30,900000],
+      [15000000,40,1900000],[30000000,45,2650000],[45000000,50,4150000],[Infinity,55,6400000]]
+  };
+  function estimateCalendarGift(general,special){
+    const total = general + special;
+    const base = Math.max(0,Math.floor((total - 1100000) / 1000) * 1000);
+    if(!base) return {base,tax:0};
+    const portion = (type,amount)=>{
+      const [,rate,deduction] = giftBands[type].find(([limit])=>base<=limit);
+      return (base * rate / 100 - deduction) * (amount / total);
+    };
+    const tax = Math.round(portion('general',general) + portion('special',special));
+    return {base,tax};
+  }
+  function estimateVatMethods(sales,credit,rate,period){
+    const general = sales - credit;
+    const simple = Math.round(sales * (100 - rate) / 100);
+    const specialRate = {two:20,three:30}[period];
+    return {general,simple,special:specialRate ? Math.round(sales * specialRate / 100) : null,specialRate};
+  }
+  const knowledgeTools = {
+    prorate:{title:'家事按分の試算',hint:'例：年間家賃120万円、事業使用割合25％。割合は使用面積などの記録から求めます。',
+      fields:[['年間の支出（円）',1200000],['事業使用割合（％）',25,100,.01]],
+      calculate:(total,percent)=>{
+        const business = Math.round(total * percent / 100);
+        return '事業分 '+money(business)+'円／家事分 '+money(total-business)+'円';
+      }},
+    opening:{title:'開業費の任意償却を試算',hint:'開業費に該当する未償却残高と、今年償却する予定額を入力します。',
+      fields:[['償却前の残高（円）',300000],['今年の償却額（円）',100000]],
+      calculate:(balance,writeoff)=>writeoff>balance
+        ? '今年の償却額を未償却残高以下にしてください。'
+        : '今年の必要経費 '+money(writeoff)+'円／翌年への未償却残高 '+money(balance-writeoff)+'円'},
+    gift:{title:'贈与税の試算（暦年課税）',hint:'受贈者1人の年間合計。相続時精算課税・非課税特例等を除いた一般・特例の対象額を入力します。',
+      fields:[['一般贈与財産（円）',1000000],['特例贈与財産（円）',4000000]],
+      calculate:(general,special)=>{
+        const {base,tax} = estimateCalendarGift(general,special);
+        return '基礎控除後の課税価格 '+money(base)+'円／贈与税の概算 '+money(tax)+'円\n贈与税の概算は円単位。申告時の納付税額の端数処理は別途確認してください。';
+      }},
+    vat:{title:'消費税の計算方法を比較',hint:'1業種の概算です。消費税額（地方消費税込み）を入力し、届出・登録など各制度の適用要件を確認してください。',
+      fields:[['売上に係る消費税額（円）',600000],['控除できる仕入税額（円）',350000],
+        ['簡易課税の事業区分', [['90','第1種 卸売業（90％）'],['80','第2種 小売業等（80％）'],['70','第3種 製造業等（70％）'],['60','第4種 その他（60％）'],['50','第5種 サービス業等（50％）'],['40','第6種 不動産業（40％）']]],
+        ['特例の適用要件を確認した期間', [['none','適用なし・未確認'],['two','2割特例の対象課税期間'],['three','3割特例の対象（個人・2027/2028年分）']]]],
+      calculate:(sales,credit,rate,period)=>{
+        const {general,simple,special,specialRate}=estimateVatMethods(sales,credit,rate,period);
+        const generalLabel=general<0 ? '本則課税の控除超過 '+money(-general)+'円（概算）' : '本則課税 '+money(general)+'円';
+        return [generalLabel,'簡易課税 '+money(simple)+'円',
+          special===null ? '特例は未選択' : (specialRate/10)+'割特例 '+money(special)+'円'].join('\n');
+      }}
+  };
+
+  function renderKnowledgeTool(key){
+    const {title,hint,fields} = knowledgeTools[key];
+    const controls = fields.map(([label,value,max=100000000000000,step=1],index)=>{
+      const id = 'knowledge-'+key+'-'+index;
+      const input = Array.isArray(value)
+        ? '<select id="'+id+'">'+value.map(([option,text])=>'<option value="'+esc(option)+'">'+esc(text)+'</option>').join('')+'</select>'
+        : '<input id="'+id+'" type="number" inputmode="'+(step===1?'numeric':'decimal')+'" min="0" max="'+max+'" step="'+step+'" value="'+value+'" required>';
+      return '<div class="field"><label for="'+id+'">'+esc(label)+'</label>'+input+'</div>';
+    }).join('');
+    return '<form class="knowledge-tool" data-knowledge-tool="'+key+'"><h3 class="form-title">'+esc(title)+'</h3>'+
+      '<p class="subtitle">'+esc(hint)+'</p><div class="fields">'+controls+'</div>'+
+      '<button class="btn btn-primary" type="submit">試算する</button><div class="knowledge-output" role="status"></div></form>';
+  }
+  function knowledgeLink(source,label){
+    return '<a href="'+esc(knowledgeSources[source])+'" target="_blank" rel="noopener noreferrer">'+esc(label)+' ↗</a>';
+  }
+  function bindKnowledge(){
+    $('knowledgeCategory').append(...knowledgeCategories.map((category,index)=>new Option(category,String(index))));
+    $('knowledgeList').innerHTML = knowledgeItems.map(item=>
+      '<details class="card knowledge-item" id="knowledge-'+item.id+'"><summary>'+esc(item.title)+
+      '<span class="subtitle">'+esc(knowledgeCategories[item.category])+'</span></summary><div class="knowledge-body">'+
+      '<p>'+esc(item.summary)+'</p><ul class="knowledge-steps">'+item.steps.map(step=>'<li>'+esc(step)+'</li>').join('')+'</ul>'+
+      (item.tool ? renderKnowledgeTool(item.tool) : '')+
+      '<div class="knowledge-links"><small class="subtitle">資料 p.'+esc(item.pages)+'</small>'+
+      (item.go ? '<button type="button" class="btn" data-knowledge-go="'+item.id+'">'+esc(item.go[0])+'</button>' : '')+
+      (item.source ? knowledgeLink(item.source,'公的資料') : '')+
+      (item.more ? knowledgeLink(item.more,'関連する公的資料') : '')+'</div></div></details>'
+    ).join('');
+    $('knowledgeSearch').addEventListener('input',filterKnowledge);
+    $('knowledgeCategory').addEventListener('change',filterKnowledge);
+    $('knowledgeList').addEventListener('click',event=>{
+      const id = event.target.closest('[data-knowledge-go]')?.dataset.knowledgeGo;
+      if(!id) return;
+      const [,destination,topic] = knowledgeItems.find(item=>item.id===id).go;
+      if(destination==='sole') setSoleTopic(topic);
+      if(destination==='tax') setTaxTopic(topic);
+      page(destination);
+    });
+    $('knowledgeList').addEventListener('submit',event=>{
+      const form = event.target;
+      const tool = knowledgeTools[form.dataset.knowledgeTool];
+      if(!tool) return;
+      event.preventDefault();
+      if(!form.reportValidity()) return;
+      const inputs = [...form.querySelectorAll('input,select')].map(field=>field.type==='number' ? field.valueAsNumber : field.value);
+      form.querySelector('.knowledge-output').textContent = tool.calculate(...inputs);
+    });
+    $('knowledgeList').addEventListener('input',event=>{
+      const output = event.target.closest('[data-knowledge-tool]')?.querySelector('.knowledge-output');
+      if(output) output.textContent='';
+    });
+    filterKnowledge();
+  }
+  function normalizeKnowledgeText(value){return value.normalize('NFKC').toLowerCase();}
+  function filterKnowledge(){
+    const terms = normalizeKnowledgeText($('knowledgeSearch').value).trim().split(/\s+/).filter(Boolean);
+    const category = $('knowledgeCategory').value;
+    let count = 0;
+    for(const item of knowledgeItems){
+      const haystack = normalizeKnowledgeText([item.title,knowledgeCategories[item.category],item.summary,...item.steps].join(' '));
+      const visible = (!category || category===String(item.category)) &&
+        terms.every(term=>haystack.includes(term) || item.match.test(term));
+      $('knowledge-'+item.id).hidden = !visible;
+      count += Number(visible);
+    }
+    $('knowledgeCount').textContent = count ? count+'件のノウハウ' : '該当するノウハウがありません。別のキーワードや分野で検索してください。';
+  }
+  function showKnowledgeItem(item){
+    $('knowledgeSearch').value = '';
+    $('knowledgeCategory').value = '';
+    filterKnowledge();
+    page('knowledge');
+    const details = $('knowledge-'+item.id);
+    details.open = true;
+    const summary = details.querySelector('summary');
+    summary.focus({preventScroll:true});
+    details.scrollIntoView({block:'start',behavior:'instant'});
+  }
+  function knowledgeGuideAnswer(question){
+    const query = normalizeKnowledgeText(question);
+    // Use the selected topic for direct questions about a specific lesson.
+    return knowledgeItems.find(item=>item.match.test(query));
+  }
+  function addKnowledgeChatReply(persona,item){
+    addChatMessage('guide',chatAuthor(persona),[item.summary,...item.steps.map(step=>'・'+step)].join('\n'));
+    const actions = document.createElement('p');
+    actions.className = 'chat-message';
+    actions.lang = 'ja';
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn';
+    button.textContent = item.tool ? '解説と試算を開く' : 'ノウハウを開く';
+    button.addEventListener('click',()=>{$('financeChat').close();showKnowledgeItem(item);});
+    actions.append(button);
+    $('chatLog').append(actions);
+    $('chatLog').scrollTop = $('chatLog').scrollHeight;
+  }
+  renderThresholds();bind();bindFinanceChat();bindTaxTools();bindEdinet();bindSole();bindKnowledge();renderDashboard();renderInput();save();
 })();
 </script>
 </body>
