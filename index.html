@@ -281,6 +281,7 @@
     #wealthPage h2{font-size:17px;margin:0 0 10px}
     .wealth-basics h3{font-size:14px;margin:16px 0 4px}
     .wealth-basics p{margin:0}
+    .stock-coach{margin-bottom:12px}
     .wealth-basics .tax-result{margin:9px 0}
     .wealth-basics ul{margin:16px 0 0;padding-left:19px}
     .wealth-basics a{color:var(--green)}
@@ -354,7 +355,7 @@
           <button type="button" class="btn" data-wealth-topic="furusato" aria-pressed="true" aria-controls="furusatoWealthPanel">ふるさと納税</button>
           <button type="button" class="btn" data-wealth-topic="ideco" aria-pressed="false" aria-controls="idecoWealthPanel">iDeCo</button>
           <button type="button" class="btn" data-wealth-topic="nisa" aria-pressed="false" aria-controls="nisaWealthPanel">NISA</button>
-          <button type="button" class="btn" data-wealth-topic="investing" aria-pressed="false" aria-controls="investingWealthPanel">投資の基礎</button>
+          <button type="button" class="btn" data-wealth-topic="investing" aria-pressed="false" aria-controls="investingWealthPanel">株式投資の基礎</button>
         </nav>
           <section id="furusatoWealthPanel" data-wealth-panel="furusato" aria-labelledby="furusatoWealthSim">
             <div class="tax-layout">
@@ -456,17 +457,28 @@
           <section id="investingWealthPanel" data-wealth-panel="investing" aria-labelledby="investingWealthSim" hidden>
             <div class="tax-layout">
               <article class="card form-card wealth-basics">
-                <h2>基礎知識</h2>
-                <p>投資は元本が増える可能性と減る可能性があります。お金を使う時期を考え、期間・リターン・コストを分けて見てみましょう。</p>
-                <h3>複利と手数料</h3>
-                <p>運用益を再投資すると、元本と運用益の両方が次の年の運用に回ります。手数料が毎年差し引かれると、その分も長期では運用差になります。</p>
-                <h3>長期・積立・分散</h3>
-                <p>購入時期や投資先を分けると、一度に買う場合や一つの投資先に集中する場合の影響を抑えられます。株式・債券・投資信託では値動きの特徴が異なります。</p>
-                <ul><li><a href="https://www.fsa.go.jp/policy/nisa2/invest/" target="_blank" rel="noopener noreferrer">金融庁の資産形成ガイド</a></li></ul>
+                <h2>株式投資の基礎知識</h2>
+                <div class="field stock-coach"><label for="stockPersona">先生のキャラクター</label><select id="stockPersona" aria-describedby="stockCoachHelp"></select><span class="hint" id="stockCoachHelp">「学習」メニューと共通の設定です。</span></div>
+                <div id="stockLesson" aria-labelledby="stockCoachName">
+                  <div class="study-coach"><strong id="stockCoachName" role="status"></strong></div>
+                  <h3>株と株主</h3>
+                  <p data-stock-explanation></p>
+                  <h3>値上がり益・売却損・配当</h3>
+                  <p data-stock-explanation></p>
+                  <h3>株価と決算書の見方</h3>
+                  <p data-stock-explanation></p>
+                  <h3>1社に集中するリスク</h3>
+                  <p data-stock-explanation></p>
+                  <h3>シミュレーションの見方</h3>
+                  <p data-stock-explanation></p>
+                </div>
+                <h3>1株で考える損益の例</h3>
+                <p>1,000円で買った1株を1,100円で売り、配当を20円受け取ると、手数料・税引前の損益は<strong>＋120円</strong>です。900円で売った場合は、同じ配当を受け取っても<strong>−80円</strong>です。</p>
+                <ul><li><a href="https://www.jpx.co.jp/learning/tour/books-brochures/tvdivq0000003toh-att/nlsgeu000000yyte.pdf" target="_blank" rel="noopener noreferrer">日本取引所グループ「株式ABC」</a></li><li><a href="https://www.fsa.go.jp/policy/nisa2/invest/" target="_blank" rel="noopener noreferrer">金融庁の資産形成ガイド</a></li></ul>
               </article>
               <article class="card form-card">
-                <h2 id="investingWealthSim">投資の基礎のシミュレーション</h2>
-                <p class="subtitle wealth-assumptions">毎月末に積み立て、各ケースで年率・コスト・物価上昇率が一定と仮定します。将来の相場予測ではありません。税金は試算に含めません。</p>
+                <h2 id="investingWealthSim">株式の積立シミュレーション</h2>
+                <p class="subtitle wealth-assumptions">株式の値動きと、配当を再投資する効果を含めた年利を入力します。毎月末の積立を想定し、年利・コスト・物価上昇率は各ケースで一定です。結果は税引前で、個別銘柄の予測には使えません。</p>
                 <form>
                   <div class="fields">
                     <div class="field"><label for="wealth-investing-initial">最初に投資する金額（円）</label><input id="wealth-investing-initial" name="initial" type="number" value="100000" min="0" max="1000000000" step="1" required></div>
@@ -5016,11 +5028,79 @@
     const key=studySettings.persona==='current'?appearance.persona:studySettings.persona;
     return Object.hasOwn(studyTeachers,key)?key:'gal';
   }
+  const stockExplanations = {
+    gal: [
+      "株は、会社のオーナーにちょこっと仲間入りするチケットみたいなもの🌺 買うと「株主」になるよ。たとえばいつも行くカフェなら、何が人気で、どうやってもうけてるか想像しやすいよね。",
+      "買ったときより高く売れたら「値上がり益」✨ 会社からお金を受け取れる場合は「配当」。株価が下がれば損するし、配当も減ったり、出なかったりするよ。",
+      "SNSで話題になるだけでも株価は動くけど、実際にもうけが伸びてるかは別の話👀 会社の決算で売上・利益をチェック。株価が利益の何倍かを見るPERも、同じ業界の会社を比べるヒントだよ。",
+      "お気に入りが1社でも、お金まで全部そこに集中すると、その会社がコケたときのダメージ大。いろんな会社をまとめて持てる株式の投資信託やETFもあるよ。分けても相場全体が下がる日はあるから覚えとこ。",
+      "試算の「年利」は毎年この割合で増えたり減ったりすると仮定した数字。コストは毎年引かれるよ。まずは低めのケースで、入れたお金よりいくら減るか見てみよ💖"
+    ],
+    kids: [
+      "みんなでパン屋さんを持っているところを想像しよう。株を持つと、そのお店を持っている人たちの一人になるよ。その人を「株主」って呼ぶんだ。",
+      "手に入れたときより高いねだんで売れると、その差がもうけ。安いねだんで売るとそんをするよ。お店からお金の一部を分けてもらえることがあって、それが「配当」。分けてもらえないこともあるよ。",
+      "パンをたくさん売れそうだと、株を買いたい人が増えることがあるよ。お店の成績表が「決算書」。どれだけ売れたか、材料代などを引いていくら残ったかを見てみよう。",
+      "パン屋さんだけを持つと、そのお店に元気がないときに困るね。パン屋さんや本屋さんなど、いくつかのお店を少しずつ持つと、一つのお店の影響を小さくできるよ。いくつものお店がいっしょに元気をなくすこともあるよ。",
+      "この画面は、お金の変化を試す練習だよ。低め・ふつう・高めの結果を見て、さいしょや毎月に入れたお金より少なくなることがあるかたしかめよう🐻"
+    ],
+    anime: [
+      "商店ギルドを舞台にしよう。株を持つと、一つの商店を持つ仲間「株主」に加わる。商店にお金を貸す場合とは、持てる権利も、受け取るお金の仕組みも違うんだ。",
+      "旅の途中で手に入れた株を高く売れれば、その差が売却益。商店が株主に分けるお金が配当。業績が悪くなれば、株価が下がって売却損が出たり、配当がなくなったりもする。",
+      "人々の期待が高まると株価は動く。期待に見合う実績があるかは決算書を開いて確かめよう。PERは株価が1株の利益の何倍かという手がかり。数字が一つ分かったら、どんな商売で利益を出したかも追ってみよう。",
+      "一つの商店に全資金を預けた冒険者は、その商店の不調に弱い。いくつかの業種や地域に分けると、一社の影響を小さくできる。それでも相場全体が落ちると資産は減りうるよ。",
+      "試算では同じ旅程を、弱い相場、基本の相場、好調な相場の3通りで比べる。コストで削られる分と、元本を下回るときの差を地図に書き込むつもりで見てみよう🪄"
+    ],
+    school: [
+      "文化祭で人気のお店を出す会社を想像してみよう。株を買うと、その会社を持つ人の一人、つまり株主になる。会社が何を売って、誰がお金を払うか考えるとイメージしやすいよ。",
+      "株は、買った値段より高く売ると売却益、安く売ると売却損。配当は、持っている株に対して会社が分けてくれるお金。毎回あると決まっていないから、配当と株価の動きは分けて見よう。",
+      "株価は人気投票みたいに期待も反映する。決算書で売上と利益、それが前年から増えたかを確認しよう。PERは株価を1株当たり利益で割ったもの。同じ業界の企業と比べるときのヒントだよ。",
+      "テストが一教科だけなら、その教科が苦手な日の影響が大きいよね。投資も、銘柄や業種を分けると一社の影響を減らせる。多くの株をまとめて持つ株式の投資信託やETFでも、全体が下がることはあるよ。",
+      "試算は、同じ積立額で想定年利だけを変えたときの結果を比べる実験。コストを変えた場合も試して、長い期間でいくら差が出るか見てみよう🎒"
+    ],
+    street: [
+      "株を買うってのは、会社を持つ側にちょっと加わるってことだ。株主って呼ぶぜ。まずその会社、誰に何を売って稼いでるか、自分の言葉で言えるかだな。",
+      "高く売れた差額が売却益、安く売ったときの差額が売却損。会社が株主に出す金が配当だ。会社の調子が悪けりゃ、株価が下がることも、配当が止まることもある。",
+      "話題の銘柄でも、決算で売上と利益の中身を見てこい。PERは株価が1株の利益の何倍かって数字だ。倍率だけに乗っからず、同業との違いも確かめるんだ。",
+      "一社に資金を集中させりゃ、その一社の不調が直撃する。銘柄や業種を分けると偏りを減らせる。ただし市場全体が悪いと、まとめて値下がりもするぜ。",
+      "低めのケースで、元手からどれだけ減るか見てみな。売買などのコストも効いてくる。うまくいく数字だけで決めつけず、悪いケースを確認するのが先だ🕶️"
+    ],
+    accountant: [
+      "株式は会社の持ち分です。購入すると株主になります。決算書では、損益計算書で一定期間に得た利益を、貸借対照表で決算日時点の資産・負債・純資産を確認できます。",
+      "株式投資の損益は、売却額と取得額の差に配当を加えて考えます。実際の手取りには手数料や税金も影響します。売却損で元本を下回る場合や、無配になる場合があります。",
+      "PERは株価÷1株当たり利益、PBRは株価÷1株当たり純資産です。たとえば株価1,000円、1株当たり利益100円ならPERは10倍。赤字などで分母がゼロ以下なら、倍率による比較は通常意味を持ちません。",
+      "銘柄や業種を分けると、特定企業の不調が資産全体に及ぼす影響を抑えられます。株式投資信託やETFなら保有銘柄を確認しましょう。複数の商品を買っても中身が重なれば、分散が小さい場合があります。",
+      "年利とコストを一定と置いた試算です。株式の値動きは年ごとに変わるため、実際の結果は変動します。元本との差と、物価の上昇を反映した実質価値を分けて確認しましょう。"
+    ],
+    consultant: [
+      "株式は事業への持ち分です。会社を理解する最初の質問は「誰に、何を、いくらで売っているか」。たとえば定額サービスなら、契約数や解約率が売上のヒントになります。",
+      "株主の収益は主に株価の変化と配当です。成長に資金を回して配当を控える企業もあります。買値を下回って売ると売却損が出るため、それぞれの増減を分けて考えます。",
+      "事業を見る順序は、売上の伸び、利益が残る割合、利益に対する株価です。PERはその最後の比較に使えます。高い倍率には成長期待が含まれることがあり、同業企業との違いを確認します。",
+      "同じ業種の株だけを複数持つと、同じ環境変化に影響されやすくなります。銘柄に加えて、業種や地域も見ると、どんなリスクに集中しているかが分かります。市場全体の下落リスクは残ります。",
+      "試算では基本ケースに加え、想定年利が5ポイント低い場合と高い場合を比較します。積立額を固定したままコストを変更すると、手数料の影響を切り分けて確認できます。"
+    ],
+    comedian: [
+      "株を買うと会社を持つ側の一人に。『今日から社長です』って挨拶するんは早いわ！ 株を持っている人は株主。まず何で稼いでいる会社か見てみよか。",
+      "買ったときより高く売れた差額が売却益、安く売ると売却損。会社から株主に出るお金は配当や。『配当は毎年必ず出ます』って台本にはないで。減ったり、なくなったりもする。",
+      "『株価500円やから割安や！』って、それ値札しか見てへんがな。会社の決算で利益を確認。PERは株価が1株の利益の何倍か見る数字や。同じ業界で比べて、人気の理由も考えよ。",
+      "ボケもツッコミも照明も一人に任せたら、その人休んだ日が大変やろ。株も業種や会社を分けると一社の影響は小さくなる。相場全体が冷えたら、みんな一緒に下がることはあるで。",
+      "試算で好調なケース見て先に乾杯？ ちょい待ち。低めのケースで元本割れするか、コストがいくら効くかも見てからや🎙️"
+    ]
+  };
+
+  function renderStockTeacher(key) {
+    const {name,icon} = chatPersonas[key];
+    $('stockCoachName').textContent = icon + ' ' + name;
+    $('stockLesson').querySelectorAll('[data-stock-explanation]').forEach((paragraph,index) => {
+      paragraph.textContent = stockExplanations[key][index];
+    });
+  }
+
   function renderStudyTeacher(active=studyActive()){
     const key=studyTeacher();
     const {name,icon}=chatPersonas[key];
     const tutor=studyTeachers[key];
     $('studyCoachName').textContent=icon+' '+name;
+    renderStockTeacher(key);
     $('studyCoachMethod').textContent=studyTesting?tutor[active.area]:tutor.how+' '+tutor[active.area];
   }
   function studySolved(id,index){
@@ -5138,14 +5218,19 @@
     if(focus) $('studyLessonTitle').focus();
   }
   function bindStudy(){
-    studySetOptions($('studyPersona'),[['current','現在のチャット相手に合わせる'],...Object.entries(chatPersonas).map(([key,{icon,name}])=>[key,icon+' '+name])]);
-    $('studyPersona').value=studySettings.persona;
-    $('studyPersona').addEventListener('change',()=>{
-      studySettings.persona=$('studyPersona').value;
-      saveStudy();
-      renderStudyTeacher();
-      syncStudyAudioVoice();
-    });
+    const personaPickers = [$('studyPersona'),$('stockPersona')];
+    const personaOptions = [['current','現在のチャット相手に合わせる'],...Object.entries(chatPersonas).map(([key,{icon,name}])=>[key,icon+' '+name])];
+    for (const picker of personaPickers) {
+      studySetOptions(picker,personaOptions);
+      picker.value=studySettings.persona;
+      picker.addEventListener('change',()=>{
+        studySettings.persona=picker.value;
+        for (const other of personaPickers) other.value=picker.value;
+        saveStudy();
+        renderStudyTeacher();
+        syncStudyAudioVoice();
+      });
+    }
     studySetOptions($('studyLanguage'),Object.entries(studyLanguages).map(([key,[label]])=>[key,label]));
     studySetOptions($('studyContext'),Object.entries(studyContexts));
     $('studyLanguage').value=studySettings.language;
