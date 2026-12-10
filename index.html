@@ -134,7 +134,7 @@
   </header>
   <label class="style-picker chat-character"><span>相談相手</span><select id="personaPicker" aria-label="チャットの相談相手"><option value="gal">🌺 マネーギャル（ギャル）</option><option value="kids">🐻 おかねベア（キッズ）</option><option value="anime">🪄 星読みナビ（アニメ）</option><option value="school">🎒 放課後の先輩（高校生）</option><option value="street">🕶️ マネー番長（ヤンキー）</option><option value="accountant">🧾 まじめな会計士</option><option value="consultant">📊 インテリコンサル</option><option value="comedian">🎙️ ツッコミ芸人</option></select></label>
   <div class="chat-controls">
-    <span class="chat-mode" id="chatMode" role="status">かんたんガイド · データは端末内</span>
+    <span class="chat-mode" id="chatMode" role="status">AIの対応状況を確認中…</span>
     <button type="button" class="btn" id="chatEnableAi" hidden>端末内AIを使う</button>
   </div>
   <div class="chat-log" id="chatLog" role="log" aria-label="チャット履歴" aria-live="polite"></div>
@@ -144,7 +144,7 @@
     <button type="button" class="btn">前の期と比べて！</button>
   </div>
   <form class="chat-form" id="chatForm">
-    <input id="chatInput" aria-label="財務について聞く" placeholder="例：売上100円でいくらもうかる？" maxlength="300" required>
+    <input id="chatInput" aria-label="財務について聞く" placeholder="例：去年よりもうかった？" maxlength="300" required>
     <button type="submit" class="btn btn-primary" id="chatSend">送る ✨</button>
   </form>
 </dialog>
@@ -498,16 +498,48 @@
     };
   }
 
+  const freeAmountTerms = {
+    sales: /売上(?:高)?|売れた金額/,
+    operatingIncome: /営業利益|本業.*(?:利益|もうけ|もうか|儲)|もうか|もうけ|儲か|儲け/,
+    equity: /純資産|資産.*残/,
+    totalAssets: /(?:資産合計|総資産|資産の合計)/,
+    totalLiabilities: /(?:負債合計|総負債|負債の合計)/,
+    operatingCF: /営業\s*CF|営業.*キャッシュ|本業.*現金/i
+  };
+
+  function comparableChatPeriods(p, previous){
+    return Boolean(previous && p.period && previous.period && previous.period < p.period &&
+      Number(previous.months) === Number(p.months) && previous.basis === p.basis);
+  }
+
+  function compareChatAmount(p, previous, label, key){
+    const after = val(p,key), before = val(previous,key);
+    const figures = label + '｜' + money(before,unitOf(previous)) + ' → ' + money(after,unitOf(p));
+    if(before===null || after===null) return figures;
+    const units = {'円':1,'千円':1000,'百万円':1000000};
+    const fromUnit = units[unitOf(previous)], toUnit = units[unitOf(p)];
+    if(!fromUnit || !toUnit) return figures;
+    const difference = after - before * fromUnit / toUnit;
+    if(!Number.isFinite(difference)) return figures;
+    if(difference===0) return figures + '（同額）';
+    return figures + '（' + money(Math.abs(difference),unitOf(p)) + (difference>0 ? '増' : '減') + '）';
+  }
+
   function answerFromGuide(question, facts){
     const persona = currentPersona();
-    const q = question.normalize('NFKC');
+    const q = question.normalize('NFKC').replace(/[？?！!。]/g,'').trim();
     const matches = chatTerms.filter(([,pattern]) => pattern.test(q)).map(([key]) => key);
     if(!matches.length && chatLastMetric && /^(それ|この数字|その数字|なんで|どう計算|計算式|前(?:の)?期は)/.test(q)){
       matches.push(chatLastMetric);
     }
-    const comparing = /前(?:の)?期|前年比|昨年|去年|比べ|推移/.test(q);
+    const comparing = /前(?:の)?期|前年比|昨年|去年|比べ|推移|増え|減っ|上がっ|下がっ|伸び|落ち|改善した|悪化した/.test(q);
+    const amount = chatAmounts.find(([label,key]) => q.includes(label) || freeAmountTerms[key]?.test(q));
+    const wantsAction = /どうしたら|どうすれば|何を見|何から|対策|改善|立て直|原因|理由|なぜ|どう思/.test(q);
+    const wantsOverview = /注意|危な|やば|健全|大丈夫|チェック|ざっくり|どんな|状況|要約|特徴|強み|弱み|まとめ|見どころ|お金|財務|経営|決算|業績|財政|成績|黒字|赤字|資金繰り/.test(q);
+    if(/^(こんにちは|こんばんは|おはよう|やっほ[〜ー]?|はじめまして|よろしく)$/.test(q)) return persona.greeting;
+    if(/^(ありがとう(?:ございます)?|助かった|なるほど)$/.test(q)) return persona.icon + ' また気になる数字があったら聞いてね。';
     if(comparing && !facts.previous) return persona.noPrevious;
-    if(comparing && (Number(facts.previous.months)!==Number(facts.p.months) || facts.previous.basis!==facts.p.basis || !facts.p.period || !facts.previous.period || facts.previous.period>=facts.p.period)){
+    if(comparing && !comparableChatPeriods(facts.p,facts.previous)){
       return 'この2期は、期間の長さ・決算区分・日付の順番のどれかがそろってないよ👀 比べる前に「決算書を入力」で確認してみよ。';
     }
     if(matches.length){
@@ -519,30 +551,72 @@
         const result = value===null
           ? persona.noValue + ' 必要な数字が未入力、または割る数字がゼロ以下のときは「—」と表示します。'
           : persona.value.replace('{value}',d.format(value));
-        const comparison = previousValues ? '前の期は ' + d.format(previousValues[key]) + '。' : '';
+        const previousValue = previousValues?.[key];
+        const change = value!==null && previousValue!=null ? value - previousValue : null;
+        const delta = change===null ? '' : (change>0 ? '、前期より上昇' : change<0 ? '、前期より低下' : '、前期と同じ');
+        const comparison = previousValues ? '前の期は ' + d.format(previousValue) + delta + '。\n' : '';
         const tip = persona.tips?.[key];
         return '💡 ' + d.name + '｜' + d.plain + '\n' + d.desc + '\n' + comparison + result + '\n🧮 ' + d.source + (tip ? '\n' + tip : '');
       }).join('\n\n');
     }
     if(comparing){
       return '📈 ' + periodLabel(facts.previous) + ' → ' + facts.period + '\n' + persona.compare + '\n' +
-        chatAmounts.slice(0,3).map(([label,key]) => label + '｜' +
-          money(val(facts.previous,key),unitOf(facts.previous)) + ' → ' + money(val(facts.p,key),unitOf(facts.p))).join('\n') +
+        (amount ? [amount] : chatAmounts.slice(0,3))
+          .map(([label,key]) => compareChatAmount(facts.p,facts.previous,label,key)).join('\n') +
         '\n見くらべたい指標があったら、名前で聞いてみてね✨';
     }
-    if(/注意|危な|やば|ヤバ|健全|大丈夫|チェック|ざっくり|どんな|状況|要約/.test(q)){
+    if(/黒字|赤字/.test(q)){
+      const net = val(facts.p,'netIncome');
+      const operating = val(facts.p,'operatingIncome');
+      if(net!==null || operating!==null){
+        const explain = (label,value) => label + 'は ' + money(value,unitOf(facts.p)) +
+          '（' + (value>0 ? '黒字' : value<0 ? '赤字' : '収支ゼロ') + '）';
+        return [net!==null ? explain('当期純利益',net) : '当期純利益は未入力',
+          operating!==null ? explain('営業利益',operating) : '営業利益は未入力'].join('\n');
+      }
+      return persona.noValue;
+    }
+    if(wantsAction && amount){
+      const [label,key] = amount;
+      const current = val(facts.p,key);
+      const comparable = comparableChatPeriods(facts.p,facts.previous);
+      const line = comparable ? compareChatAmount(facts.p,facts.previous,label,key)
+        : label + '｜' + money(current,unitOf(facts.p));
+      const checks = {
+        sales:'理由を調べるなら、販売数・単価・商品構成を前期と比べてみよう。',
+        operatingIncome:'理由を調べるなら、売上高・売上総利益・販管費を前期と比べてみよう。',
+        equity:'純資産が変わった理由は、利益、配当、増資などの内訳で確認できます。',
+        totalAssets:'資産が変わった理由は、現預金・売掛金・設備などの増減で確認できます。',
+        totalLiabilities:'負債が変わった理由は、借入金と買掛金などの内訳で確認できます。',
+        operatingCF:'現金が増減した理由は、利益のほか、売掛金・在庫・買掛金の動きも確認してみよう。'
+      };
+      return persona.icon + ' ' + line + '\n' + checks[key];
+    }
+    if(wantsOverview || wantsAction){
       if(facts.warnings.every(w => w.level==='neutral')){
         return persona.noValue + ' まず資産・負債・純資産を入力してみてね。';
       }
       return persona.icon + ' ' + facts.period + '｜' + persona.attention + '\n' +
-        facts.warnings.slice(0,3).map(w => '・' + w.title + '\n  ' + w.copy).join('\n');
+        facts.warnings.slice(0,3).map(w => '・' + w.title + '\n  ' + w.copy).join('\n') +
+        (wantsAction ? '\n🔎 次に見るなら、直近の入金日・支払日と、前期から変わった売上や費用の内訳です。' : '');
     }
-    const amount = chatAmounts.find(([label]) => q.includes(label));
     if(amount){
       const value = val(facts.p,amount[1]);
       return '📊 ' + amount[0] + '\n' + (value===null ? persona.noValue : persona.value.replace('{value}',money(value,unitOf(facts.p))));
     }
     return null;
+  }
+
+  function showChatAiMode(status){
+    chatAiEnabled = status==='available';
+    const button = $('chatEnableAi');
+    button.hidden = status==='available' || status==='unavailable';
+    $('chatMode').textContent = {
+      available:'端末内AIが使えます · 決算データは端末内',
+      downloadable:'自由な質問には端末内AIを有効に',
+      downloading:'AIのモデルを準備中 · ガイドも利用可',
+      unavailable:'決算データガイド · 端末内AIはこの環境で利用不可'
+    }[status] || '決算データガイド';
   }
 
   async function enableChatAi(){
@@ -554,9 +628,7 @@
     try{
       const session = await globalThis.LanguageModel.create({...chatLanguage, signal:controller.signal});
       session.destroy();
-      chatAiEnabled = true;
-      button.hidden = true;
-      $('chatMode').textContent = '端末内AI＋かんたんガイド · データは端末内';
+      showChatAiMode('available');
     }catch{
       $('chatMode').textContent = 'AI準備中または利用不可 · ガイドで回答';
     }finally{
@@ -565,7 +637,7 @@
     }
   }
 
-  async function askChatAi(question, facts, persona, signal){
+  async function askChatAi(question, facts, persona, guideAnswer, signal){
     const session = await globalThis.LanguageModel.create({
       ...chatLanguage, signal,
       initialPrompts:[{role:'system', content:
@@ -577,6 +649,11 @@
       return await session.prompt(JSON.stringify({
         対象期:facts.period, 金額:facts.amounts, 指標:facts.indicators,
         注意点:facts.warnings.slice(0,4).map(w=>w.title+' '+w.copy),
+        前期:comparableChatPeriods(facts.p,facts.previous) ? {
+          対象期:periodLabel(facts.previous),
+          金額:chatAmounts.map(([label,key])=>compareChatAmount(facts.p,facts.previous,label,key))
+        } : null,
+        参考となるガイド回答:guideAnswer,
         最近の会話:chatTurns.slice(-3), 質問:question
       }), {signal});
     }finally{
@@ -584,7 +661,7 @@
     }
   }
 
-  async function sendChat(question){
+  async function sendChat(question, {preset=false}={}){
     question = question.trim();
     if(!question || chatAnswerController) return;
     $('chatInput').value = '';
@@ -592,9 +669,11 @@
     const facts = buildChatFacts();
     const persona = currentPersona();
     const guideAnswer = answerFromGuide(question,facts);
-    const asksForExplanation = /理由|なぜ|どういう意味|例え|たとえ|改善|関係|組み合わせ/.test(question);
-    const useAi = chatAiEnabled && (!guideAnswer || asksForExplanation);
-    const fallback = persona.fallback + '\n例：「当座比率ってなに？」「この会社の注意点は？」';
+    const exact = /^(流動比率|当座比率|現金比率|純資産比率|負債比率|固定比率|固定長期適合率|売上総利益率|営業利益率|利息カバー倍率)(ってなに|とは|は)?[？?。]?$/.test(question);
+    const useAi = chatAiEnabled && !(guideAnswer && (preset || exact));
+    const fallback = 'この質問には決算データガイドで答えられませんでした。' +
+      ($('chatEnableAi').hidden ? '' : ' 自由な質問は「端末内AIを使う」から試せます。') +
+      '\n試せる例：「去年より売上は伸びた？」「赤字？」「まず何を見ればいい？」';
     if(!useAi){
       const reply = guideAnswer || fallback;
       addChatMessage('guide',chatAuthor(persona),reply);
@@ -613,7 +692,7 @@
     progress.scrollIntoView({block:'nearest'});
     const timeout = setTimeout(() => controller.abort(),25000);
     try{
-      const response = (await askChatAi(question,facts,persona,controller.signal)).trim();
+      const response = (await askChatAi(question,facts,persona,guideAnswer,controller.signal)).trim();
       if(chatAnswerController!==controller) return;
       progress.remove();
       const reply = response ? response.slice(0,1200) : (guideAnswer || fallback);
@@ -679,13 +758,13 @@
     });
     $('chatExamples').addEventListener('click',event=>{
       const button = event.target.closest('button');
-      if(button) sendChat(button.textContent);
+      if(button) sendChat(button.textContent,{preset:true});
     });
     $('chatEnableAi').addEventListener('click',enableChatAi);
-    if(globalThis.LanguageModel){
-      globalThis.LanguageModel.availability(chatLanguage).then(status=>{
-        $('chatEnableAi').hidden = status==='unavailable';
-      }).catch(()=>{});
+    if(globalThis.LanguageModel?.availability){
+      globalThis.LanguageModel.availability(chatLanguage).then(showChatAiMode).catch(()=>showChatAiMode('unavailable'));
+    }else{
+      showChatAiMode('unavailable');
     }
   }
 
