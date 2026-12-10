@@ -5482,7 +5482,7 @@
     for (const panel of panels) {
       const topic = panel.dataset.wealthPanel;
       const form = panel.querySelector("form");
-      const output = panel.querySelector("[role='status']");
+      const output = panel.querySelector(".tax-result[role='status']");
       function readPlan() {
         return Object.fromEntries([...form.querySelectorAll("input,select")].map(input => [
           input.name,input.name === "pension" ? input.value : Number(input.value)
