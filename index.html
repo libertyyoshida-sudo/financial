@@ -281,7 +281,8 @@
     #wealthPage h2{font-size:17px;margin:0 0 10px}
     .wealth-basics h3{font-size:14px;margin:16px 0 4px}
     .wealth-basics p{margin:0}
-    .stock-coach{margin-bottom:12px}
+    .wealth-coach-picker{max-width:340px;margin-bottom:12px}
+    .wealth-coach-name{display:block;margin-bottom:4px}
     .wealth-basics .tax-result{margin:9px 0}
     .wealth-basics ul{margin:16px 0 0;padding-left:19px}
     .wealth-basics a{color:var(--green)}
@@ -351,6 +352,11 @@
           <h1 id="wealthHeading">資産形成・ふるさと納税</h1>
           <p class="subtitle">個人向けの制度を学び、入力条件を変えて試算できます。</p>
         </div></header>
+        <div class="field wealth-coach-picker">
+          <label for="wealthPersona">先生のキャラクター</label>
+          <select id="wealthPersona" aria-describedby="wealthCoachHelp"></select>
+          <span class="hint" id="wealthCoachHelp">4つのテーマと「学習」メニューで共通です。</span>
+        </div>
         <nav class="tax-switch wealth-nav" aria-label="学ぶテーマ">
           <button type="button" class="btn" data-wealth-topic="furusato" aria-pressed="true" aria-controls="furusatoWealthPanel">ふるさと納税</button>
           <button type="button" class="btn" data-wealth-topic="ideco" aria-pressed="false" aria-controls="idecoWealthPanel">iDeCo</button>
@@ -360,7 +366,11 @@
           <section id="furusatoWealthPanel" data-wealth-panel="furusato" aria-labelledby="furusatoWealthSim">
             <div class="tax-layout">
               <article class="card form-card wealth-basics">
-                <h2>基礎知識</h2>
+                <h2>ふるさと納税の基礎知識</h2>
+                <div class="study-coach">
+                  <strong class="wealth-coach-name" data-wealth-coach-name role="status"></strong>
+                  <p data-wealth-explanation="furusato"></p>
+                </div>
                 <p>応援したい自治体に寄附する制度です。所定の手続きをすると、上限の範囲内で年間の寄附合計から2,000円を引いた額が所得税・住民税から控除されます。</p>
                 <h3>手続き</h3>
                 <p>確定申告が不要で寄附先が年間5自治体以内なら、原則としてワンストップ特例を申請できます。医療費控除や事業所得などで確定申告をする場合は、申請済みの寄附もすべて申告します。</p>
@@ -393,7 +403,11 @@
           <section id="idecoWealthPanel" data-wealth-panel="ideco" aria-labelledby="idecoWealthSim" hidden>
             <div class="tax-layout">
               <article class="card form-card wealth-basics">
-                <h2>基礎知識</h2>
+                <h2>iDeCoの基礎知識</h2>
+                <div class="study-coach">
+                  <strong class="wealth-coach-name" data-wealth-coach-name role="status"></strong>
+                  <p data-wealth-explanation="ideco"></p>
+                </div>
                 <p>老後に向けて自分で掛金を出し、商品を選んで運用する私的年金です。掛金は全額が所得控除の対象です。</p>
                 <h3>税の扱い</h3>
                 <p>運用中の利益は非課税です。受取時は一時金・年金など受取方法や、他の退職金を受け取った時期によって税額が変わります。</p>
@@ -426,7 +440,11 @@
           <section id="nisaWealthPanel" data-wealth-panel="nisa" aria-labelledby="nisaWealthSim" hidden>
             <div class="tax-layout">
               <article class="card form-card wealth-basics">
-                <h2>基礎知識</h2>
+                <h2>NISAの基礎知識</h2>
+                <div class="study-coach">
+                  <strong class="wealth-coach-name" data-wealth-coach-name role="status"></strong>
+                  <p data-wealth-explanation="nisa"></p>
+                </div>
                 <p>対象商品をNISA口座で購入すると、売却益や一定の配当・分配金が非課税になります。非課税保有期間は無期限です。</p>
                 <h3>2つの投資枠</h3>
                 <p>つみたて投資枠は年120万円、成長投資枠は年240万円。18歳以上向けの総枠は取得額で1,800万円、そのうち成長投資枠は1,200万円までです。</p>
@@ -458,9 +476,8 @@
             <div class="tax-layout">
               <article class="card form-card wealth-basics">
                 <h2>株式投資の基礎知識</h2>
-                <div class="field stock-coach"><label for="stockPersona">先生のキャラクター</label><select id="stockPersona" aria-describedby="stockCoachHelp"></select><span class="hint" id="stockCoachHelp">「学習」メニューと共通の設定です。</span></div>
                 <div id="stockLesson" aria-labelledby="stockCoachName">
-                  <div class="study-coach"><strong id="stockCoachName" role="status"></strong></div>
+                  <div class="study-coach"><strong id="stockCoachName" data-wealth-coach-name role="status"></strong></div>
                   <h3>株と株主</h3>
                   <p data-stock-explanation></p>
                   <h3>値上がり益・売却損・配当</h3>
@@ -5087,10 +5104,49 @@
     ]
   };
 
-  function renderStockTeacher(key) {
+  const wealthExplanations = {
+    furusato: {
+      gal: "応援したい街に寄附できるよ🌺 たとえば上限に収まる人が1年で6万円寄附して手続きすると、税金が約5万8,000円軽くなって、差し引きの負担は約2,000円。控除の目安は人それぞれだから、今年の所得と住民税の数字で試してみよ。",
+      kids: "すきな町に「公園をきれいにするのに使ってね」とお金を送るのが寄附。その人の上限の中なら、手続きをしたあと税金がへるよ。上限は大人ごとにちがうから、ひと月のおこづかいのようにみんな同じ額ではないんだ🐻",
+      anime: "お気に入りの街を応援する寄附クエスト。上限の範囲で手続きをすると、年間の寄附額から2,000円を引いた分が税金から差し引かれる。去年と今年で収入や控除が変わったら、今年の数字で上限を読み直そう🪄",
+      school: "文化祭で応援したい企画に寄附するみたいに、応援したい自治体を選べるよ。寄附先が5自治体以内で確定申告が不要なら、ワンストップ特例が使える場合も。医療費控除などで確定申告する年は、寄附もまとめて申告しよう。",
+      street: "応援したい街に自分で寄附する仕組みだ。先に寄附して、手続きをして税金が軽くなる。上限を超えた分は自己負担が増えるから、年収だけで決めずに今年の所得と控除を見ておこう🕶️",
+      accountant: "寄附額と税の軽減額の差が実質負担です。上限内で寄附して所定の手続きをすれば、通常は年間の寄附合計から2,000円を差し引いた分が軽減されます。確定申告の場合は、寄附年分の所得税と翌年度の住民税に分かれます。",
+      consultant: "確認する順番は、今年の所得・控除の見込み、寄附上限、申告方法です。昨年と所得が同じでも、iDeCoなどの所得控除が増えると上限が変わることがあります。複数の所得見込みで上限を比較できます。",
+      comedian: "『6万円寄附したから6万円がそのまま戻る？』そこは先走りや！ 上限内で手続きをしたケースなら税金は約5万8,000円軽くなって、差し引き約2,000円。寄附を払うタイミングと税金が軽くなるタイミングも分けて考えよか。"
+    },
+    ideco: {
+      gal: "老後の自分に毎月仕送りするイメージ💖 掛金は税金を計算するときに所得から引けるし、運用する商品も選ぶよ。原則60歳まで引き出せないから、今使うお金とは分けて、無理なく続く月額を試してみよ。",
+      kids: "未来の自分にお金をためる箱を想像しよう🐻 毎月入れるお金を「掛金」と呼ぶよ。どうやってお金を育てるかも自分でえらぶんだ。原則60歳までは取り出せない箱だよ。",
+      anime: "未来の自分へ託す年金の積立だ。積み立てた掛金は税金を計算する所得から引ける。運用する商品によって残高は変わり、受取時の税金は受け取り方にもよる。基本は60歳まで開けられないことを覚えよう🪄",
+      school: "毎月1万円なら、1年で掛金は12万円。この12万円を税金の計算に使う所得から引ける仕組みだよ。減る税金の額は人によって違うから、試算では掛金の合計と税負担が減る額を見比べてみよう。",
+      street: "老後まで置いておく金を、自分で積み立てて運用する制度だ。積んだ金は所得から引けるが、会社の年金や加入区分で月の上限は違う。原則60歳まで引き出せない分、近いうちに必要な金とは分けて考えよう。",
+      accountant: "掛金は所得控除、運用益は運用中非課税です。受取時は一時金か年金かで適用される控除が変わります。掛金と税の軽減額は別の金額です。試算では所得税と住民税の軽減額を分けて確認できます。",
+      consultant: "判断に使うのは、毎月いくら拠出できるか、税負担はいくら減るか、いつ資金が使えるかの3点です。職場の年金制度などで掛金上限は変わります。試算では月額を変えて、税負担と残高を比較できます。",
+      comedian: "『iDeCoに入れといたら来月の旅行代に使える？』老後用や、原則60歳まで出せへんで。掛金は税金を計算する所得から引ける。掛金1万円で税金が1万円減る、ってオチではないから試算してみよか。"
+    },
+    nisa: {
+      gal: "NISAは対象の株や投資信託を入れられる、利益に税金がかからない口座だよ🌺 買える金額には今年の枠と、持っている商品の買値で数える総枠があるよ。非課税でも値下がりはあるから、課税口座との違いは手取りで見よ。",
+      kids: "投資に使う特別な箱だよ🐻 箱に入れられるものと、お金の量は決まっている。中のものが高く売れたときのもうけには、日本の税金がかからない。安くなったときは、箱に入っていてもお金がへるよ。",
+      anime: "NISA口座は、対象商品を買うときに使う特別な所持枠。売って得た利益は国内では非課税だ。年間投資枠と、商品を買った値段で数える総枠は別々に管理する。売って空いた総枠を使えるのは翌年以降だよ🪄",
+      school: "NISAに入れる対象の株や投資信託で利益が出ると、その売却益には国内の税金がかからないよ。「今年買える金額」と「持てる合計の買値」の両方に枠がある。売っても今年の購入枠は戻らない、と覚えよう。",
+      street: "NISAを使えば対象商品の売却益は国内で非課税だ。年間投資枠は1月から12月で数える。売ってもその年に使った購入枠は戻らないぜ。値下がりしたら損する点は、どの口座でも同じだ。",
+      accountant: "NISAの枠は評価額ではなく取得額で管理します。100万円で買った商品を120万円で売却した場合、翌年以降に総枠で再利用できるのは100万円分です。当年の年間投資枠は復活しません。",
+      consultant: "最初に、毎年どの枠でいくら購入するかと、取得額の累計が総枠に収まるかを確認します。試算では同じ投資額・運用条件で、NISAと課税口座の売却後の手取りを比べられます。",
+      comedian: "『NISAなら値下がりも非課税でチャラ？』損はチャラにならへん！ 優遇されるのは対象の株などを売って利益が出たときの税金や。売却で戻る総枠は買ったときの金額分で、使えるのは翌年以降やで。"
+    }
+  };
+
+  function renderWealthTeacher(key) {
     const {name,icon} = chatPersonas[key];
-    $('stockCoachName').textContent = icon + ' ' + name;
-    $('stockLesson').querySelectorAll('[data-stock-explanation]').forEach((paragraph,index) => {
+    const section = $('wealthPage');
+    section.querySelectorAll('[data-wealth-coach-name]').forEach(label => {
+      label.textContent = icon + ' ' + name;
+    });
+    section.querySelectorAll('[data-wealth-explanation]').forEach(paragraph => {
+      paragraph.textContent = wealthExplanations[paragraph.dataset.wealthExplanation][key];
+    });
+    section.querySelectorAll('[data-stock-explanation]').forEach((paragraph,index) => {
       paragraph.textContent = stockExplanations[key][index];
     });
   }
@@ -5100,7 +5156,7 @@
     const {name,icon}=chatPersonas[key];
     const tutor=studyTeachers[key];
     $('studyCoachName').textContent=icon+' '+name;
-    renderStockTeacher(key);
+    renderWealthTeacher(key);
     $('studyCoachMethod').textContent=studyTesting?tutor[active.area]:tutor.how+' '+tutor[active.area];
   }
   function studySolved(id,index){
@@ -5218,7 +5274,7 @@
     if(focus) $('studyLessonTitle').focus();
   }
   function bindStudy(){
-    const personaPickers = [$('studyPersona'),$('stockPersona')];
+    const personaPickers = [$('studyPersona'),$('wealthPersona')];
     const personaOptions = [['current','現在のチャット相手に合わせる'],...Object.entries(chatPersonas).map(([key,{icon,name}])=>[key,icon+' '+name])];
     for (const picker of personaPickers) {
       studySetOptions(picker,personaOptions);
