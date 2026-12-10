@@ -2223,7 +2223,7 @@
     });
     personaPicker.addEventListener('change',()=>{
       appearance.persona = personaPicker.value;
-      if(studySettings.persona==='current') renderStudyTeacher();
+      if(studySettings.persona==='current'){renderStudyTeacher();syncStudyAudioVoice();}
       saveAppearance();
       setChatProfile();
       chatAnswerController?.abort();
@@ -4643,6 +4643,36 @@
       it:'似た用語を一組選び、「どっちが何を担当してる？」と掛け合いで整理しよう。',
       right:'その答え、筋が通ってる！ 次は間違えやすい選択肢に一言ツッコんでみよう。',wrong:'混ざりやすい所やね。二つ並べて、役割の違いを一言で説明してみよう。'}
   };
+  const studyVoiceProfiles = {
+    "gal":{"variant":"f3","speed":154,"pitch":69,"label":"明るく軽快"},
+    "kids":{"variant":"m2","speed":116,"pitch":67,"label":"高めの声でゆっくり"},
+    "anime":{"variant":"f4","speed":145,"pitch":75,"label":"高めの声で抑揚をつけて"},
+    "school":{"variant":"f2","speed":139,"pitch":55,"label":"やわらかく自然なテンポ"},
+    "street":{"variant":"m3","speed":149,"pitch":35,"label":"低めの声ではっきり"},
+    "accountant":{"variant":"m1","speed":121,"pitch":42,"label":"落ち着いた声でゆっくり"},
+    "consultant":{"variant":"m4","speed":148,"pitch":51,"label":"歯切れよく一定のテンポ"},
+    "comedian":{"variant":"m5","speed":157,"pitch":59,"label":"抑揚をつけてテンポよく"}
+  };
+
+  function studyAudioPath(active,teacher=studyTeacher()){
+    return './learning-audio/'+teacher+'/'+active.language+'/'+active.context+'/'+(active.index+1)+'.mp3';
+  }
+  function syncStudyAudioVoice(active=studyActive()){
+    const audio=$('studyAudio');
+    if(!audio||!active.isLanguage) return;
+    const key=studyTeacher();
+    const path=studyAudioPath(active,key);
+    const coach=chatPersonas[key];
+    const audioLabel=coach.name+'のお手本（'+studyVoiceProfiles[key].label+'）';
+    $('studyAudioVoice').textContent=audioLabel;
+    audio.setAttribute('aria-label',audioLabel);
+    if(audio.getAttribute('src')!==path){
+      audio.pause();
+      audio.src=path;
+      $('studyAudioLink').href=path;
+      $('studyAudioStatus').textContent='';
+    }
+  }
   function studyTeacher(){
     const key=studySettings.persona==='current'?appearance.persona:studySettings.persona;
     return Object.hasOwn(studyTeachers,key)?key:'gal';
@@ -4696,7 +4726,7 @@
       studySetOptions($('studyTrack'),trackEntries);
       $('studyTrack').value=id;
     }
-    $('studyIntro').textContent=isLanguage ? '表現と発音を確かめてからクイズに挑戦。お手本は合成音声です。' :
+    $('studyIntro').textContent=isLanguage ? '表現と発音を確かめてからクイズに挑戦。選んだ先生の合成音声を再生できます。' :
       studyTracks[id].description+' 収録問題はオリジナルの練習問題です。最新の出題範囲は公式資料を参照してください。';
     $('studySources').innerHTML=isLanguage?'':studyTracks[id].links.map(([label,href])=>
       '<a href="'+esc(href)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+' ↗</a>'
@@ -4717,13 +4747,14 @@
         '<button type="button" class="btn" data-study-action="review">解説に戻る</button>';
     }else if(isLanguage){
       const foreign=row[1+studyLangColumns.indexOf(language)];
-      const recording='./learning-audio/'+language+'/'+active.context+'/'+(index+1)+'.mp3';
+      const recording=studyAudioPath(active);
       $('studyLessonBody').innerHTML='<div class="study-phrase"><p lang="'+studyLanguages[language][1]+'" dir="'+(language==='ar'?'rtl':'ltr')+'">'+esc(foreign)+'</p>'+
 
-        '<p>'+esc(row[6])+'</p><audio id="studyAudio" controls preload="none" src="'+recording+'" aria-label="お手本の発音"></audio>'+
-        '<button type="button" class="btn" data-study-action="speak">お手本を聞く</button> <a href="'+recording+'" class="study-audio-link">MP3を開く</a>'+
+        '<p>'+esc(row[6])+'</p><p id="studyAudioVoice" class="subtitle"></p><audio id="studyAudio" controls preload="none" src="'+recording+'"></audio>'+
+        '<button type="button" class="btn" data-study-action="speak">お手本を聞く</button> <a id="studyAudioLink" href="'+recording+'" class="study-audio-link">MP3を開く</a>'+
         '<p id="studyAudioStatus" class="subtitle" role="status"></p></div>'+
         '<button type="button" class="btn btn-primary" data-study-action="test">クイズに挑戦</button>';
+      syncStudyAudioVoice(active);
     }else{
       $('studyLessonBody').innerHTML='<p>'+esc(row[1])+'</p><div class="study-practice"><h3>手を動かしてみる</h3><p>'+esc(row[2])+'</p>'+
         (id==='tools'?'<button type="button" class="btn" data-study-action="copy">実習文をコピー</button><p class="subtitle" id="studyCopyStatus" role="status"></p>':'')+'</div>'+
@@ -4774,6 +4805,7 @@
       studySettings.persona=$('studyPersona').value;
       saveStudy();
       renderStudyTeacher();
+      syncStudyAudioVoice();
     });
     studySetOptions($('studyLanguage'),Object.entries(studyLanguages).map(([key,[label]])=>[key,label]));
     studySetOptions($('studyContext'),Object.entries(studyContexts));
