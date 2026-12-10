@@ -110,6 +110,17 @@
     .tax-question-list{display:flex;flex-direction:column;gap:6px;align-items:flex-start;margin:12px 0}
     @media(max-width:830px){.tax-layout{grid-template-columns:1fr}}
     @media(max-width:420px){.tax-form .fields{grid-template-columns:1fr}}
+
+    .edinet-layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(235px,1fr);gap:15px;align-items:start}
+    .edinet-layout ol{padding-left:1.4em;margin:0 0 13px;color:var(--ink)}
+    .edinet-layout li+li{margin-top:8px}
+    .edinet-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+    .edinet-actions a{text-decoration:none}
+    .edinet-preview{margin-top:14px}
+    .edinet-preview .period-table{min-width:380px}
+    .edinet-preview .empty{padding:12px}
+    .edinet-source a{color:var(--green)}
+    @media(max-width:820px){.edinet-layout{grid-template-columns:1fr}}
   </style>
 </head>
 <body>
@@ -121,13 +132,15 @@
     <button class="nav-item" data-page="statements"><span class="nav-icon">▤</span>決算書を入力</button>
     <button class="nav-item" data-page="report"><span class="nav-icon">▧</span>まとめレポート</button>
     <button class="nav-item" data-page="tax"><span class="nav-icon" aria-hidden="true">¥</span>税務・税金試算</button>
+    <button class="nav-item" data-page="edinet"><span class="nav-icon" aria-hidden="true">↗</span>EDINET企業分析</button>
     <div class="sidebar-bottom"><span class="local-dot"></span>この端末にデータを保存中<br><span style="padding-left:13px">外部サーバーへ送信しません</span></div>
   </aside>
   <main class="main">
     <header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="btn mobile-menu" id="menuBtn" aria-label="メニュー">☰</button><div class="crumb">財務スコープ　/　<span id="crumbLabel">ダッシュボード</span></div></div><div class="top-actions"><label class="style-picker"><span>カラー</span><select id="themePicker" aria-label="画面カラー"><option value="gal">💖 ギャル</option><option value="kids">🌈 キッズ</option><option value="anime">✨ アニメ</option><option value="school">🎒 高校生</option><option value="street">🔥 ヤンキー</option><option value="accountant">🧾 会計士</option><option value="consultant">📊 コンサル</option><option value="comedian">🎙️ お笑い</option></select></label><span class="crumb top-hide" id="savedLabel">保存済み</span><button class="btn top-hide" id="exportBtn">↓ CSV出力</button><button class="btn btn-primary" id="printBtn">レポートを印刷</button></div></header>
     <div class="content">
       <section class="page active" id="overviewPage">
-        <div class="page-head money-hero"><div><h1>会社のお金、<br>のぞいてみよ<span aria-hidden="true"> ✦</span></h1><p class="subtitle">支払いに余裕ある？ 本業でちゃんと稼げてる？ 決算書から、会社のお金の今が見えてくる。</p></div><div class="page-head-right"><select class="company-select" id="companySelect" aria-label="分析対象の会社"></select><label class="style-picker"><span>法人・個人</span><select id="overviewEntity" aria-label="法人・個人"><option value="corporate">法人</option><option value="individual">個人</option></select></label><div class="actions"><button class="btn" id="duplicateCompanyBtn">複製</button><button class="btn btn-danger" id="deleteCompanyBtn">削除</button><button class="btn" id="newCompanyBtn">＋ 会社を追加</button></div></div></div>
+        <div class="page-head money-hero"><div><h1>会社のお金、<br>のぞいてみよ<span aria-hidden="true"> ✦</span></h1><p class="subtitle">支払いに余裕ある？ 本業でちゃんと稼げてる？ 決算書から、会社のお金の今が見えてくる。</p></div><div class="page-head-right"><select class="company-select" id="companySelect" aria-label="分析対象の会社"></select><label class="style-picker"><span>法人・個人</span><select id="overviewEntity" aria-label="法人・個人"><option value="corporate">法人</option><option value="individual">個人</option></select></label><div class="actions"><button class="btn" data-goto="edinet">EDINET取込</button><button class="btn" id="duplicateCompanyBtn">複製</button><button class="btn btn-danger" id="deleteCompanyBtn">削除</button><button class="btn" id="newCompanyBtn">＋ 会社を追加</button></div></div></div>
+        <div class="notice edinet-source" id="edinetSource" hidden><div>資料の出所は <a href="https://disclosure2.edinet-fsa.go.jp/" target="_blank" rel="noopener noreferrer">EDINET（金融庁）</a> です。<br><span id="edinetSourceFile"></span></div></div>
         <div class="notice" id="demoNotice"><span>ⓘ</span><div><b>まずはデモで見てみよ。</b> 最初に出てくる「しずく旅館」は架空の会社。自分で調べるなら「会社を追加」からスタート。</div></div>
         <div class="section-head"><div><h2>まず見る４つの数字</h2><p id="overviewPeriod"></p></div></div><div class="grid kpis" id="kpiGrid"></div>
         <div class="grid two-col"><article class="card"><div class="card-head"><div><div class="card-title">お金の変化をグラフで</div><div class="card-sub">売上・会社に残る資産・本業のもうけ</div></div><span class="card-sub">全対象期間</span></div><div class="chart-area"><div id="trendChart"></div><div class="legend" id="chartLegend"></div></div></article><article class="card"><div class="card-head"><div><div class="card-title">ここ、チェックしてみよ</div><div class="card-sub">気になった数字と、次に見るところ</div></div></div><div class="insights" id="insights"></div></article></div>
@@ -213,6 +226,35 @@
             <ul class="tax-source-list" id="taxSources"></ul>
           </aside>
         </div>
+      </section>
+
+      <section class="page" id="edinetPage">
+        <div class="page-head"><div><h1>EDINETで企業分析</h1><p class="subtitle">有価証券報告書の財務データをダッシュボードで比較できます。</p></div></div>
+        <div class="edinet-layout">
+          <article class="card form-card">
+            <h2 class="form-title">書類を探して取り込む</h2>
+            <ol><li>EDINETで会社名や証券コードを検索します。</li><li>有価証券報告書の<span lang="en">CSV</span>をダウンロードします。</li><li>ファイルを選び、決算期と数字を確認して分析を開きます。</li></ol>
+            <div class="edinet-actions"><a class="btn btn-primary" href="https://disclosure2.edinet-fsa.go.jp/" target="_blank" rel="noopener noreferrer">EDINET公式サイトで検索 ↗</a></div>
+            <div class="field"><label for="edinetFile">EDINETのCSV、またはCSVを含むZIP（20MBまで）</label><input type="file" id="edinetFile" accept=".csv,.tsv,.zip"></div>
+            <p class="footer-note" id="edinetStatus" role="status" aria-live="polite"></p>
+          </article>
+          <article class="card form-card">
+            <h2 class="form-title">取り込める範囲</h2>
+            <p class="subtitle">日本基準の財務諸表の対応科目を、円単位で読み込みます。報告書に当期・前期の比較データがそろっていれば、両方を表示できます。</p>
+            <p class="footer-note">IFRSの財務諸表、PDF、EDINETの検索結果一覧は自動取込の対象外です。未対応の科目は空欄になります。</p>
+            <p class="footer-note">登録済みの決算期は上書きしません。連結と個別は別の分析対象として扱います。</p>
+          </article>
+        </div>
+        <form class="card form-card edinet-preview" id="edinetPreview" hidden>
+          <h2 class="form-title">取込内容の確認</h2>
+          <div class="fields">
+            <div class="field"><label for="edinetCompany">表示する企業名</label><input id="edinetCompany" maxlength="100" required></div>
+            <div class="field"><label for="edinetBasis">財務諸表の区分</label><select id="edinetBasis"></select></div>
+          </div>
+          <div id="edinetPreviewTable" class="table-wrap"></div>
+          <p class="footer-note" id="edinetPreviewNote"></p>
+          <div class="edinet-actions"><button type="submit" class="btn btn-primary">取り込んで分析を開く</button></div>
+        </form>
       </section>
     </div>
   </main>
@@ -348,8 +390,8 @@
   function renderChart(){const ps=activeCompany().periods;const keys=[['sales','売上高','var(--chart-1,#b42070)'],['equity','純資産','var(--chart-2,#8750c5)'],['operatingIncome','営業利益','var(--chart-3,#236b87)']];const w=760,h=214,left=54,right=16,top=12,bottom=35,iw=w-left-right,ih=h-top-bottom;const all=ps.flatMap(p=>keys.map(([k])=>val(p,k))).filter(x=>x!==null);if(ps.length<1||!all.length){$('trendChart').innerHTML='<div class="empty">決算データを入力すると推移を表示します。</div>';return;}let min=Math.min(0,...all),max=Math.max(...all);if(min===max)max=min+1;const pad=(max-min)*.12;min-=pad;max+=pad;const x=i=>left+(ps.length===1?iw/2:i*iw/(ps.length-1));const y=v=>top+ih-(v-min)/(max-min)*ih;const grid=[];for(let i=0;i<4;i++){const gy=top+ih*i/3,valy=max-(max-min)*i/3;grid.push(`<line x1="${left}" y1="${gy}" x2="${w-right}" y2="${gy}" stroke="#e9efeb"/><text x="${left-8}" y="${gy+3}" text-anchor="end" font-size="9" fill="#8a9994">${Math.round(valy).toLocaleString('ja-JP')}</text>`);}const series=keys.map(([k,name,color])=>{const pts=ps.map((p,i)=>({x:x(i),y:y(val(p,k)),v:val(p,k)})).filter(q=>q.v!==null);if(!pts.length)return'';const path=pts.map((q,i)=>`${i?'L':'M'} ${q.x} ${q.y}`).join(' ');return `<path d="${path}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>${pts.map((q,i)=>`<circle cx="${q.x}" cy="${q.y}" r="4" fill="white" stroke="${color}" stroke-width="2"><title>${name}: ${money(q.v,unitOf(ps[Math.min(i,ps.length-1)]))}</title></circle>`).join('')}`;}).join('');const labels=ps.map((p,i)=>`<text x="${x(i)}" y="${h-8}" text-anchor="middle" font-size="9" fill="#7b8b85">${p.period?p.period.slice(0,4)+'年':'未設定'}</text>`).join('');$('trendChart').innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="財務指標の期別推移">${grid.join('')}${series}${labels}</svg>`;$('chartLegend').innerHTML=keys.map(([k,n,col])=>`<span><i style="background:${col}"></i>${n}</span>`).join('');}
   function renderReport(){const c=activeCompany(),p=currentPeriod(),m=metrics(p),warnings=dataWarnings(p);$('reportCompany').textContent=c.name;$('reportPeriod').textContent=`${periodLabel(p)} · ${p.basis||'区分未設定'} · ${unitOf(p)} · ${p.months||'—'}か月`;$('reportDate').textContent=`作成日：${new Date().toLocaleDateString('ja-JP')}`;const top=[['流動比率',ratio(m.currentRatio)],['当座比率',ratio(m.quickRatio)],['純資産比率（近似）',ratio(m.equityRatio)],['固定長期適合率',ratio(m.fixedLongRatio)],['営業利益率',ratio(m.operatingMargin)],['有利子負債返済年数（参考）',m.debtYears===null?'—':m.debtYears.toFixed(1)+'年']];$('reportContent').innerHTML=`<div class="report-block"><h3>主要指標</h3><div class="table-wrap"><table class="period-table"><thead><tr><th>指標</th><th>分析値</th><th>計算根拠</th></tr></thead><tbody>${top.map(([n,v])=>{const d=metricDefs.find(x=>x.name===n);return `<tr><td>${n}</td><td>${v}</td><td>${d?.source||'—'}</td></tr>`;}).join('')}</tbody></table></div></div><div class="report-block"><h3>確認ポイント</h3><ul>${warnings.map(x=>`<li><b>${x.title}：</b>${x.copy}</li>`).join('')}</ul></div><div class="report-block"><h3>分析上の前提</h3><p>純資産合計を自己資本の近似として使用しています。有利子負債は短期借入金、1年以内返済予定の長期借入金、長期借入金、社債の合計です。未入力項目や決算期の違いにより、指標を算出できない場合があります。</p><p>注意基準は一律の健全性判定ではありません。業種、季節性、会計方針、資金調達環境、将来の返済予定と合わせて確認してください。</p></div><div class="callout">本レポートは、入力された決算書データの整理と確認を支援する参考分析です。信用格付け、融資審査、税務・会計上の結論、将来の返済可能性を示すものではありません。</div>`;}
   function renderThresholds(){const defs=[['currentRatio','流動比率の注意値（%）'],['equityRatio','純資産比率の注意値（%）'],['fixedLongRatio','固定長期適合率の注意値（%）'],['debtYears','返済年数の注意値（年）']],t=activeCompany().thresholds||defaultThresholds;$('thresholdFields').innerHTML=defs.map(([key,label])=>`<div class="field"><label for="threshold-${key}">${label}</label><input id="threshold-${key}" type="number" min="0" step="1" value="${t[key]}"></div>`).join('');}
-  function renderDashboard(){renderTaxProfile();$('demoNotice').hidden=!activeCompany().isDemo;renderCompanySelect();renderKpis();renderMetrics();renderInsights();renderSummary();renderChart();renderReport();updateChatContext();}
-  function page(name){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));$(name+'Page').classList.add('active');document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.page===name));$('crumbLabel').textContent={overview:'ダッシュボード',statements:'決算書を入力',report:'まとめレポート',tax:'税務・税金試算'}[name];if(name==='statements')renderInput();if(name==='report')renderReport();$('sidebar').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'});}
+  function renderDashboard(){renderEdinetSource();renderTaxProfile();$('demoNotice').hidden=!activeCompany().isDemo;renderCompanySelect();renderKpis();renderMetrics();renderInsights();renderSummary();renderChart();renderReport();updateChatContext();}
+  function page(name){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));$(name+'Page').classList.add('active');document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.page===name));$('crumbLabel').textContent={overview:'ダッシュボード',statements:'決算書を入力',report:'まとめレポート',tax:'税務・税金試算',edinet:'EDINET企業分析'}[name];if(name==='statements')renderInput();if(name==='report')renderReport();$('sidebar').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'});}
   function toCsv(rows){return rows.map(row=>row.map(v=>{const s=String(v??'');return /[",\n\r]/.test(s)?`"${s.replace(/"/g,'""')}"`:s;}).join(',')).join('\r\n');}
   function download(name,text,type='text/csv;charset=utf-8'){const blob=new Blob(['\ufeff',text],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),500);}
   const csvKeys=['period','months','unit','basis','industry',...fields.bs.map(f=>f.key),...fields.pl.map(f=>f.key),...fields.cf.map(f=>f.key)];
@@ -1752,7 +1794,338 @@
     refreshChatAiMode();
   }
 
-  renderThresholds();bind();bindFinanceChat();bindTaxTools();renderDashboard();renderInput();save();
+
+  // EDINET XBRL-to-CSV columns and annual contexts follow the FSA operation guide.
+  const edinetLimit = 20*1024*1024;
+  const edinetOutputLimit = 40*1024*1024;
+  const edinetMap = {
+    currentAssets:['CurrentAssets'], cash:['CashAndDeposits'],
+    receivables:['NotesAndAccountsReceivableTrade','NotesAndAccountsReceivableTradeAndContractAssets'],
+    shortInvestments:['ShortTermInvestmentSecurities','ShortTermInvestments'],
+    inventory:['Inventories'], fixedAssets:['NoncurrentAssets'], totalAssets:['Assets'],
+    currentLiabilities:['CurrentLiabilities'], shortBorrowings:['ShortTermLoansPayable','ShortTermBorrowings'],
+    currentLongDebt:['CurrentPortionOfLongTermLoansPayable','CurrentPortionOfLongTermBorrowings'],
+    fixedLiabilities:['NoncurrentLiabilities'], longBorrowings:['LongTermLoansPayable','LongTermBorrowings'],
+    bonds:['BondsPayable'], totalLiabilities:['Liabilities'], equity:['NetAssets'],
+    sales:['NetSales'], grossProfit:['GrossProfit'], operatingIncome:['OperatingIncome'],
+    ordinaryIncome:['OrdinaryIncome'], netIncome:['ProfitLoss','NetIncome'],
+    interestExpense:['InterestExpenses'], interestIncome:['InterestIncomeAndDividendIncome'],
+    operatingCF:['NetCashProvidedByUsedInOperatingActivities']
+  };
+  const instantKeys = new Set(fields.bs.map(field=>field.key));
+  const edinetNames = new Set(Object.values(edinetMap).flat());
+  const edinetMetadata = new Set([
+    'EDINETCodeDEI','FilerNameInJapaneseDEI','SecurityCodeDEI',
+    'CurrentFiscalYearEndDateDEI','CurrentFiscalYearStartDateDEI',
+    'PreviousFiscalYearEndDateDEI','PreviousFiscalYearStartDateDEI',
+    'PriorFiscalYearEndDateDEI','PriorFiscalYearStartDateDEI','ConsolidatedFinancialStatementsFlagDEI',
+    'AccountingStandardsDEI','TypeOfCurrentPeriodDEI'
+  ]);
+
+  function* edinetRows(str){
+    const delimiter = str.slice(0,str.indexOf('\n')).includes('\t') ? '\t' : ',';
+    let row=[], value='', quoted=false;
+    for(let i=0;i<str.length;i++){
+      const char=str[i];
+      if(quoted){
+        if(char==='"'){
+          if(str[i+1]==='"'){value+='"';i++;}
+          else quoted=false;
+        }else value+=char;
+      }else if(char==='"' && value==='') quoted=true;
+      else if(char===delimiter){row.push(value);value='';}
+      else if(char==='\n' || char==='\r'){
+        if(char==='\r' && str[i+1]==='\n') i++;
+        row.push(value);yield row;row=[];value='';
+      }else value+=char;
+    }
+    if(quoted) throw Error('CSVに閉じていない引用符があります。EDINETの元ファイルを選び直してください。');
+    if(row.length||value) yield [...row,value];
+  }
+
+  function readEdinetFacts(str){
+    const rows=edinetRows(str.replace(/^\uFEFF/,''));
+    const header=rows.next().value || [];
+    const required=['要素ID','コンテキストID','ユニットID','値'];
+    const indices=Object.fromEntries([...required,'連結・個別','単位'].map(label=>[label,header.findIndex(cell=>cell.trim()===label)]));
+    if(required.some(label=>indices[label]<0)) return null;
+
+    const meta=new Map(), facts=[];
+    const read=(row,label)=>(row[indices[label]] || '').trim();
+    for(const row of rows){
+      const id=read(row,'要素ID');
+      const name=id.split(':').at(-1);
+      const value=read(row,'値');
+      if(id.startsWith('jpdei_cor:') && edinetMetadata.has(name) && value && !meta.has(name)){
+        meta.set(name,value.slice(0,200));
+        continue;
+      }
+      if(!id.startsWith('jppfs_cor:') || !edinetNames.has(name)) continue;
+      const context=read(row,'コンテキストID');
+      const match=/^(CurrentYear|Prior1Year)(Instant|Duration)(_NonConsolidatedMember)?$/.exec(context);
+      if(!match) continue;
+      const unit=read(row,'ユニットID'), unitLabel=read(row,'単位');
+      if(!/^(?:iso4217:)?JPY$/i.test(unit) || (unitLabel && !['円','JPY'].includes(unitLabel))) continue;
+      if(!/^[+-]?\d+(?:\.0+)?$/.test(value)) continue;
+      const amount=Number(value);
+      if(!Number.isSafeInteger(amount)) continue;
+      const rawBasis=read(row,'連結・個別');
+      const declared=/^(?:個別|非連結)$/.test(rawBasis) ? '個別' : rawBasis==='連結' ? '連結' : null;
+      if(match[3] && declared==='連結') continue;
+      facts.push({name,year:match[1],when:match[2],basis:match[3]?'個別':declared,amount});
+    }
+    return {meta,facts};
+  }
+
+  function edinetDate(value){
+    const text = String(value||'');
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(text)) return '';
+    const timestamp=Date.parse(text+'T00:00:00Z');
+    return Number.isFinite(timestamp)&&new Date(timestamp).toISOString().slice(0,10)===text ? text : '';
+  }
+
+  function edinetMonths(start,end){
+    if(!start || !end || start>end) return '';
+    const next=new Date(Date.parse(end+'T00:00:00Z')+86400000).toISOString().slice(0,10);
+    if(start.slice(8)!==next.slice(8)) return '';
+    const months=(Number(next.slice(0,4))-Number(start.slice(0,4)))*12+Number(next.slice(5,7))-Number(start.slice(5,7));
+    return months>=1&&months<=36 ? months : '';
+  }
+
+  function assembleEdinetReport(parsed,fileName){
+    const {meta,facts}=parsed;
+    const fileInfo=/_([A-Z]\d{5})-\d+_(\d{4}-\d{2}-\d{2})_/i.exec(fileName);
+    const current=edinetDate(meta.get('CurrentFiscalYearEndDateDEI'))||edinetDate(fileInfo?.[2]);
+    const previous=edinetDate(meta.get('PreviousFiscalYearEndDateDEI')||meta.get('PriorFiscalYearEndDateDEI'));
+    if(!current) return null;
+    const periodType=meta.get('TypeOfCurrentPeriodDEI')||'';
+    if(periodType && !/^(?:FY|年度|通期)$/i.test(periodType)) return null;
+
+    const flag=meta.get('ConsolidatedFinancialStatementsFlagDEI')||'';
+    const defaultBasis=/^(?:false|0)$/i.test(flag) ? '個別' : '連結';
+    const standard=meta.get('AccountingStandardsDEI')||'';
+    const isNonJapanese=standard && !/Japan|日本|JGAAP/i.test(standard);
+    const pools=new Map();
+    for(const fact of facts){
+      const basis=fact.basis||defaultBasis;
+      if(isNonJapanese && basis==='連結') continue;
+      const key=[basis,fact.year,fact.when,fact.name].join('|');
+      if(!pools.has(key)) pools.set(key,fact.amount);
+      else if(pools.get(key)!==fact.amount) pools.set(key,null);
+    }
+
+    const groups={};
+    for(const basis of ['連結','個別']){
+      const periods=[];
+      for(const [year,date,start] of [
+        ['Prior1Year',previous,edinetDate(meta.get('PreviousFiscalYearStartDateDEI')||meta.get('PriorFiscalYearStartDateDEI'))],
+        ['CurrentYear',current,edinetDate(meta.get('CurrentFiscalYearStartDateDEI'))]
+      ]){
+        if(!date || year==='Prior1Year' && date>=current) continue;
+        const p={...blankPeriod(),period:date,months:edinetMonths(start,date),unit:'円',basis};
+        for(const [key,aliases] of Object.entries(edinetMap)){
+          const when=instantKeys.has(key)?'Instant':'Duration';
+          for(const name of aliases){
+            const mapKey=[basis,year,when,name].join('|');
+            if(!pools.has(mapKey)) continue;
+            const amount=pools.get(mapKey);
+            if(amount!==null) p[key]=amount;
+            break;
+          }
+        }
+        if([p.totalAssets,p.sales,p.equity,p.operatingIncome].some(x=>x!=='')) periods.push(p);
+      }
+      if(periods.some(p=>p.period===current)) groups[basis]=periods;
+    }
+    if(!Object.keys(groups).length) return null;
+    const code=(meta.get('EDINETCodeDEI')||fileInfo?.[1]||'').toUpperCase();
+    const security=meta.get('SecurityCodeDEI')||'';
+    return {
+      code:/^E\d{5}$/.test(code)?code:'',
+      security:/^[0-9A-Z]{4,5}$/.test(security)?security:'',
+      name:meta.get('FilerNameInJapaneseDEI')||'',
+      groups
+    };
+  }
+
+  function decodeEdinetCsv(bytes){
+    const utf16=bytes[0]===255&&bytes[1]===254 ||
+      bytes.slice(0,60).some((byte,i)=>i%2===1&&byte===0);
+    const label=bytes[0]===254&&bytes[1]===255?'utf-16be':utf16?'utf-16le':'utf-8';
+    return new TextDecoder(label,{fatal:true}).decode(bytes);
+  }
+
+  async function inflateEdinetEntry(bytes,size){
+    if(!globalThis.DecompressionStream) throw Error('このブラウザーではZIPを展開できません。展開したCSVを選択してください。');
+    let decoder;
+    try{decoder=new DecompressionStream('deflate-raw');}
+    catch{throw Error('このブラウザーではZIPを展開できません。展開したCSVを選択してください。');}
+    const reader=new Blob([bytes]).stream().pipeThrough(decoder).getReader();
+    const result=new Uint8Array(size);
+    let written=0;
+    try{
+      while(true){
+        const {done,value}=await reader.read();
+        if(done) break;
+        if(written+value.length>size){
+          await reader.cancel();
+          throw Error('ZIPの展開サイズが登録値を超えました。');
+        }
+        result.set(value,written);written+=value.length;
+      }
+    }finally{reader.releaseLock();}
+    if(written!==size) throw Error('ZIP内のCSVのサイズを確認できません。');
+    return result;
+  }
+
+  async function* edinetZipEntries(bytes){
+    const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+    const bad=()=>Error('ZIPを読み取れません。EDINETから取得し直すか、展開したCSVを選んでください。');
+    let end=-1;
+    for(let i=bytes.length-22;i>=Math.max(0,bytes.length-65557);i--){
+      if(view.getUint32(i,true)===0x06054b50 && i+22+view.getUint16(i+20,true)===bytes.length){end=i;break;}
+    }
+    if(end<0 || view.getUint16(end+4,true)!==0 || view.getUint16(end+6,true)!==0) throw bad();
+    const count=view.getUint16(end+10,true);
+    const centralStart=view.getUint32(end+16,true), length=view.getUint32(end+12,true);
+    if(count>1000 || centralStart+length>end) throw bad();
+    const centralEnd=centralStart+length;
+    let offset=centralStart,total=0;
+    const items=[];
+    for(let i=0;i<count;i++){
+      if(offset+46>centralEnd || view.getUint32(offset,true)!==0x02014b50) throw bad();
+      const nameLength=view.getUint16(offset+28,true);
+      const next=offset+46+nameLength+view.getUint16(offset+30,true)+view.getUint16(offset+32,true);
+      if(next>centralEnd) throw bad();
+      const name=new TextDecoder().decode(bytes.subarray(offset+46,offset+46+nameLength));
+      if(/\.csv$/i.test(name)){
+        items.push({name,flags:view.getUint16(offset+8,true),method:view.getUint16(offset+10,true),
+          compressed:view.getUint32(offset+20,true),size:view.getUint32(offset+24,true),local:view.getUint32(offset+42,true)});
+      }
+      offset=next;
+    }
+    // Annual company-report CSVs before audit or other attachments.
+    items.sort((a,b)=>Number(/jpcrp[^/]*-asr/i.test(b.name))-Number(/jpcrp[^/]*-asr/i.test(a.name)));
+    for(const item of items){
+      const {name,flags,method,compressed,size,local}=item;
+      if(flags&1 || ![0,8].includes(method)) continue;
+      total+=size;
+      if(total>edinetOutputLimit) throw Error('展開後のCSVが40MBを超えます。必要なCSVだけを選んでください。');
+      if(local+30>centralStart || view.getUint32(local,true)!==0x04034b50) throw bad();
+      const start=local+30+view.getUint16(local+26,true)+view.getUint16(local+28,true);
+      if(start+compressed>centralStart || method===0&&compressed!==size) throw bad();
+      const data=bytes.subarray(start,start+compressed);
+      yield {name,bytes:method===0?data:await inflateEdinetEntry(data,size)};
+    }
+  }
+
+  async function readEdinetFile(file){
+    if(file.size>edinetLimit) throw Error('ファイルは20MBまでです。ZIPが大きい場合は、展開したCSVを選んでください。');
+    const bytes=new Uint8Array(await file.arrayBuffer());
+    function* loneFile(){yield {name:file.name,bytes};}
+    const entries=/\.zip$/i.test(file.name)?edinetZipEntries(bytes):loneFile();
+    for await(const entry of entries){
+      const parsed=readEdinetFacts(decodeEdinetCsv(entry.bytes));
+      if(parsed){
+        const report=assembleEdinetReport(parsed,entry.name);
+        if(report) return report;
+      }
+    }
+    throw Error('分析できる日本基準の財務諸表が見つかりません。有価証券報告書の「CSV」から取得したファイルを選んでください。');
+  }
+
+
+  let edinetDraft;
+  let edinetReadId=0;
+
+  function renderEdinetPreview(){
+    if(!edinetDraft) return;
+    const periods=edinetDraft.groups[$('edinetBasis').value] || [];
+    const examples=[['資産合計','totalAssets'],['純資産合計','equity'],['売上高','sales'],
+      ['営業利益','operatingIncome'],['営業キャッシュ・フロー','operatingCF']];
+    $('edinetPreviewTable').innerHTML='<table class="period-table"><thead><tr><th scope="col">科目</th>'+
+      periods.map(p=>'<th scope="col">'+esc(p.period)+'</th>').join('')+
+      '</tr></thead><tbody>'+examples.map(([label,key])=>'<tr><th scope="row">'+label+'</th>'+
+        periods.map(p=>'<td>'+money(val(p,key),'円')+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+
+    const notes=[];
+    if(edinetDraft.code) notes.push('EDINETコード '+edinetDraft.code);
+    if(edinetDraft.security) notes.push('証券コード '+edinetDraft.security.replace(/^(\d{4})0$/,'$1'));
+    if(periods.some(p=>!p.months)) notes.push('期間月数を取れなかった期は、決算書の入力画面で確認してください。');
+    notes.push('「—」は未取得です。取り込み前に報告書と照合してください。');
+    $('edinetPreviewNote').textContent=notes.join(' ／ ');
+  }
+
+  function bindEdinet(){
+    $('edinetFile').addEventListener('change',async event=>{
+      const file=event.target.files?.[0];
+      if(!file) return;
+      const id=++edinetReadId;
+      edinetDraft=undefined;
+      $('edinetPreview').hidden=true;
+      $('edinetStatus').textContent='ファイルを読み込んでいます…';
+      try{
+        const draft=await readEdinetFile(file);
+        if(id!==edinetReadId) return;
+        edinetDraft={...draft,fileName:file.name};
+        $('edinetCompany').value=draft.name.slice(0,100);
+        $('edinetBasis').replaceChildren(...Object.keys(draft.groups).map(basis=>new Option(basis,basis)));
+        $('edinetPreview').hidden=false;
+        $('edinetStatus').textContent='読み込みました。取り込む区分と数値を確認してください。';
+        renderEdinetPreview();
+      }catch(error){
+        if(id===edinetReadId) $('edinetStatus').textContent=error?.message || 'ファイルを読み込めませんでした。';
+      }finally{
+        if(id===edinetReadId) event.target.value='';
+      }
+    });
+
+    $('edinetBasis').addEventListener('change',renderEdinetPreview);
+    $('edinetPreview').addEventListener('submit',event=>{
+      event.preventDefault();
+      const draft=edinetDraft;
+      const name=$('edinetCompany').value.trim();
+      const basis=$('edinetBasis').value;
+      if(!draft?.groups[basis]) return;
+      if(!name){
+        $('edinetStatus').textContent='企業名を入力してください。';
+        $('edinetCompany').focus();
+        return;
+      }
+
+      const existing=draft.code ? state.companies.find(c=>c.edinetCode===draft.code && c.edinetBasis===basis) : undefined;
+      const company=existing || {
+        id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),name:name+'（'+basis+'）',
+        entityType:'corporate',edinetCode:draft.code,edinetBasis:basis,periods:[],thresholds:{...defaultThresholds}
+      };
+      const incoming=draft.groups[basis].filter(p=>!company.periods.some(saved=>saved.period===p.period));
+      if(!existing) state.companies.push(company);
+      for(const p of incoming){
+        company.periods.push({...p,source:{kind:'EDINET',fileName:draft.fileName}});
+      }
+      company.periods.sort((a,b)=>a.period.localeCompare(b.period));
+      state.activeId=company.id;
+      selectedPeriod=company.periods.length-1;
+      save();
+      renderThresholds();
+      renderDashboard();
+      renderInput();
+      page('overview');
+      $('edinetPreview').hidden=true;
+      edinetDraft=undefined;
+      $('edinetStatus').textContent='';
+      toast(incoming.length ? incoming.length+'期分を取り込みました' : '登録済みの決算期を開きました');
+    });
+  }
+
+  function renderEdinetSource(){
+    const el=$('edinetSource');
+    const source=currentPeriod()?.source;
+    el.hidden=source?.kind!=='EDINET';
+    $('edinetSourceFile').textContent=el.hidden ? '' : source.fileName;
+  }
+
+  renderThresholds();bind();bindFinanceChat();bindTaxTools();bindEdinet();renderDashboard();renderInput();save();
 })();
 </script>
 </body>
