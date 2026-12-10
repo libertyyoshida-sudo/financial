@@ -159,6 +159,24 @@
     .knowledge-tool .knowledge-output{white-space:pre-line;padding:8px 0 0}
     @media(max-width:520px){.knowledge-filters{grid-template-columns:1fr}}
     .knowledge-item{scroll-margin-top:82px}
+
+    .aid-card{margin:14px 0}
+    .aid-fields{grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));margin-bottom:12px}
+    .aid-fields input,.aid-fields select,.aid-fields textarea{width:100%}
+    .aid-fields textarea{min-height:85px;resize:vertical;color:var(--ink);background:var(--white);border:1px solid var(--line);border-radius:8px;padding:8px}
+    .aid-actions{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
+    .aid-actions label,.aid-checks label{font-size:12px;color:var(--ink)}
+    .aid-actions label,.aid-checks label{display:flex;align-items:baseline;gap:5px}
+    .aid-links a,.aid-card a,.aid-result a{color:var(--green)}
+    .aid-result-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin:12px 0}
+    .aid-result{padding:15px;display:flex;flex-direction:column;gap:8px}
+    .aid-result h2{font-size:15px;margin:0}.aid-result p{margin:0;overflow-wrap:anywhere}
+    .aid-result .aid-actions{margin-top:auto}
+    .aid-result .aid-meta,.aid-note{font-size:12px;color:var(--muted)}
+    .aid-result .aid-badge{align-self:start;color:var(--green);background:var(--mint);border-radius:10px;padding:3px 8px;font-size:11px;font-weight:650}
+    .aid-note{margin:8px 0}
+    .aid-checks{display:grid;gap:7px;margin-bottom:14px}
+    #aidPlan{scroll-margin-top:82px}
   </style>
 </head>
 <body>
@@ -173,6 +191,8 @@
     <button class="nav-item" data-page="edinet"><span class="nav-icon" aria-hidden="true">↗</span>EDINET企業分析</button>
     <button class="nav-item" data-page="sole"><span class="nav-icon" aria-hidden="true">▤</span>個人事業の学習</button>
     <button class="nav-item" data-page="knowledge"><span class="nav-icon" aria-hidden="true">◇</span>会計・税務ノウハウ</button>
+    <button class="nav-item" data-page="subsidy"><span class="nav-icon" aria-hidden="true">◈</span>補助金を探す</button>
+    <button class="nav-item" data-page="grant"><span class="nav-icon" aria-hidden="true">◇</span>助成金を探す</button>
     <div class="sidebar-bottom"><span class="local-dot"></span>この端末にデータを保存中<br><span style="padding-left:13px">外部サーバーへ送信しません</span></div>
   </aside>
   <main class="main">
@@ -409,6 +429,47 @@
         </div>
       </section>
     </div>
+
+      <section class="page" id="aidPage" aria-labelledby="aidHeading">
+        <div class="page-head"><div><h1 id="aidHeading"></h1><p class="subtitle" id="aidIntro"></p></div></div>
+        <form id="aidSearchForm" class="card form-card aid-card">
+          <div class="fields aid-fields">
+            <div class="field"><label for="aidPref">事業所の都道府県</label><select id="aidPref"></select></div>
+            <div class="field"><label for="aidCity">市区町村</label><input id="aidCity" maxlength="40" placeholder="例：富士市"></div>
+            <div class="field"><label for="aidIndustry">業種</label><select id="aidIndustry"></select></div>
+            <div class="field"><label for="aidPurpose">利用目的</label><select id="aidPurpose"></select></div>
+            <div class="field"><label for="aidKeyword">検索キーワード</label><input type="search" id="aidKeyword" maxlength="100" placeholder="制度名や取組内容"></div>
+          </div>
+          <div class="aid-actions">
+            <button class="btn btn-primary" type="submit">検索する</button>
+            <button class="btn" type="reset">条件をクリア</button>
+            <label><input id="aidCityOnly" type="checkbox"> 市区町村名を含む候補に限定</label>
+            <label id="aidOpenWrap"><input id="aidOpenOnly" type="checkbox"> Jグランツで募集中の公募のみ</label>
+          </div>
+        </form>
+        <div class="aid-actions aid-links" id="aidLinks"></div>
+        <p id="aidFeedStatus" class="subtitle aid-note" role="status"></p>
+        <p id="aidCount" class="subtitle aid-note" role="status"></p>
+        <div class="aid-result-list" id="aidResults"></div>
+        <button id="aidMore" class="btn" type="button" hidden>候補をさらに表示</button>
+        <div class="card form-card aid-card" id="aidDrafts" hidden>
+          <h2 class="form-title">この端末の申請メモ</h2><div class="aid-actions" id="aidDraftButtons"></div>
+        </div>
+        <section class="card form-card aid-card" id="aidPlan" aria-labelledby="aidPlanHeading" hidden>
+          <h2 class="form-title" id="aidPlanHeading" tabindex="-1"></h2>
+          <p class="subtitle aid-note" id="aidPlanSummary"></p>
+          <form id="aidPlanForm">
+            <div class="fields aid-fields" id="aidPlanFields"></div>
+            <h3 class="form-title">申請準備のチェックリスト</h3>
+            <div class="aid-checks" id="aidChecks"></div>
+            <div class="aid-actions">
+              <button class="btn btn-primary" type="submit">計画・申請メモを書き出す</button>
+              <a class="btn" id="aidPlanOfficial" target="_blank" rel="noopener noreferrer">公募要領・申請方法を確認 ↗</a>
+            </div>
+            <p class="footer-note" id="aidSaveStatus" role="status">入力した内容はこのブラウザに保存します。メモを使い、公式の様式と窓口で提出してください。</p>
+          </form>
+        </section>
+      </section>
   </main>
 </div>
 
@@ -543,7 +604,7 @@
   function renderReport(){const c=activeCompany(),p=currentPeriod(),m=metrics(p),warnings=dataWarnings(p);$('reportCompany').textContent=c.name;$('reportPeriod').textContent=`${periodLabel(p)} · ${p.basis||'区分未設定'} · ${unitOf(p)} · ${p.months||'—'}か月`;$('reportDate').textContent=`作成日：${new Date().toLocaleDateString('ja-JP')}`;const top=[['流動比率',ratio(m.currentRatio)],['当座比率',ratio(m.quickRatio)],['純資産比率（近似）',ratio(m.equityRatio)],['固定長期適合率',ratio(m.fixedLongRatio)],['営業利益率',ratio(m.operatingMargin)],['有利子負債返済年数（参考）',m.debtYears===null?'—':m.debtYears.toFixed(1)+'年']];$('reportContent').innerHTML=`<div class="report-block"><h3>主要指標</h3><div class="table-wrap"><table class="period-table"><thead><tr><th>指標</th><th>分析値</th><th>計算根拠</th></tr></thead><tbody>${top.map(([n,v])=>{const d=metricDefs.find(x=>x.name===n);return `<tr><td>${n}</td><td>${v}</td><td>${d?.source||'—'}</td></tr>`;}).join('')}</tbody></table></div></div><div class="report-block"><h3>確認ポイント</h3><ul>${warnings.map(x=>`<li><b>${x.title}：</b>${x.copy}</li>`).join('')}</ul></div><div class="report-block"><h3>分析上の前提</h3><p>純資産合計を自己資本の近似として使用しています。有利子負債は短期借入金、1年以内返済予定の長期借入金、長期借入金、社債の合計です。未入力項目や決算期の違いにより、指標を算出できない場合があります。</p><p>注意基準は一律の健全性判定ではありません。業種、季節性、会計方針、資金調達環境、将来の返済予定と合わせて確認してください。</p></div><div class="callout">本レポートは、入力された決算書データの整理と確認を支援する参考分析です。信用格付け、融資審査、税務・会計上の結論、将来の返済可能性を示すものではありません。</div>`;}
   function renderThresholds(){const defs=[['currentRatio','流動比率の注意値（%）'],['equityRatio','純資産比率の注意値（%）'],['fixedLongRatio','固定長期適合率の注意値（%）'],['debtYears','返済年数の注意値（年）']],t=activeCompany().thresholds||defaultThresholds;$('thresholdFields').innerHTML=defs.map(([key,label])=>`<div class="field"><label for="threshold-${key}">${label}</label><input id="threshold-${key}" type="number" min="0" step="1" value="${t[key]}"></div>`).join('');}
   function renderDashboard(){renderEdinetSource();renderTaxProfile();$('demoNotice').hidden=!activeCompany().isDemo;renderCompanySelect();renderKpis();renderMetrics();renderInsights();renderSummary();renderChart();renderReport();updateChatContext();}
-  function page(name){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));$(name+'Page').classList.add('active');document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.page===name));$('crumbLabel').textContent={overview:'ダッシュボード',statements:'決算書を入力',report:'まとめレポート',tax:'税務・税金試算',edinet:'EDINET企業分析',sole:'個人事業の学習',knowledge:'会計・税務ノウハウ'}[name];if(name==='statements')renderInput();if(name==='report')renderReport();$('sidebar').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'});}
+  function page(name){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));const isAid=name==='subsidy'||name==='grant';$(isAid?'aidPage':name+'Page').classList.add('active');document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.page===name));$('crumbLabel').textContent={overview:'ダッシュボード',statements:'決算書を入力',report:'まとめレポート',tax:'税務・税金試算',edinet:'EDINET企業分析',sole:'個人事業の学習',knowledge:'会計・税務ノウハウ',subsidy:'補助金を探す',grant:'助成金を探す'}[name];if(isAid)showAidSearch(name);if(name==='statements')renderInput();if(name==='report')renderReport();$('sidebar').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'});}
   function toCsv(rows){return rows.map(row=>row.map(v=>{const s=String(v??'');return /[",\n\r]/.test(s)?`"${s.replace(/"/g,'""')}"`:s;}).join(',')).join('\r\n');}
   function download(name,text,type='text/csv;charset=utf-8'){const blob=new Blob(['\ufeff',text],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),500);}
   const csvKeys=['period','months','unit','basis','industry',...fields.bs.map(f=>f.key),...fields.pl.map(f=>f.key),...fields.cf.map(f=>f.key)];
@@ -1832,6 +1893,8 @@
     stopChatMic();
     $('chatVoiceStatus').textContent = '';
     addChatMessage('user',t.you,question);
+    const aidReply = aidChatReply(question);
+    if(aidReply){addAidChatReply(currentPersona(),aidReply);return;}
     const knowledgeReply = knowledgeGuideAnswer(question);
     if(knowledgeReply){addKnowledgeChatReply(currentPersona(),knowledgeReply);return;}
     const soleReply = soleGuideAnswer(question);
@@ -2761,7 +2824,335 @@
     $('chatLog').append(actions);
     $('chatLog').scrollTop = $('chatLog').scrollHeight;
   }
-  renderThresholds();bind();bindFinanceChat();bindTaxTools();bindEdinet();bindSole();bindKnowledge();renderDashboard();renderInput();save();
+
+  const aidPrefectures = '北海道 青森県 岩手県 宮城県 秋田県 山形県 福島県 茨城県 栃木県 群馬県 埼玉県 千葉県 東京都 神奈川県 新潟県 富山県 石川県 福井県 山梨県 長野県 岐阜県 静岡県 愛知県 三重県 滋賀県 京都府 大阪府 兵庫県 奈良県 和歌山県 鳥取県 島根県 岡山県 広島県 山口県 徳島県 香川県 愛媛県 高知県 福岡県 佐賀県 長崎県 熊本県 大分県 宮崎県 鹿児島県 沖縄県'.split(' ');
+  const aidIndustries = ["農業、林業","漁業","鉱業、採石業、砂利採取業","建設業","製造業","電気・ガス・熱供給・水道業","情報通信業","運輸業、郵便業","卸売業、小売業","金融業、保険業","不動産業、物品賃貸業","学術研究、専門・技術サービス業","宿泊業、飲食サービス業","生活関連サービス業、娯楽業","教育、学習支援業","医療、福祉","複合サービス事業","サービス業（他に分類されないもの）","公務（他に分類されるものを除く）","分類不能の産業"];
+  const aidTypes = {
+    subsidy:{label:'補助金',intro:'販路開拓、設備投資、DXなどの公募を探します。公募ごとに対象経費、審査、交付・精算の流れを確認できます。',official:'https://www.jgrants-portal.go.jp/',officialLabel:'Jグランツ',extra:'https://j-net21.smrj.go.jp/snavi2/',extraLabel:'自治体の制度も探す（J-Net21）',
+      uses:['販路開拓','設備・省力化','IT・DX','創業・新事業','省エネ','事業承継'],
+      fields:[['problem','現状と課題','現状の実績、数字、困っている点'],['action','取組と対象経費','導入・実施する内容、見積の内訳、実施体制'],['effect','成果目標と測り方','例：月の作業時間を80時間から50時間へ'],['schedule','実施日程','交付決定、発注、納品・支払、実績報告の予定']],
+      checks:['所在地、業種、事業形態、規模要件を公募要領と照合','申請締切と事前相談・書類発行などの別期限を確認','経費の対象期間、契約・発注可能日、重複受給の扱いを確認','事業計画、見積書、決算書等の指定書類と申請方法を確認','採択後の交付申請、実績報告、証憑保存の予定を確保']},
+    grant:{label:'助成金',intro:'採用、正社員化、研修、賃上げなどの雇用・労働関係の制度を探します。対象者と実施前の手続、支給申請の期限を確認できます。',official:'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/koyou/kyufukin/index_00057.html',officialLabel:'厚生労働省の助成金一覧',extra:'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/koyou/kyufukin/toiawase2.html',extraLabel:'都道府県別の申請・相談窓口',
+      uses:['採用','正社員化・処遇改善','研修','賃上げ・生産性','育児・介護','雇用維持・職場改善'],
+      fields:[['problem','取組の背景と対象','従業員数・雇用形態・対象人数など（個人名は不要）'],['action','雇用・研修等の計画','実施する取組、コース、社内担当'],['effect','効果と実施記録','転換・賃上げの実施記録、研修記録など'],['schedule','事前手続と実施後の日程','計画届等の要否、実施日、支給申請期間']],
+      checks:['事業主・対象労働者・所管窓口の要件を支給要領と照合','実施前の計画届・認定などの要否と提出期限を確認','雇用契約書、就業規則、賃金台帳、出勤簿等の必要書類を確認','支給申請の起算日・期間、提出先と提出方法を確認','支給要領に従い実施記録・提出控え・証憑を保管']}
+  };
+  const aidMhlw = 'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/koyou/kyufukin/';
+  const aidCatalog = [
+    {id:'s-sustain',type:'subsidy',title:'小規模事業者持続化補助金',tags:['販路開拓','創業・新事業'],detail:'小規模事業者による販路開拓。商工会・商工会議所への相談と、申請に先立つ書類発行期限を確認。',terms:'集客 Web チラシ 小規模 開業 販促 予約サイト',url:'https://www.chusho.meti.go.jp/keiei/shokibo/jizoku/index.html'},
+    {id:'s-it',type:'subsidy',title:'デジタル化・AI導入補助金',tags:['IT・DX','設備・省力化'],detail:'登録ITツール等の導入を検討。対象枠、登録ツール、IT導入支援事業者、共同手続を確認。',terms:'IT導入 会計 PMS 宿泊 予約 POS システム インボイス 電子帳簿',url:'https://mirasapo-plus.go.jp/subsidy/ithojo/'},
+    {id:'s-labor',type:'subsidy',title:'中小企業省力化投資補助金',tags:['設備・省力化','IT・DX'],detail:'人手不足に対応する設備・システム。カタログ注文型と一般型で対象設備・要件を確認。',terms:'ロボット 省人化 自動化 清掃 チェックイン',url:'https://mirasapo-plus.go.jp/subsidy/shoryokuka/'},
+    {id:'s-inno',type:'subsidy',title:'新事業進出・ものづくり商業サービス補助金',tags:['創業・新事業','設備・省力化','販路開拓'],detail:'新製品、新サービス、新市場への進出等を検討。申請する枠と事業計画・賃上げ等の要件を確認。',terms:'製造 観光 新事業 商品開発 海外輸出',url:'https://mirasapo-plus.go.jp/subsidy/shinjigyoumanufacturing/'},
+    {id:'s-ma',type:'subsidy',title:'事業承継・M&A補助金',tags:['事業承継'],detail:'承継前後の投資、仲介・FAなど専門家の活用、PMIなどを検討。枠ごとの対象費用と期間を確認。',terms:'後継者 事業譲渡 宿 旅館 後継ぎ',url:'https://mirasapo-plus.go.jp/subsidy/syokei/'},
+    {id:'s-shizuoka',type:'subsidy',pref:'静岡県',title:'静岡県 小規模企業経営力向上事業費補助金',tags:['販路開拓','設備・省力化'],detail:'県内小規模事業者の需要開拓・生産性向上の取組。支援機関への事前相談と募集回を確認。',url:'https://www.pref.shizuoka.jp/sangyoshigoto/kigyoshien/1047031/1028489.html'},
+    {id:'s-shizuokashi',type:'subsidy',pref:'静岡県',city:'静岡市',title:'静岡市 中小企業等デジタル活用事業補助金',tags:['IT・DX','設備・省力化'],detail:'静岡市の支援制度一覧で、該当年度の対象者・公募状況を確認。',url:'https://www.city.shizuoka.lg.jp/p009750.html'},
+    {id:'s-fuji',type:'subsidy',pref:'静岡県',city:'富士市',title:'富士市 中小企業等DX推進事業支援補助金',tags:['IT・DX','設備・省力化'],detail:'富士市の企業支援ページで、対象となる取組・所在地要件・募集回を確認。',url:'https://www.city.fuji.shizuoka.jp/shigoto/sangyoshinko/kigyoshien/hojokin/index.html'},
+    {id:'s-izu',type:'subsidy',pref:'静岡県',city:'伊豆の国市',title:'静岡県観光地域高付加価値化整備事業費補助金（伊豆の国市案内）',industries:['宿泊業、飲食サービス業'],tags:['設備・省力化','販路開拓'],detail:'地域と一体で行う宿泊・観光施設の整備・改修。所在地、連携要件、事前相談、対象年度を市の案内で確認。',terms:'観光 宿泊 旅館 ホテル バリアフリー',url:'https://www.city.izunokuni.shizuoka.jp/kankou/kanko/bariahurihozyo/kouhukakatika.html'},
+    {id:'g-career',type:'grant',title:'キャリアアップ助成金',tags:['正社員化・処遇改善','賃上げ・生産性'],detail:'有期雇用等からの正社員化や処遇改善を検討。対象労働者、計画の時期、転換前後の記録をコースごとに確認。',terms:'非正規 パート 契約社員 賃金規定 社会保険',url:'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/part_haken/jigyounushi/career.html'},
+    {id:'g-training',type:'grant',title:'人材開発支援助成金',tags:['研修'],detail:'職務関連の訓練やリスキリング。訓練開始前の届出、時間数、研修費、賃金や受講記録を確認。',terms:'人材育成 勉強 資格 セミナー AI DX OFF-JT OJT',url:aidMhlw+'d01-1.html'},
+    {id:'g-wage',type:'grant',title:'業務改善助成金',tags:['賃上げ・生産性'],detail:'事業場内最低賃金の引上げと生産性向上への投資。対象事業場、助成対象経費、受付状況を確認。',terms:'設備投資 賃上げ 最低賃金 省力化',url:'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/roudoukijun/zigyonushi/shienjigyou/03.html'},
+    {id:'g-retain',type:'grant',title:'人材確保等支援助成金',tags:['雇用維持・職場改善'],detail:'人材の確保・定着、雇用環境を改善する取組。利用できるコースと業種別の要件を確認。',terms:'離職 人手不足 人事評価 労働環境 職場',url:'https://www.mhlw.go.jp/stf/newpage_07843.html'},
+    {id:'g-care',type:'grant',title:'両立支援等助成金',tags:['育児・介護'],detail:'育児・介護と仕事の両立を支援する取組。制度導入、規程整備、休業取得や職場復帰の要件を確認。',terms:'育休 介護休業 出生 代替要員 両立',url:aidMhlw+'index_00057.html'},
+    {id:'g-target',type:'grant',title:'特定求職者雇用開発助成金',tags:['採用'],detail:'対象となる求職者を継続雇用する場合などに検討。紹介経路・雇入れ前の条件をコースごとに確認。',terms:'障害者 高齢者 母子 採用 ハローワーク',url:aidMhlw+'index_00057.html'},
+    {id:'g-trial',type:'grant',title:'トライアル雇用助成金',tags:['採用'],detail:'試行雇用を検討。紹介経路、対象求職者、雇用期間、実施計画などを確認。',terms:'採用 ハローワーク 未経験',url:aidMhlw+'index_00057.html'},
+    {id:'g-keep',type:'grant',title:'雇用調整助成金',tags:['雇用維持・職場改善'],detail:'事業活動の縮小に伴う休業・教育訓練・出向などで雇用を維持する場合に検討。',terms:'休業 雇用維持 売上減 休業手当',url:aidMhlw+'index_00057.html'},
+    {id:'g-construction',type:'grant',title:'建設事業主等に対する助成金',industries:['建設業'],tags:['研修','採用','雇用維持・職場改善'],detail:'建設事業主向け。技能実習、人材確保、安全衛生等のコース別の支給要領を確認。',terms:'建設 技能実習 安全衛生',url:'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000201717_00007.html'},
+    {id:'g-shizuoka-area',type:'grant',pref:'静岡県',title:'地域雇用開発助成金（静岡県の指定地域案内）',tags:['採用','雇用維持・職場改善'],detail:'事業所の市区町村・指定期間を県の地域雇用開発計画で確認し、計画提出の時期を労働局に相談。',terms:'指定地域 事業所 新設 静岡県 雇入',url:'https://www.pref.shizuoka.jp/sangyoshigoto/shuroshien/1083367/1083426/1026310.html'},
+    {id:'g-local',type:'grant',title:'地域雇用開発助成金',tags:['採用','雇用維持・職場改善'],detail:'指定地域で事業所を設置・整備し雇い入れる場合に検討。市区町村と指定区域、計画書の期限を確認。',terms:'指定地域 新設 地域雇用 雇入',url:aidMhlw+'index_00057.html'}
+  ];
+  const aidLocalLinks = {
+    '静岡県':['https://www.pref.shizuoka.jp/sangyoshigoto/kigyoshien/1047031/index.html','https://jsite.mhlw.go.jp/shizuoka-roudoukyoku/hourei_seido_tetsuzuki/kakushu_joseikin.html'],
+    '静岡市':['https://www.city.shizuoka.lg.jp/p009750.html'],
+    '富士市':['https://www.city.fuji.shizuoka.jp/shigoto/sangyoshinko/kigyoshien/hojokin/index.html'],
+    '浜松市':['https://www.city.hamamatsu.shizuoka.jp/sangyoshinko/hojokin.html']
+  };
+  const aidText = value=>String(value ?? '').normalize('NFKC').toLowerCase().trim();
+  const aidYen = value=>value.toLocaleString('ja-JP')+'円';
+  const aidDate = new Intl.DateTimeFormat('ja-JP',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Tokyo'});
+
+  let aidKind = 'subsidy';
+  let aidSnapshot = null;
+  let aidSnapshotError = false;
+  let aidSnapshotRequest;
+  let aidVisibleCount = 20;
+  let aidSelected = null;
+  let aidResults = [];
+  const aidPlanKey = 'financial-scope-application-notes-v1';
+  let aidDrafts = {};
+  try{
+    const saved = JSON.parse(localStorage.getItem(aidPlanKey) || '{}');
+    if(saved && !Array.isArray(saved) && typeof saved==='object') aidDrafts = saved;
+  }catch{}
+
+  function aidSafeUrl(value){
+    try{const url = new URL(value);return url.protocol==='https:' ? url.href : '';}catch{return '';}
+  }
+  function aidLink(url,label,style='btn'){
+    const safe = aidSafeUrl(url);
+    return safe ? '<a class="'+style+'" href="'+esc(safe)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+' ↗</a>' : '';
+  }
+  function aidSelect(id,empty,values){
+    $(id).replaceChildren(new Option(empty,''),...values.map(v=>new Option(v,v)));
+  }
+  function aidLocation(city,pref){
+    const normalized = String(city).normalize('NFKC').trim();
+    const addressPref = aidPrefectures.find(name=>normalized.startsWith(name));
+    const remainder = addressPref ? normalized.slice(addressPref.length).trim() : normalized;
+    const listed = aidCatalog.find(item=>item.city && remainder.startsWith(item.city));
+    const cityName = listed?.city || remainder.match(/^(.+?郡.+?[町村]|.+?[市区町村](?:市(?=$|[^区町村]))?)/)?.[0] || remainder;
+    return {pref:addressPref || pref || listed?.pref || '',city:cityName};
+  }
+  function aidIsOpen(item,now=Date.now()){
+    if(!item.live) return false;
+    const start = Date.parse(item.start);
+    const end = Date.parse(item.end);
+    return Number.isFinite(end) && end>=now && (!Number.isFinite(start) || start<=now);
+  }
+  function aidLiveItem(row){
+    if(!row || !/^[A-Za-z0-9]{10,18}$/.test(row.id) || typeof row.title!=='string' ||
+      !/補助/.test(row.title) || /助成金|奨励金/.test(row.title)) return null;
+    return {type:'subsidy',id:'j-'+row.id,title:row.title,live:true,area:String(row.area || ''),
+      industries:Array.isArray(row.industries)?row.industries:[],institution:String(row.institution || ''),
+      start:row.start,end:row.end,limit:Number(row.limit),employees:String(row.employees || ''),
+      tags:[[/販路|販売|出展|展示会|観光|商品開発/,'販路開拓'],[/設備|省力|生産性|効率|機械/,'設備・省力化'],
+        [/DX|デジタル|IT導入|AI導入|システム/i,'IT・DX'],[/創業|起業|新事業|事業進出/,'創業・新事業'],
+        [/省エネ|脱炭素|再エネ|電力/,'省エネ'],[/承継|M&A/i,'事業承継']]
+        .filter(([pattern])=>pattern.test(row.title)).map(([,tag])=>tag),
+      detail:'対象要件・経費・申請先はJグランツの公募要領で確認してください。',
+      url:'https://www.jgrants-portal.go.jp/subsidy/'+row.id};
+  }
+  function searchAid(items,filters,now=Date.now()){
+    const {type,pref,city,industry,purpose,openOnly,cityOnly} = filters;
+    const terms = aidText(filters.keyword).split(/\s+/).filter(Boolean);
+    return items.flatMap(item=>{
+      if(item.type!==type || (openOnly && !aidIsOpen(item,now))) return [];
+      if(pref && (item.pref && item.pref!==pref || item.live && item.area && !item.area.includes('全国') && !item.area.includes(pref))) return [];
+      const cityMatch = Boolean(city && (item.city===city || item.live && aidText(item.title+' '+item.area).includes(aidText(city))));
+      if(cityOnly && !cityMatch || city && item.city && !cityMatch) return [];
+      const hasIndustryMatch = Boolean(industry && item.industries?.includes(industry));
+      if(industry && item.industries?.length && !hasIndustryMatch) return [];
+      if(purpose && !item.tags.includes(purpose)) return [];
+      const haystack = aidText([item.title,item.detail,item.terms,item.pref,item.city,item.area,item.institution,...item.tags,...(item.industries ?? [])].join(' '));
+      if(!terms.every(term=>haystack.includes(term))) return [];
+      const rank = Number(cityMatch)*8 + Number(Boolean(pref && item.pref===pref))*4 + Number(hasIndustryMatch)*2 + Number(aidIsOpen(item,now));
+      return [{item,rank}];
+    }).sort((a,b)=>b.rank-a.rank || (Date.parse(a.item.end)||Infinity)-(Date.parse(b.item.end)||Infinity))
+      .map(({item})=>item);
+  }
+  function aidFilters(){
+    return {type:aidKind,...aidLocation($('aidCity').value,$('aidPref').value),
+      industry:$('aidIndustry').value,purpose:$('aidPurpose').value,keyword:$('aidKeyword').value,
+      cityOnly:$('aidCityOnly').checked,openOnly:aidKind==='subsidy' && $('aidOpenOnly').checked};
+  }
+  function renderAidSearch(){
+    const filters = aidFilters();
+    const {pref,city} = filters;
+    const type = aidTypes[aidKind];
+    const region = (aidKind==='subsidy' && aidLocalLinks[city]?.[0]) || aidLocalLinks[pref]?.[aidKind==='subsidy'?0:1];
+    $('aidLinks').innerHTML = aidLink(type.official,type.officialLabel)+aidLink(type.extra,type.extraLabel)+
+      (region ? aidLink(region,(aidKind==='subsidy' && aidLocalLinks[city]?.[0] ? city : pref)+'の公式案内') : '')+
+      (aidKind==='grant' ? aidLink(aidMhlw+'index_00060.html','雇用関係助成金の電子申請') : '');
+    const date = aidSnapshot?.updatedAt ? Date.parse(aidSnapshot.updatedAt) : NaN;
+    $('aidFeedStatus').textContent = aidKind==='grant' ? '厚生労働省の主要な雇用・労働関係助成金を掲載しています。受付状況と所管窓口は各制度の公式案内をご確認ください。' :
+      aidSnapshotError ? 'Jグランツの公募データを読み込めませんでした。制度ガイドと公式検索をご利用ください。' :
+      !Number.isFinite(date) ? 'Jグランツの公募データを読み込んでいます。制度ガイドも検索できます。' :
+      'Jグランツ収録：'+aidSnapshot.rows.length+'件（'+aidDate.format(date)+'更新）。'+
+        (aidSnapshot.failures ? '一部の検索条件で公募を取得できませんでした。' : '')+
+        (Date.now()-date>36*60*60*1000 ? '取得から時間が経過しています。' : '')+'募集状況は公式要領をご確認ください。';
+    aidResults = searchAid([...aidCatalog,...(aidSnapshot?.rows ?? [])],filters);
+    const where = [pref,city].filter(Boolean).join(' ');
+    $('aidCount').textContent = (where ? where+' ／ ' : '')+(aidResults.length ? aidResults.length+'件の候補' :
+      '該当する候補が見つかりませんでした。条件を広げるか、公式検索でご確認ください。');
+    const shown = aidResults.slice(0,aidVisibleCount);
+    $('aidResults').innerHTML = shown.map(item=>{
+      const end = Date.parse(item.end);
+      const area = item.live ? item.area || '対象地域は要領参照' : [item.pref,item.city].filter(Boolean).join(' ') || '全国の制度・地域要件は要領参照';
+      const metadata = [area,item.institution,item.employees,Number.isFinite(end)?'締切 '+aidDate.format(end):'',
+        item.limit>0?'上限 '+aidYen(item.limit):''].filter(Boolean);
+      const industry = item.industries?.length ? (item.live ? '業種検索で該当：' : '')+item.industries.join('／') : '対象業種は要領で確認';
+      return '<article class="card aid-result"><span class="aid-badge">'+
+        (item.live ? (aidIsOpen(item)?'Jグランツ 公募期間内':'Jグランツ 募集状況は要確認') : '制度ガイド・募集状況は要確認')+
+        '</span><h2>'+esc(item.title)+'</h2><p class="aid-meta">'+esc(metadata.join(' ／ '))+'</p>'+
+        '<p class="aid-meta">'+esc([filters.industry && item.industries?.includes(filters.industry)?filters.industry:industry,...item.tags].join(' ／ '))+'</p>'+
+        '<p>'+esc(item.detail)+'</p><div class="aid-actions"><button type="button" class="btn btn-primary" data-aid-plan="'+esc(item.id)+'">計画・申請準備</button>'+
+        aidLink(item.url,item.live?'Jグランツ公募要領':'実施機関の公式案内')+'</div></article>';
+    }).join('');
+    $('aidMore').hidden = aidResults.length<=aidVisibleCount;
+  }
+  function showAidSearch(type){
+    if(aidKind!==type){
+      aidSelected = null;
+      $('aidPlan').hidden = true;
+      $('aidCityOnly').checked = false;
+    }
+    aidKind = type;
+    const config = aidTypes[type];
+    $('aidHeading').textContent = config.label+'を探す';
+    $('aidIntro').textContent = config.intro;
+    const previousPurpose = $('aidPurpose').value;
+    aidSelect('aidPurpose','すべての目的',config.uses);
+    if(config.uses.includes(previousPurpose)) $('aidPurpose').value = previousPurpose;
+    $('aidOpenWrap').hidden = type!=='subsidy';
+    aidVisibleCount = 20;
+    renderAidSearch();
+    renderAidDraftButtons();
+    if(type==='subsidy' && !aidSnapshotRequest){
+      aidSnapshotRequest = fetch('./subsidy-catalog.json',{signal:AbortSignal.timeout(10000)})
+        .then(response=>{if(!response.ok) throw new Error('Unavailable');return response.json();})
+        .then(data=>{
+          if(!Array.isArray(data.rows) || data.failures>=data.queries) throw new Error('Invalid catalogue');
+          aidSnapshot = {...data,rows:data.rows.map(aidLiveItem).filter(Boolean)};
+        })
+        .catch(()=>{aidSnapshotError=true;})
+        .finally(()=>{if(aidKind==='subsidy') renderAidSearch();});
+    }
+  }
+
+  const aidNumberMax = 1000000000000;
+  const aidBudgetFields = [
+    ['total','事業総額（円）'],['eligible','補助対象経費（円）'],
+    ['rate','公募要領の補助率（％）'],['cap','公募要領の補助上限（円・任意）']
+  ];
+  function aidBudget(values){
+    const {total,eligible,rate,cap} = values;
+    if([total,eligible,rate].some(value=>value==='' || value==null)) return null;
+    const cost=Number(total), covered=Number(eligible), percent=Number(rate);
+    const limit=cap==='' || cap==null ? Infinity : Number(cap);
+    if(![cost,covered].every(value=>Number.isSafeInteger(value)&&value>=0&&value<=aidNumberMax) || !(limit>=0) || !(percent>=0&&percent<=100) || covered>cost) return {error:'補助対象経費は事業総額以下、補助率は0〜100％で入力してください。'};
+    const estimate = Math.min(limit,Number(BigInt(covered)*BigInt(Math.round(percent*100))/10000n));
+    return {cost,estimate,net:cost-estimate};
+  }
+  function aidPlanInput(label,key,type,placeholder=''){
+    const id='aid-input-'+key;
+    const control = type==='textarea'
+      ? '<textarea id="'+id+'" name="'+key+'" maxlength="2000" placeholder="'+esc(placeholder)+'"></textarea>'
+      : '<input id="'+id+'" name="'+key+'" type="'+type+'" '+(type==='number'?'min="0" max="'+(key==='rate'?100:aidNumberMax)+'" step="'+(key==='rate'?.01:1)+'"':'maxlength="120"')+' placeholder="'+esc(placeholder)+'">';
+    return '<div class="field"><label for="'+id+'">'+esc(label)+'</label>'+control+'</div>';
+  }
+  function renderAidDraftButtons(){
+    const drafts = Object.values(aidDrafts).filter(draft=>draft?.item?.type===aidKind && typeof draft.item.id==='string')
+      .sort((a,b)=>(b.modified||0)-(a.modified||0));
+    $('aidDrafts').hidden = drafts.length===0;
+    $('aidDraftButtons').innerHTML = drafts.map(({item})=>'<button class="btn" type="button" data-aid-plan="'+esc(item.id)+'">'+esc(item.title)+'</button>').join('');
+  }
+  function aidPlanValues(){
+    return Object.fromEntries(new FormData($('aidPlanForm')));
+  }
+  function renderAidBudget(){
+    if(aidKind!=='subsidy') return;
+    const calc = aidBudget(aidPlanValues());
+    $('aidBudget').textContent = !calc ? '総額・対象経費・補助率から試算します。後払いの場合は、入金までの立替資金も手当してください。' :
+      calc.error || ('補助見込 '+aidYen(calc.estimate)+' ／ 最終自己負担 '+aidYen(calc.net)+' ／ 全額後払いの場合の支払資金の目安 '+aidYen(calc.cost));
+  }
+  function openAidPlan(id){
+    const draft = Object.hasOwn(aidDrafts,id) ? aidDrafts[id] : null;
+    const item = aidResults.find(row=>row.id===id) ?? draft?.item;
+    if(!item || item.type!==aidKind) return;
+    aidSelected = item;
+    const config=aidTypes[item.type], filter=aidFilters();
+    const budget = item.type==='subsidy';
+    const end = Date.parse(item.end);
+    $('aidPlanHeading').textContent = config.label+'の計画・申請準備｜'+item.title;
+    $('aidPlanSummary').textContent = item.detail;
+    $('aidPlanOfficial').href = aidSafeUrl(item.url) || config.official;
+    $('aidPlanFields').innerHTML = aidPlanInput('事業者名・案件名','project','text')+
+      aidPlanInput('事業所の所在地（市区町村まで）','location','text')+
+      aidPlanInput('申請する枠・コース','course','text')+
+      aidPlanInput(budget?'提出締切・自社の目標日':'支給申請の締切・自社の目標日','deadline','date')+
+      config.fields.map(([key,label,hint])=>aidPlanInput(label,key,'textarea',hint)).join('')+
+      (budget?aidBudgetFields.map(([key,label])=>aidPlanInput(label,key,'number')).join('')+
+      '<p id="aidBudget" class="subtitle aid-note" role="status"></p>':
+      aidPlanInput('公式要領で確認した支給見込額（円・任意）','expected','number'));
+    $('aidChecks').innerHTML = config.checks.map((label,index)=>
+      '<label><input name="check'+index+'" type="checkbox"> '+esc(label)+'</label>').join('');
+    const form = $('aidPlanForm');
+    const values = draft?.values ?? {
+      location:[filter.pref,filter.city].filter(Boolean).join(' '),
+      deadline:Number.isFinite(end) ? new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(end) : '',
+      cap:item.limit>0 && item.limit<=aidNumberMax && Number.isInteger(item.limit) ? String(item.limit) : ''
+    };
+    for(const [key,value] of Object.entries(values)){
+      const field = form.elements.namedItem(key);
+      if(!field) continue;
+      if(field.type==='checkbox') field.checked = value==='on';
+      else field.value = String(value);
+    }
+    renderAidBudget();
+    $('aidSaveStatus').textContent = draft?'この端末に保存したメモを表示しています。':'入力した内容はこのブラウザに保存します。';
+    $('aidPlan').hidden = false;
+    $('aidPlanHeading').focus({preventScroll:true});
+    $('aidPlan').scrollIntoView({block:'start',behavior:'instant'});
+  }
+  function saveAidPlan(){
+    if(!aidSelected) return;
+    const {id,title,type,url,detail}=aidSelected;
+    aidDrafts[id] = {item:{id,title,type,url,detail},values:aidPlanValues(),modified:Date.now()};
+    try{
+      localStorage.setItem(aidPlanKey,JSON.stringify(aidDrafts));
+      $('aidSaveStatus').textContent = 'この端末に保存しました。';
+    }catch{
+      $('aidSaveStatus').textContent = 'ブラウザに保存できません。計画・申請メモを書き出せます。';
+    }
+    renderAidDraftButtons();
+  }
+  function exportAidPlan(event){
+    event.preventDefault();
+    if(!aidSelected) return;
+    saveAidPlan();
+    const values = aidPlanValues();
+    const config = aidTypes[aidKind];
+    const lines = ['# '+aidSelected.title,'','## '+config.label+'の計画・申請メモ',
+      '事業者・案件：'+(values.project || '未入力'),'所在地：'+(values.location || '未入力'),
+      '枠・コース：'+(values.course || '未入力'),'締切・目標日：'+(values.deadline || '未入力'),
+      '公式案内：'+(aidSafeUrl(aidSelected.url) || config.official),''];
+    for(const [key,label] of config.fields) lines.push('### '+label,values[key] || '未入力','');
+    if(aidKind==='subsidy'){
+      lines.push('## 資金計画',...aidBudgetFields.map(([key,label])=>label+'：'+(values[key] || '未入力')));
+      const result = aidBudget(values);
+      if(result) lines.push(result.error || ('補助見込 '+aidYen(result.estimate)+'／最終自己負担 '+aidYen(result.net)+'／全額後払いの支払資金目安 '+aidYen(result.cost)));
+    }else lines.push('支給見込額（入力値）：'+(values.expected ? aidYen(Number(values.expected)) : '未入力'));
+    lines.push('','## 申請準備',...config.checks.map((label,index)=>'- ['+(values['check'+index]?'x':' ')+'] '+label),
+      '','提出先が指定する最新の様式・添付書類と照合してください。');
+    const url = URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/markdown;charset=utf-8'}));
+    const anchor = document.createElement('a');
+    anchor.href=url; anchor.download=(aidKind==='subsidy'?'補助金':'助成金')+'-計画と申請メモ-'+aidSelected.id+'.md';
+    document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  function bindAid(){
+    aidSelect('aidPref','全国',aidPrefectures);
+    aidSelect('aidIndustry','すべての業種',aidIndustries);
+    $('aidSearchForm').addEventListener('submit',event=>{event.preventDefault();aidVisibleCount=20;renderAidSearch();});
+    $('aidSearchForm').addEventListener('reset',()=>setTimeout(()=>{aidVisibleCount=20;renderAidSearch();},0));
+    $('aidMore').addEventListener('click',()=>{aidVisibleCount+=20;renderAidSearch();});
+    $('aidPage').addEventListener('click',event=>{
+      const id = event.target.closest('[data-aid-plan]')?.dataset.aidPlan;
+      if(id) openAidPlan(id);
+    });
+    $('aidPlanForm').addEventListener('input',()=>{renderAidBudget();saveAidPlan();});
+    $('aidPlanForm').addEventListener('submit',exportAidPlan);
+  }
+  function aidChatReply(question){
+    if(!/補助金|助成金/.test(question) || /仕訳|勘定科目|会計処理|税区分|課税|収入金額/.test(question)) return null;
+    const choices=['subsidy','grant'].filter(type=>question.includes(aidTypes[type].label));
+    return choices;
+  }
+  function addAidChatReply(persona,choices){
+    addChatMessage('guide',chatAuthor(persona),choices.map(key=>aidTypes[key].label+'：'+aidTypes[key].intro).join('\n'));
+    const actions=document.createElement('p');
+    actions.className='chat-message';
+    for(const type of choices){
+      const button=document.createElement('button');
+      button.className='btn';button.type='button';button.textContent=aidTypes[type].label+'を探す';
+      button.addEventListener('click',()=>{$('financeChat').close();page(type);});
+      actions.append(button,' ');
+    }
+    $('chatLog').append(actions);
+    $('chatLog').scrollTop=$('chatLog').scrollHeight;
+  }
+  renderThresholds();bind();bindFinanceChat();bindTaxTools();bindEdinet();bindSole();bindKnowledge();bindAid();renderDashboard();renderInput();save();
 })();
 </script>
 </body>
