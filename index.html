@@ -64,6 +64,9 @@
     html[data-theme="anime"]{--ink:#29264c;--muted:#545277;--paper:#f6f5ff;--line:#dfd9f6;--green:#5942a3;--mint:#eae4ff;--theme-sidebar:#2c2059;--theme-deep:#503883;--theme-a:#e6dbff;--theme-b:#d3e9ff;--theme-c:#fee7f7;--chart-1:#6143b4;--chart-2:#a63778;--chart-3:#226998}
     html[data-theme="school"]{--ink:#142e4a;--muted:#4b637a;--paper:#f4f8fc;--line:#d2e0ef;--green:#215f98;--mint:#e0edf9;--theme-sidebar:#173658;--theme-deep:#285e89;--theme-a:#dcecff;--theme-b:#d5f1ed;--theme-c:#eff6d9;--chart-1:#225f9b;--chart-2:#267b66;--chart-3:#b34e55}
     html[data-theme="street"]{--ink:#26222b;--muted:#615460;--paper:#faf5f4;--line:#ebdad8;--green:#9a2236;--mint:#f5e4e7;--theme-sidebar:#221c26;--theme-deep:#4e2531;--theme-a:#f8d6d8;--theme-b:#f7e4d2;--theme-c:#e8e0e9;--chart-1:#a1263b;--chart-2:#825a18;--chart-3:#514987}
+    html[data-theme="accountant"]{--ink:#253446;--muted:#506174;--paper:#f6f8fa;--line:#d8e0e8;--green:#344e6b;--mint:#e7eef5;--theme-sidebar:#22374b;--theme-deep:#3a526a;--theme-a:#dbe5ee;--theme-b:#eef2f6;--theme-c:#e6eff0;--chart-1:#344e6b;--chart-2:#775660;--chart-3:#2d7168}
+    html[data-theme="consultant"]{--ink:#172f42;--muted:#4c6273;--paper:#f2f8f9;--line:#cfe2e7;--green:#0a6074;--mint:#dceff2;--theme-sidebar:#14384c;--theme-deep:#245d72;--theme-a:#cce9eb;--theme-b:#e3edf9;--theme-c:#f1eedc;--chart-1:#126e83;--chart-2:#635690;--chart-3:#a35736}
+    html[data-theme="comedian"]{--ink:#402836;--muted:#6c4f59;--paper:#fff8f1;--line:#eddad2;--green:#943a47;--mint:#f8e6dd;--theme-sidebar:#542534;--theme-deep:#793b44;--theme-a:#ffdeb7;--theme-b:#ffe5e8;--theme-c:#f4dff1;--chart-1:#9b3d52;--chart-2:#956018;--chart-3:#6553a3}
     html[data-theme]:not([data-theme="gal"]) .sidebar{background:linear-gradient(165deg,var(--theme-sidebar),var(--theme-deep))}
     html[data-theme]:not([data-theme="gal"]) .brand-mark{background:var(--theme-a);color:var(--ink)}
     html[data-theme]:not([data-theme="gal"]) .nav-item.active,html[data-theme]:not([data-theme="gal"]) .nav-item:hover{background:#ffffff29}
@@ -94,7 +97,7 @@
     <div class="sidebar-bottom"><span class="local-dot"></span>この端末にデータを保存中<br><span style="padding-left:13px">外部サーバーへ送信しません</span></div>
   </aside>
   <main class="main">
-    <header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="btn mobile-menu" id="menuBtn" aria-label="メニュー">☰</button><div class="crumb">財務スコープ　/　<span id="crumbLabel">ダッシュボード</span></div></div><div class="top-actions"><label class="style-picker"><span>カラー</span><select id="themePicker" aria-label="画面カラー"><option value="gal">💖 ギャル</option><option value="kids">🌈 キッズ</option><option value="anime">✨ アニメ</option><option value="school">🎒 高校生</option><option value="street">🔥 ヤンキー</option></select></label><span class="crumb top-hide" id="savedLabel">保存済み</span><button class="btn top-hide" id="exportBtn">↓ CSV出力</button><button class="btn btn-primary" id="printBtn">レポートを印刷</button></div></header>
+    <header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="btn mobile-menu" id="menuBtn" aria-label="メニュー">☰</button><div class="crumb">財務スコープ　/　<span id="crumbLabel">ダッシュボード</span></div></div><div class="top-actions"><label class="style-picker"><span>カラー</span><select id="themePicker" aria-label="画面カラー"><option value="gal">💖 ギャル</option><option value="kids">🌈 キッズ</option><option value="anime">✨ アニメ</option><option value="school">🎒 高校生</option><option value="street">🔥 ヤンキー</option><option value="accountant">🧾 会計士</option><option value="consultant">📊 コンサル</option><option value="comedian">🎙️ お笑い</option></select></label><span class="crumb top-hide" id="savedLabel">保存済み</span><button class="btn top-hide" id="exportBtn">↓ CSV出力</button><button class="btn btn-primary" id="printBtn">レポートを印刷</button></div></header>
     <div class="content">
       <section class="page active" id="overviewPage">
         <div class="page-head money-hero"><div><h1>会社のお金、<br>のぞいてみよ<span aria-hidden="true"> ✦</span></h1><p class="subtitle">支払いに余裕ある？ 本業でちゃんと稼げてる？ 決算書から、会社のお金の今が見えてくる。</p></div><div class="page-head-right"><select class="company-select" id="companySelect" aria-label="分析対象の会社"></select><div class="actions"><button class="btn" id="duplicateCompanyBtn">複製</button><button class="btn btn-danger" id="deleteCompanyBtn">削除</button><button class="btn" id="newCompanyBtn">＋ 会社を追加</button></div></div></div>
@@ -129,7 +132,7 @@
     <div class="chat-header-profile"><span class="chat-avatar" id="chatAvatar" aria-hidden="true">🌺</span><div><h2 id="chatTitle">マネーギャル相談室</h2><p class="chat-context" id="chatContext"></p></div></div>
     <button type="button" class="btn" id="chatClose" aria-label="チャットを閉じる">×</button>
   </header>
-  <label class="style-picker chat-character"><span>相談相手</span><select id="personaPicker" aria-label="チャットの相談相手"><option value="gal">🌺 マネーギャル（ギャル）</option><option value="kids">🐻 おかねベア（キッズ）</option><option value="anime">🪄 星読みナビ（アニメ）</option><option value="school">🎒 放課後の先輩（高校生）</option><option value="street">🕶️ マネー番長（ヤンキー）</option></select></label>
+  <label class="style-picker chat-character"><span>相談相手</span><select id="personaPicker" aria-label="チャットの相談相手"><option value="gal">🌺 マネーギャル（ギャル）</option><option value="kids">🐻 おかねベア（キッズ）</option><option value="anime">🪄 星読みナビ（アニメ）</option><option value="school">🎒 放課後の先輩（高校生）</option><option value="street">🕶️ マネー番長（ヤンキー）</option><option value="accountant">🧾 まじめな会計士</option><option value="consultant">📊 インテリコンサル</option><option value="comedian">🎙️ ツッコミ芸人</option></select></label>
   <div class="chat-controls">
     <span class="chat-mode" id="chatMode" role="status">かんたんガイド · データは端末内</span>
     <button type="button" class="btn" id="chatEnableAi" hidden>端末内AIを使う</button>
@@ -367,6 +370,57 @@
       "noValue": "数字がそろえば見えてくるぜ。決算書をチェックだ 👊",
       "fallback": "迷ったら、下の質問から聞いてみな 🔥",
       "noPrevious": "前の期も入れりゃ、変化がわかるぜ 🔥"
+    },
+    "accountant": {
+      "icon": "🧾",
+      "name": "まじめな会計士",
+      "greeting": "こんにちは。決算書のどの項目を使ったか、計算式とあわせて確認しましょう。",
+      "value": "対象期の計算結果は{value}です。",
+      "attention": "決算書の確認事項を整理します。",
+      "compare": "同じ基準で比較できるか、単位と対象期間も確認しましょう。",
+      "instruction": "慎重な会計士風の案内役として、指標の定義、計算式、対象期、計算の前提を丁寧に示す。判断と事実を区別し、絵文字は見出しに必要なら一つだけ添える。",
+      "noValue": "入力値を確認できないため、算出を保留します。",
+      "fallback": "指標名を指定するか、下の質問例を選んでください。",
+      "noPrevious": "前期データが未登録です。「決算書を入力」から追加すると、比較できます。",
+      "tips": {
+        "currentRatio": "分子と分母が、同じ決算日の残高か確認しましょう。",
+        "equityRatio": "この画面は純資産合計を使った近似です。連結決算では、自己資本と純資産合計の範囲も確認しましょう。",
+        "operatingMargin": "分子には本業の営業利益を使います。経常利益とは区別して確認しましょう。"
+      }
+    },
+    "consultant": {
+      "icon": "📊",
+      "name": "インテリコンサル",
+      "greeting": "こんにちは。まず数字で状況を整理し、次に確かめるべきことを一緒に絞りましょう。",
+      "value": "まず結果から。対象期は{value}です。",
+      "attention": "次に確かめたい論点です。",
+      "compare": "動きの大きい数字を見つけて、増減の理由を絞りましょう。",
+      "instruction": "分析力のあるコンサルタント風に、結果、根拠、次に確かめる項目の順で簡潔に答える。仮説を事実扱いせず、専門用語を詰め込みすぎない。絵文字は必要なら一つだけ添える。",
+      "noValue": "この指標を使うには、まず元データの確認が必要です。",
+      "fallback": "下の質問例から論点を一つ選んでください。",
+      "noPrevious": "変化を読むには比較対象が必要です。まず前期データを追加しましょう。",
+      "tips": {
+        "currentRatio": "次は支払日と売掛金の入金日を並べて、資金が不足する時期がないか確認しましょう。",
+        "equityRatio": "次は前期と比較し、資産の増減と純資産の増減のどちらが効いたか見ましょう。",
+        "operatingMargin": "次は前期との差を、値上げや売上構成の変化、原価・経費の増減に分けて確認しましょう。"
+      }
+    },
+    "comedian": {
+      "icon": "🎙️",
+      "name": "ツッコミ芸人",
+      "greeting": "どうも〜！ 今日は決算書とコンビを組みまして。数字がボケても、式でツッコみます🎙️",
+      "value": "結果は{value}！ 数字、ちゃんと出番わかってるやん👏",
+      "attention": "ここ、ツッコむとこです！",
+      "compare": "前期と今期、そろって舞台にどうぞ！🎙️",
+      "instruction": "架空のお笑い芸人の案内役として、決算書や数字に短いボケやツッコミを一つ添える。財務の意味や金額は正確に伝え、会社や質問者を笑いの対象にしない。絵文字を少し使う。",
+      "noValue": "おーい数字、まだ出番に来てへんで！🎙️",
+      "fallback": "そのネタはまだ仕込めてへん！ 下の質問ならいけるで🎙️",
+      "noPrevious": "比較したいのに前期が欠席や！ 「決算書を入力」で呼んできてな🎙️",
+      "tips": {
+        "currentRatio": "支払い当日になって「売掛金は来月入るで！」では間に合わん。入金日も見とこ👀",
+        "equityRatio": "資産の値札だけ見たらボケたままや。負債を引いて、いくら残るかが見どころ🎙️",
+        "operatingMargin": "売上が伸びた！ で、費用を払ったらいくら残るん？ そこが見どころやで👀"
+      }
     }
   };
   const appearanceKey = 'financial-scope-appearance-v1';
@@ -466,7 +520,8 @@
           ? persona.noValue + ' 必要な数字が未入力、または割る数字がゼロ以下のときは「—」と表示します。'
           : persona.value.replace('{value}',d.format(value));
         const comparison = previousValues ? '前の期は ' + d.format(previousValues[key]) + '。' : '';
-        return '💡 ' + d.name + '｜' + d.plain + '\n' + d.desc + '\n' + comparison + result + '\n🧮 ' + d.source;
+        const tip = persona.tips?.[key];
+        return '💡 ' + d.name + '｜' + d.plain + '\n' + d.desc + '\n' + comparison + result + '\n🧮 ' + d.source + (tip ? '\n' + tip : '');
       }).join('\n\n');
     }
     if(comparing){
