@@ -191,6 +191,25 @@
     .strategy-slide{padding:14px 15px;border-top:4px solid var(--pitch-color,var(--green));overflow-wrap:anywhere}
     .strategy-slide h2{margin:0 0 8px;font-size:17px}.strategy-slide p{margin:6px 0;white-space:pre-wrap}
     .strategy-slide .subtitle{font-size:11px}
+
+    .pitch-tools,.rehearse-setup{display:flex;align-items:end;gap:8px 13px;flex-wrap:wrap}
+    .pitch-tools .field{min-width:180px}
+    .rehearse-setup .field{min-width:115px}
+    .rehearse-card{margin-top:16px;scroll-margin-top:80px}
+    .rehearse-note{margin:8px 0}
+    .rehearse-stage{background:var(--paper);padding:14px;border:1px solid var(--line);border-radius:11px;margin:12px 0}
+    .rehearse-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+    .rehearse-top h3{margin:2px 0 8px}
+    .rehearse-clock{text-align:right;flex:none}.rehearse-clock strong{font-size:22px;display:block;font-variant-numeric:tabular-nums}
+    .rehearse-clock strong[data-over="true"]{color:var(--red)}
+    #rehearseProgress{width:100%;accent-color:var(--green)}
+    .rehearse-script,.rehearse-outline-script{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.65}
+    .rehearse-script{padding:12px;background:var(--white);border:1px solid var(--line);border-radius:8px;margin:10px 0}
+    .rehearse-details{border-top:1px solid var(--line);padding:10px 0}
+    .rehearse-details summary{cursor:pointer;font-weight:700}
+    .rehearse-details li{margin:6px 0}
+    #rehearseResult{margin:10px 0}
+    .rehearse-buttons button:disabled,.pitch-tools button:disabled{opacity:.55;cursor:default}
   </style>
 </head>
 <body>
@@ -520,17 +539,50 @@
           <div class="fields strategy-fields">
             <div class="field"><label for="pitchLength">スライド枚数</label><select id="pitchLength" name="length"></select></div>
             <div class="field"><label for="pitchAudience">想定する相手</label><select id="pitchAudience" name="audience"><option>投資家</option><option>金融機関</option><option>事業提携先</option><option>経営会議</option></select></div>
-            <div class="field"><label for="pitchTheme">配色</label><select id="pitchTheme" name="theme"><option value="indigo">インディゴ</option><option value="coral">コーラル</option><option value="teal">ティール</option></select></div>
+            <div class="field"><label for="pitchTheme">テイスト</label><select id="pitchTheme" name="theme"></select></div>
+            <div class="field"><label for="pitchLanguage">資料・台本の言語</label><select id="pitchLanguage" name="language"></select></div>
           </div>
           <div class="fields strategy-fields" id="pitchTextFields"></div>
+          <div class="pitch-tools strategy-note">
+            <div class="field"><label for="pitchSource">入力した本文の言語</label><select id="pitchSource"></select></div>
+            <button class="btn" id="pitchTranslate" type="button">本文を端末内で翻訳</button>
+            <button class="btn" id="pitchUndoTranslate" type="button" hidden>翻訳前に戻す</button>
+          </div>
+          <p class="subtitle" id="pitchTranslationStatus" role="status">見出しと台本の定型文は選んだ言語で表示します。本文は直接入力するか、対応ブラウザで翻訳できます。</p>
           <div class="strategy-actions">
             <button type="button" class="btn" id="pitchSample">空欄にサンプルを入れる</button>
             <button type="button" class="btn btn-primary" id="pitchDownload">PowerPointをダウンロード</button>
           </div>
           <p class="footer-note">3〜4枚にまとめる場合は、各項目を1〜2文にすると読みやすくなります。</p>
+          <p class="strategy-note"><button type="button" class="btn" id="pitchPracticeJump">台本・練習へ</button></p>
           <p id="pitchStatus" class="subtitle strategy-note" role="status"></p>
         </form>
         <div class="strategy-preview" id="pitchPreview" aria-label="スライド構成のプレビュー"></div>
+        <section id="pitchRehearsal" class="card form-card rehearse-card" aria-labelledby="rehearseHeading">
+          <div class="section-head"><h2 id="rehearseHeading">台本と発表練習</h2></div>
+          <div class="rehearse-setup">
+            <div class="field"><label for="pitchMinutes">発表時間</label><select id="pitchMinutes" form="pitchForm" name="minutes"><option value="1">1分</option><option value="3" selected>3分</option><option value="5">5分</option><option value="7">7分</option></select></div>
+            <button type="button" class="btn" id="pitchScriptDownload">台本を保存</button>
+          </div>
+          <p class="subtitle rehearse-note" id="pitchScriptHint"></p>
+          <div class="rehearse-stage">
+            <div class="rehearse-top"><div><p id="rehearsePosition" class="subtitle"></p><h3 id="rehearseTitle"></h3></div><div class="rehearse-clock"><strong id="rehearseClock"></strong><span id="rehearseSlideClock" class="subtitle"></span></div></div>
+            <progress id="rehearseProgress" value="0" max="180" aria-label="発表時間の進み具合"></progress>
+            <pre class="rehearse-script" id="rehearseScript"></pre>
+            <div class="strategy-actions rehearse-buttons">
+              <button class="btn btn-primary" id="rehearseToggle" type="button">練習開始</button>
+              <button class="btn" id="rehearsePrev" type="button">前のスライド</button>
+              <button class="btn" id="rehearseNext" type="button">次のスライド</button>
+              <button class="btn" id="rehearseFinish" type="button">終了して振り返る</button>
+              <button class="btn" id="rehearseReset" type="button">やり直す</button>
+            </div>
+            <p id="rehearseStatus" class="subtitle rehearse-note" role="status"></p>
+          </div>
+          <div id="rehearseResult" hidden></div>
+          <details class="rehearse-details"><summary>全スライドの台本・時間配分</summary><ol id="rehearseOutline"></ol></details>
+          <details class="rehearse-details"><summary>緊張を和らげる練習・想定質問</summary><div id="rehearseTips"></div></details>
+        </section>
+
       </section>
   </main>
 </div>
@@ -666,7 +718,7 @@
   function renderReport(){const c=activeCompany(),p=currentPeriod(),m=metrics(p),warnings=dataWarnings(p);$('reportCompany').textContent=c.name;$('reportPeriod').textContent=`${periodLabel(p)} · ${p.basis||'区分未設定'} · ${unitOf(p)} · ${p.months||'—'}か月`;$('reportDate').textContent=`作成日：${new Date().toLocaleDateString('ja-JP')}`;const top=[['流動比率',ratio(m.currentRatio)],['当座比率',ratio(m.quickRatio)],['純資産比率（近似）',ratio(m.equityRatio)],['固定長期適合率',ratio(m.fixedLongRatio)],['営業利益率',ratio(m.operatingMargin)],['有利子負債返済年数（参考）',m.debtYears===null?'—':m.debtYears.toFixed(1)+'年']];$('reportContent').innerHTML=`<div class="report-block"><h3>主要指標</h3><div class="table-wrap"><table class="period-table"><thead><tr><th>指標</th><th>分析値</th><th>計算根拠</th></tr></thead><tbody>${top.map(([n,v])=>{const d=metricDefs.find(x=>x.name===n);return `<tr><td>${n}</td><td>${v}</td><td>${d?.source||'—'}</td></tr>`;}).join('')}</tbody></table></div></div><div class="report-block"><h3>確認ポイント</h3><ul>${warnings.map(x=>`<li><b>${x.title}：</b>${x.copy}</li>`).join('')}</ul></div><div class="report-block"><h3>分析上の前提</h3><p>純資産合計を自己資本の近似として使用しています。有利子負債は短期借入金、1年以内返済予定の長期借入金、長期借入金、社債の合計です。未入力項目や決算期の違いにより、指標を算出できない場合があります。</p><p>注意基準は一律の健全性判定ではありません。業種、季節性、会計方針、資金調達環境、将来の返済予定と合わせて確認してください。</p></div><div class="callout">本レポートは、入力された決算書データの整理と確認を支援する参考分析です。信用格付け、融資審査、税務・会計上の結論、将来の返済可能性を示すものではありません。</div>`;}
   function renderThresholds(){const defs=[['currentRatio','流動比率の注意値（%）'],['equityRatio','純資産比率の注意値（%）'],['fixedLongRatio','固定長期適合率の注意値（%）'],['debtYears','返済年数の注意値（年）']],t=activeCompany().thresholds||defaultThresholds;$('thresholdFields').innerHTML=defs.map(([key,label])=>`<div class="field"><label for="threshold-${key}">${label}</label><input id="threshold-${key}" type="number" min="0" step="1" value="${t[key]}"></div>`).join('');}
   function renderDashboard(){renderEdinetSource();renderTaxProfile();$('demoNotice').hidden=!activeCompany().isDemo;renderCompanySelect();renderKpis();renderMetrics();renderInsights();renderSummary();renderChart();renderReport();updateChatContext();}
-  function page(name){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));const isAid=name==='subsidy'||name==='grant';$(isAid?'aidPage':name+'Page').classList.add('active');document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.page===name));$('crumbLabel').textContent={overview:'ダッシュボード',statements:'決算書を入力',report:'まとめレポート',tax:'税務・税金試算',edinet:'EDINET企業分析',sole:'個人事業の学習',knowledge:'会計・税務ノウハウ',subsidy:'補助金を探す',grant:'助成金を探す',strategy:'中期経営計画',pitch:'ピッチ資料を作る'}[name];if(isAid)showAidSearch(name);if(name==='statements')renderInput();if(name==='report')renderReport();$('sidebar').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'});}
+  function page(name){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));const isAid=name==='subsidy'||name==='grant';$(isAid?'aidPage':name+'Page').classList.add('active');document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.page===name));$('crumbLabel').textContent={overview:'ダッシュボード',statements:'決算書を入力',report:'まとめレポート',tax:'税務・税金試算',edinet:'EDINET企業分析',sole:'個人事業の学習',knowledge:'会計・税務ノウハウ',subsidy:'補助金を探す',grant:'助成金を探す',strategy:'中期経営計画',pitch:'ピッチ資料を作る'}[name];if(isAid)showAidSearch(name);if(name!=='pitch' && practice?.startAt!=null){stopPracticeClock();renderPracticeSlide();}if(name==='statements')renderInput();if(name==='report')renderReport();$('sidebar').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'});}
   function toCsv(rows){return rows.map(row=>row.map(v=>{const s=String(v??'');return /[",\n\r]/.test(s)?`"${s.replace(/"/g,'""')}"`:s;}).join(',')).join('\r\n');}
   function download(name,text,type='text/csv;charset=utf-8'){const blob=new Blob(['\ufeff',text],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),500);}
   const csvKeys=['period','months','unit','basis','industry',...fields.bs.map(f=>f.key),...fields.pl.map(f=>f.key),...fields.cf.map(f=>f.key)];
@@ -2021,6 +2073,7 @@
       appearance.theme = themePicker.value;
       document.documentElement.dataset.theme = appearance.theme;
       saveAppearance();
+      renderPitch();
     });
     personaPicker.addEventListener('change',()=>{
       appearance.persona = personaPicker.value;
@@ -3243,7 +3296,7 @@
     9:[['cover'],['problem'],['solution'],['market'],['model'],['traction'],['difference','team'],['finance'],['ask']],
     10:[['cover'],['problem'],['solution'],['market'],['model'],['traction'],['difference'],['team'],['finance'],['ask']]
   };
-  const fieldLabels = Object.fromEntries(pitchFields.map(([key,label])=>[key,label]));
+
   const pitchExamples = {
     name:'こやどリンク',one:'小さな宿の予約と現場業務を、一つの画面でつなぐ。',
     problem:'小規模な宿では予約の転記と問合せが集中し、少人数での接客を圧迫している。',
@@ -3324,7 +3377,14 @@
     restoreStrategyForm('pitchForm',{name:input.name,one:input.vision,problem:input.current,solution:input.actions},true);
     if(forecast){
       const first=forecast[0],last=forecast.at(-1);
-      const summary=first.year+'年売上 '+strategyMoney(first.revenue)+' → '+last.year+'年売上 '+strategyMoney(last.revenue)+'・営業利益 '+strategyMoney(last.profit)+'。年成長 '+input.growth+'％、最終利益率 '+input.margin+'％の計画。';
+      const lang=$('pitchLanguage').value || 'ja';
+      const yen=n=>new Intl.NumberFormat(pitchLanguageTags[lang],{style:'currency',currency:'JPY'}).format(n*10000);
+      const summary=({
+        ja:()=>first.year+'年売上 '+strategyMoney(first.revenue)+' → '+last.year+'年売上 '+strategyMoney(last.revenue)+'・営業利益 '+strategyMoney(last.profit)+'。年成長 '+input.growth+'％、最終利益率 '+input.margin+'％の計画。',
+        en:()=>first.year+' revenue '+yen(first.revenue)+' → '+last.year+' revenue '+yen(last.revenue)+'; operating profit '+yen(last.profit)+'. Plan: '+input.growth+'% annual growth and '+input.margin+'% final margin.',
+        zh:()=>first.year+'年营收 '+yen(first.revenue)+' → '+last.year+'年营收 '+yen(last.revenue)+'、营业利润 '+yen(last.profit)+'。假设年增长 '+input.growth+'%，期末营业利润率 '+input.margin+'%。',
+        ko:()=>first.year+'년 매출 '+yen(first.revenue)+' → '+last.year+'년 매출 '+yen(last.revenue)+', 영업이익 '+yen(last.profit)+'. 연 성장률 '+input.growth+'%, 최종 영업이익률 '+input.margin+'% 기준.'
+      }[lang] || (()=>''))();
       restoreStrategyForm('pitchForm',{finance:summary});
     }
     renderPitch();
@@ -3332,12 +3392,344 @@
     $('pitchStatus').textContent=(forecast?'中計の試算を「収益計画・成長の前提」に反映しました。':'中計の入力内容をピッチの空欄に反映しました。数値計画がそろうと収益計画も引き継げます。')+(saved?'':' ブラウザ保存に失敗しました。');
     page('pitch');
   }
+
+  const pitchStyles = {
+    gal:{name:'💖 ギャル',dark:'471554',accent:'A91865',light:'F6D6FA',paper:'FFF4FC',symbol:'♥'},
+    kids:{name:'🌈 キッズ',dark:'144D55',accent:'126864',light:'DDF4EF',paper:'FFFBEA',symbol:'★'},
+    anime:{name:'✨ アニメ',dark:'2C2059',accent:'5942A3',light:'EAE4FF',paper:'F8F6FF',symbol:'✦'},
+    school:{name:'🎒 高校生',dark:'173658',accent:'215F98',light:'E0EDF9',paper:'F4F8FC',symbol:'▰'},
+    street:{name:'🔥 ヤンキー',dark:'221C26',accent:'9A2236',light:'F5E4E7',paper:'FAF5F4',symbol:'◆'},
+    accountant:{name:'🧾 会計士',dark:'22374B',accent:'344E6B',light:'E7EEF5',paper:'F6F8FA'},
+    consultant:{name:'📊 コンサル',dark:'14384C',accent:'0A6074',light:'DCEFF2',paper:'F2F8F9'},
+    comedian:{name:'🎙️ お笑い',dark:'542534',accent:'943A47',light:'F8E6DD',paper:'FFF8F1',symbol:'♪'}
+  };
+  const pitchLanguageNames={ja:'日本語',en:'English',zh:'简体中文',ko:'한국어'};
+  const pitchLanguageTags={ja:'ja-JP',en:'en-US',zh:'zh-CN',ko:'ko-KR'};
+  const pitchAudienceIds=['投資家','金融機関','事業提携先','経営会議'];
+  const pitchLanguage = {
+    ja:{
+      labels:pitchFields.map(([,label])=>label),
+      cover:'提供する価値', empty:'［未入力］', join:'・', pitch:'向けピッチ',
+      audiences:pitchAudienceIds, asks:['投資・協力のお願い','資金調達と返済の見通し','提携の提案と次の一歩','承認事項と次の一歩'],
+      tones:['まず、ここに注目してほしいです！','身近な例からお話しします。','この事業が目指す未来からお話しします。','まず、私たちが取り組むテーマです。','まず、何が問題なのかをはっきりさせます。','本日は、事業の前提と計画をご説明します。','結論からお伝えします。','まず、身近な困りごとから話します。'],
+      transitions:['次は、顧客がどんな場面で困るかです。','具体的に見ていきます。','最後に、次の一歩をお伝えします。'],
+      thank:'ご清聴ありがとうございます。',
+      cues:['話の要点を一言で。','余裕があれば、具体例を一つ。','根拠や比較対象を補足。','余裕があれば、根拠を一つ、反対意見への答えを一つ。'],
+      tips:['最初の一文と最後の一文を声に出して練習する。','始める前に足の裏を床につけ、肩の力を抜いて自然に息を吐く。','まず1分で通し、次に本番時間で練習する。詰まったら一拍置き、次の要点へ。','時間を超えたら、話す速度を上げる前に具体例を一つ減らす。'],
+      questions:['最初の顧客は誰で、なぜお金を払いますか？','数字の根拠は何で、どの前提を先に検証しますか？','今日、聞き手に何を決めてほしいですか？'],
+      planned:'目安',actual:'実測',slide:'スライド',total:'合計',pause:'一時停止',resume:'練習再開',start:'練習開始',
+      guide:'時間は話す目安です。台本の本文は入力内容から作り、補足はご自身の言葉で加えます。', fast:'1分で枚数が多い場合は、1枚につき要点を一言で。',
+      file:'ピッチ台本'
+    },
+    en:{
+      labels:['Venture name','Value in one sentence','Customer problem','Solution','Market & first customers','Business model','Traction','Competition & edge','Team','Financial outlook','Ask & next step'],
+      cover:'Value proposition',empty:'[Add content]',join:' / ',pitch:' pitch',
+      audiences:['Investors','Lenders','Strategic partners','Management'],asks:['Investment & support','Funding & repayment','Partnership proposal','Decision & next step'],
+      tones:['Here’s the idea we’re excited to share!','Let’s start with a simple example.','Let’s start with the future we want to build.','Here’s the challenge we chose to tackle.','First, let’s get straight to the problem.','I’ll explain the assumptions and the plan.','I’ll start with the conclusion.','Let’s start with a familiar problem.'],
+      transitions:['Let’s look at the customer’s situation.','Here’s how it works in practice.','Let me close with our next step.'],thank:'Thank you.',
+      cues:['State one takeaway.','If time allows, give one concrete example.','Add evidence or a comparison.','If time allows, add evidence and address one objection.'],
+      tips:['Say the first and last sentences out loud before rehearsing the full pitch.','Plant your feet, relax your shoulders and exhale comfortably before you begin.','Run it in one minute first, then at the full length. If you lose your place, pause and move to the next point.','If you are over time, remove an example before speaking faster.'],
+      questions:['Who is the first customer, and why would they pay?','What supports the numbers, and which assumption would you test first?','What decision are you asking for today?'],
+      planned:'Target',actual:'Actual',slide:'Slide',total:'Total',pause:'Pause',resume:'Resume',start:'Start rehearsal',
+      guide:'Times are targets. The script uses your content. Add supporting details in your own words.',fast:'If you use many slides in one minute, give one takeaway per slide.',file:'Pitch-script'
+    },
+    zh:{
+      labels:['项目名称','一句话价值','客户痛点','解决方案','市场和首批客户','商业模式','验证与成果','竞争与优势','团队','财务预测','请求与下一步'],
+      cover:'价值主张',empty:'［待填写］',join:'｜',pitch:'路演',
+      audiences:['投资人','金融机构','合作伙伴','管理层'],asks:['投资与支持','融资与还款','合作提案','待决事项与下一步'],
+      tones:['先分享一个让人兴奋的点！','先从一个简单例子讲起。','先看看我们想创造的未来。','先介绍我们正在解决的课题。','先直奔问题。','先说明计划和测算前提。','我先讲结论。','先聊聊一个熟悉的烦恼。'],
+      transitions:['我们先看看客户遇到的情境。','下面来看具体做法。','最后说一下下一步。'],thank:'谢谢大家。',
+      cues:['用一句话说出重点。','如有时间，举一个具体例子。','补充依据或对比对象。','如有时间，补充一项依据并回应一个疑问。'],
+      tips:['先大声练习开场和结束各一句。','上场前双脚踩稳，放松肩膀，自然呼气。','先练一遍一分钟版本，再按正式时长练习。卡住时稍停一下，接着说下一个要点。','超时时先删去一个例子，再考虑调整语速。'],
+      questions:['首批客户是谁？他们为什么付费？','数字依据是什么？最先验证哪个假设？','你希望听众今天做出什么决定？'],
+      planned:'目标',actual:'实测',slide:'幻灯片',total:'合计',pause:'暂停',resume:'继续练习',start:'开始练习',
+      guide:'时间仅供参考。讲稿根据输入生成，补充内容用自己的话表达。',fast:'一分钟内页数较多时，每页只说一个要点。',file:'路演讲稿'
+    },
+    ko:{
+      labels:['사업명','한 문장으로 설명하는 가치','고객 문제','해결책','시장과 첫 고객','수익 모델','검증 및 성과','경쟁과 차별점','팀','재무 전망','요청 및 다음 단계'],
+      cover:'제공 가치',empty:'[미입력]',join:' / ',pitch:' 대상 피치',
+      audiences:['투자자','금융기관','사업 제휴사','경영진'],asks:['투자 및 협력 요청','자금 조달과 상환 계획','제휴 제안','승인 사항 및 다음 단계'],
+      tones:['먼저 기대되는 점을 소개하겠습니다!','간단한 예로 시작하겠습니다.','먼저 우리가 만들고 싶은 미래를 소개하겠습니다.','우리가 해결하려는 과제부터 말씀드리겠습니다.','먼저 문제부터 바로 짚겠습니다.','사업의 전제와 계획을 설명하겠습니다.','결론부터 말씀드리겠습니다.','익숙한 불편함에서 시작하겠습니다.'],
+      transitions:['먼저 고객의 상황을 살펴보겠습니다.','구체적인 방법을 살펴보겠습니다.','마지막으로 다음 단계를 말씀드리겠습니다.'],thank:'들어주셔서 감사합니다.',
+      cues:['핵심을 한 문장으로 말하세요.','시간이 남으면 구체적인 예를 하나 드세요.','근거나 비교 대상을 덧붙이세요.','시간이 남으면 근거를 하나 제시하고 질문 하나에 답하세요.'],
+      tips:['발표 전에 첫 문장과 마지막 문장을 소리 내어 연습하세요.','양발을 바닥에 두고 어깨를 편안하게 한 뒤 자연스럽게 숨을 내쉬세요.','먼저 1분으로 연습한 뒤 실제 시간으로 연습하세요. 막히면 잠시 멈추고 다음 요점으로 넘어가세요.','시간을 넘기면 속도를 높이기 전에 예시를 하나 줄이세요.'],
+      questions:['첫 고객은 누구이며 왜 지불할까요?','수치에 어떤 근거가 있고 어떤 가정을 먼저 검증할까요?','오늘 청중에게 어떤 결정을 요청하나요?'],
+      planned:'목표',actual:'실측',slide:'슬라이드',total:'합계',pause:'일시정지',resume:'연습 재개',start:'연습 시작',
+      guide:'시간은 권장 배분입니다. 대본은 입력한 내용을 활용하며 세부 설명은 자신의 말로 덧붙이세요.',fast:'1분에 여러 장을 쓰는 경우 한 장당 핵심을 한 문장으로 말하세요.',file:'피치 대본'
+    }
+  };
+  const pitchExampleText = {
+    en:['Lodging Link (fictional example)','Connect bookings and front-desk work in one place.','Small lodgings spend time re-entering reservations.','Link booking intake and arrival preparation on one screen.','Start with independent lodgings in Shizuoka. Verify size using a list of operators.','Lodgings pay a monthly subscription. Optional setup support is available.','Plan: pilot with three lodgings and measure time saved.','One workflow for bookings and front-desk handoffs.','A business lead, developer and onsite operations lead will run the pilot.','Scenario: 100 paying lodgings at ¥20,000 per month generate ¥24 million in annual subscription revenue.','Recruit three pilot lodgings and agree how to measure results.'],
+    zh:['小旅宿联（虚构案例）','把预订与前台作业集中到一个界面。','小型旅馆需要花时间重复录入预订。','将预订受理和入住准备连在一起。','先服务静冈的小型旅馆，通过经营者名单验证规模。','旅馆按月付费，也可购买导入支持。','计划先在三家旅馆试点，测量节省时间。','一个流程串联预订与前台交接。','由业务、开发和现场运营负责人共同推进试点。','假设每月每家2万日元，100家付费旅馆全年订阅营收2,400万日元。','招募三家试点旅馆，并约定如何评估成效。'],
+    ko:['숙소 링크(가상 사례)','예약과 현장 업무를 한 화면으로 연결합니다.','소형 숙소에서 예약 정보를 중복 입력하는 데 시간이 듭니다.','예약 접수부터 체크인 준비까지 연계합니다.','시즈오카의 소형 숙소부터 시작하고 사업자 목록으로 규모를 검증합니다.','숙소에서 월 구독료를 받고 도입 지원을 추가로 제공합니다.','계획: 세 곳에서 시범 운영하고 절약 시간을 측정합니다.','예약과 현장 인수인계를 한 흐름으로 처리합니다.','사업·개발·현장 운영 담당자가 시범 운영을 맡습니다.','가정: 숙소 100곳이 월 2만 엔을 지불하면 연간 구독 매출은 2,400만 엔입니다.','시범 숙소 세 곳을 모집하고 결과 측정 방법을 합의합니다.']
+  };
+  const pitchJaToneTitles={
+    gal:{problem:'ここ、困ってない？',solution:'こうすれば変わる！',market:'どこにチャンス？',model:'どうやって売上に？'},
+    kids:{problem:'何に困っている？',solution:'どうしたら助かる？',market:'だれが使う？',model:'どうやって続ける？'},
+    anime:{problem:'立ちはだかる課題',solution:'解決への一手',market:'最初に挑む市場'},
+    street:{problem:'何が困りごとだ？',solution:'こうやって解決する',model:'どう稼ぐ？'},
+    accountant:{market:'対象市場と推計根拠',model:'売上計上の前提'},
+    consultant:{solution:'提供価値と実行方法',market:'優先顧客と市場規模'},
+    comedian:{problem:'まず、この困りごと',solution:'ここで解決策の出番',model:'で、どうやって稼ぐ？'}
+  };
+  function pitchLocale(code){return pitchLanguage[code] || pitchLanguage.ja;}
+  function pitchThemeId(values){return values.theme==='current' || !values.theme ? (document.documentElement.dataset.theme || 'gal') : values.theme;}
+  function pitchThemeFor(values){return pitchStyles[pitchThemeId(values)] || strategyThemes[values.theme] || pitchStyles.gal;}
+
+  const pitchDurations=[1,3,5,7];
+  let practice=null;
+  let practiceInterval=null;
+  const clockText = seconds => {
+    const whole=Math.max(0,Math.floor(seconds));
+    return Math.floor(whole/60)+':'+String(whole%60).padStart(2,'0');
+  };
+  function pitchTiming(slides,minutes){
+    const weights=slides.map((slide,index)=>slide.cover ? .8 : Math.max(1.1,slide.rows.length*.9)+(index===slides.length-1 ? .35 : 0));
+    const sum=weights.reduce((a,b)=>a+b,0);
+    const total=minutes*60;
+    let cumulative=0,assigned=0;
+    return weights.map(weight=>{
+      cumulative+=weight;
+      const through=Math.round(total*cumulative/sum),seconds=through-assigned;
+      assigned=through;
+      return seconds;
+    });
+  }
+  function firstPitchSentence(text,code){
+    if(code==='en') return text.match(/^.+?[.!?](?=\s|$)/u)?.[0] || text.split(/\r?\n/)[0];
+    return text.match(/^[^。！？\n]+[。！？]/u)?.[0] || text.split(/\r?\n/)[0];
+  }
+  function buildPitchScript(values){
+    const code=values.language||'ja', locale=pitchLocale(code);
+    const minutes=pitchDurations.includes(Number(values.minutes))?Number(values.minutes):3;
+    const slides=pitchSlides(values), times=pitchTiming(slides,minutes);
+    const tone=Object.keys(pitchStyles).indexOf(pitchThemeId(values));
+    const entries=slides.map((slide,index)=>{
+      const last=index===slides.length-1;
+      const rows=minutes===1&&slide.rows.length>2?[slide.rows[0],slide.rows.at(-1)]:slide.rows;
+      const body=rows.map(row=>minutes===1 ? firstPitchSentence(row.body,code) : row.body);
+      const intro=slide.cover ? locale.tones[tone] || locale.tones[5] :
+        last ? locale.transitions[2] : index===1 ? locale.transitions[0] : minutes>=5 ? locale.transitions[1] : '';
+      return {title:slide.title,seconds:times[index],
+        text:[intro,...body,last?locale.thank:''].filter(Boolean).join('\n'),
+        cue:locale.cues[pitchDurations.indexOf(minutes)]};
+    });
+    return {code,locale,minutes,entries};
+  }
+  function getPractice(){
+    return {script:buildPitchScript(strategyValues('pitchForm')),index:0,elapsed:[],started:false,startAt:null,done:false};
+  }
+  function syncPracticeInputs(){
+    if(practice?.started) return;
+    const index=practice?.index ?? 0;
+    practice=getPractice();
+    practice.index=Math.min(index,practice.script.entries.length-1);
+    renderPracticeOutline();
+    renderPracticeSlide();
+  }
+
+  const practiceLabels={
+    ja:['台本と発表練習','発表時間','台本を保存','前のスライド','次のスライド','終了して振り返る','やり直す','全スライドの台本・時間配分','緊張を和らげる練習・想定質問'],
+    en:['Script & rehearsal','Pitch length','Download script','Previous slide','Next slide','Finish & review','Reset rehearsal','Full script & timing','Managing nerves & practice questions'],
+    zh:['讲稿与演练','演讲时长','保存讲稿','上一页','下一页','结束并复盘','重新演练','完整讲稿与时间分配','减轻紧张与练习问题'],
+    ko:['대본과 발표 연습','발표 시간','대본 저장','이전 슬라이드','다음 슬라이드','종료 및 검토','다시 시작','전체 대본과 시간 배분','긴장 완화와 예상 질문']
+  };
+  function renderPracticeOutline(){
+    const {entries,locale,code,minutes}=practice.script;
+    const labels=practiceLabels[code]||practiceLabels.ja;
+    $('rehearseHeading').textContent=labels[0];
+    $('pitchRehearsal').querySelector('label[for="pitchMinutes"]').textContent=labels[1];
+    for(const [index,id] of ['pitchScriptDownload','rehearsePrev','rehearseNext','rehearseFinish','rehearseReset'].entries()) $(id).textContent=labels[index+2];
+    for(const [index,summary] of [...$('pitchRehearsal').querySelectorAll('summary')].entries()) summary.textContent=labels[index+7];
+    $('pitchScriptHint').textContent=locale.guide+(entries.length>5&&minutes===1?' '+locale.fast:'');
+    $('rehearseOutline').lang=pitchLanguageTags[code];
+    $('rehearseOutline').innerHTML=entries.map(entry=>'<li><strong>'+esc(entry.title)+' · '+clockText(entry.seconds)+'</strong><span class="rehearse-outline-script"><br>'+esc(entry.text)+'</span><p class="subtitle">'+esc(entry.cue)+'</p></li>').join('');
+    $('rehearseTips').lang=pitchLanguageTags[code];
+    $('rehearseTips').innerHTML='<ul>'+locale.tips.map(tip=>'<li>'+esc(tip)+'</li>').join('')+'</ul><ul>'+locale.questions.map(q=>'<li>'+esc(q)+'</li>').join('')+'</ul>';
+  }
+  function renderPracticeSlide(){
+    const {entries,locale,code}=practice.script;
+    const entry=entries[practice.index];
+    $('rehearsePosition').textContent=locale.slide+' '+(practice.index+1)+' / '+entries.length;
+    $('rehearseTitle').textContent=entry.title;
+    $('rehearseScript').lang=pitchLanguageTags[code];
+    $('rehearseScript').textContent=entry.text+'\n\n［'+entry.cue+'］';
+    $('rehearsePrev').disabled=practice.done||practice.index===0;
+    $('rehearseNext').disabled=practice.done||practice.index===entries.length-1;
+    $('rehearseFinish').disabled=practice.done||!practice.started;
+    $('rehearseToggle').disabled=practice.done;
+    $('rehearseToggle').textContent=practice.startAt!==null ? locale.pause : practice.started ? locale.resume : locale.start;
+    updatePracticeClock();
+  }
+  function updatePracticeClock(){
+    const elapsed=practice.elapsed.reduce((sum,n)=>sum+n,0);
+    const segment=practice.startAt===null ? 0 : (performance.now()-practice.startAt)/1000;
+    const {locale,minutes,entries}=practice.script;
+    const total=elapsed+segment,goal=minutes*60,target=entries[practice.index].seconds;
+    const current=(practice.elapsed[practice.index]??0)+segment;
+    const over=total>goal;
+    $('rehearseClock').textContent=clockText(total)+' / '+clockText(goal);
+    $('rehearseClock').dataset.over=String(over);
+    $('rehearseSlideClock').textContent=locale.slide+' '+clockText(current)+' / '+clockText(target);
+    $('rehearseProgress').max=goal;
+    $('rehearseProgress').value=Math.min(total,goal);
+  }
+  function stopPracticeClock(){
+    if(practice?.startAt==null) return;
+    practice.elapsed[practice.index]=(practice.elapsed[practice.index]??0)+(performance.now()-practice.startAt)/1000;
+    practice.startAt=null;
+    clearInterval(practiceInterval);
+    practiceInterval=null;
+  }
+  function startPracticeClock(){
+    practice.started=true;
+    practice.startAt=performance.now();
+    practiceInterval=setInterval(updatePracticeClock,250);
+  }
+  function togglePractice(){
+    if(practice.done) return;
+    if(practice.startAt===null) startPracticeClock();
+    else stopPracticeClock();
+    renderPracticeSlide();
+  }
+  function movePractice(step){
+    const index=practice.index+step;
+    if(practice.done||index<0||index>=practice.script.entries.length) return;
+    const running=practice.startAt!==null;
+    stopPracticeClock();
+    practice.index=index;
+    if(running) startPracticeClock();
+    renderPracticeSlide();
+  }
+  function finishPractice(){
+    if(!practice.started||practice.done) return;
+    stopPracticeClock();
+    practice.done=true;
+    const {entries,minutes,locale,code}=practice.script;
+    const time=practice.elapsed.reduce((sum,n)=>sum+n,0);
+    const diff=Math.round(time)-minutes*60;
+    const rows=entries.map((entry,i)=>'<tr><th scope="row">'+esc(entry.title)+'</th><td>'+clockText(entry.seconds)+'</td><td>'+clockText(practice.elapsed[i]??0)+'</td></tr>');
+    $('rehearseResult').innerHTML='<div class="table-wrap"><table class="strategy-table"><thead><tr><th>'+esc(locale.slide)+'</th><th>'+esc(locale.planned)+'</th><th>'+esc(locale.actual)+'</th></tr></thead><tbody>'+
+      rows.join('')+'<tr><th scope="row">'+esc(locale.total)+'</th><td>'+clockText(minutes*60)+'</td><td>'+clockText(time)+'</td></tr></tbody></table></div>';
+    $('rehearseResult').hidden=false;
+    const long=entries.map((entry,index)=>({entry,excess:(practice.elapsed[index]??0)-entry.seconds})).sort((a,b)=>b.excess-a.excess)[0];
+    const feedback={
+      ja:()=>diff>0?'目標を '+clockText(diff)+' 超えました。「'+long.entry.title+'」から短くしてみましょう。':'目標まで残り '+clockText(-diff)+'。言いにくかった箇所を一つ選んで、もう一度練習しましょう。',
+      en:()=>diff>0?'Over target by '+clockText(diff)+'. Try shortening “'+long.entry.title+'”.':'Time to spare: '+clockText(-diff)+'. Rehearse the section that felt least fluent.',
+      zh:()=>diff>0?'超时 '+clockText(diff)+'。可先缩短“'+long.entry.title+'”。':'剩余 '+clockText(-diff)+'。再练习一处不太顺畅的部分。',
+      ko:()=>diff>0?clockText(diff)+' 초과했습니다. ‘'+long.entry.title+'’부터 줄여 보세요.':'남은 시간 '+clockText(-diff)+'. 막혔던 부분을 골라 다시 연습하세요.'
+    };
+    $('rehearseStatus').textContent=(feedback[code]||feedback.ja)();
+    renderPracticeSlide();
+  }
+  function resetPractice(){
+    stopPracticeClock();
+    practice=null;
+    $('rehearseResult').hidden=true;
+    $('rehearseStatus').textContent='';
+    syncPracticeInputs();
+  }
+  function downloadPitchScript(){
+    const values=strategyValues('pitchForm');
+    const {locale,entries,minutes}=buildPitchScript(values);
+    const body=[locale.file+' — '+(values.name||locale.labels[0]),locale.total+' '+clockText(minutes*60),'',
+      ...entries.flatMap((entry,i)=>[(i+1)+'. '+entry.title+' · '+clockText(entry.seconds),entry.text,'［'+entry.cue+'］','']),...locale.tips,...locale.questions].join('\n');
+    const url=URL.createObjectURL(new Blob(['\uFEFF',body],{type:'text/plain;charset=utf-8'}));
+    const link=document.createElement('a');
+    link.href=url;link.download=locale.file+'-'+minutes+'min.txt';
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+
+  let translationBusy=false;
+  let previousPitchTranslation=null;
+  async function translatePitchBody(){
+    if(translationBusy) return;
+    const status=$('pitchTranslationStatus');
+    if(typeof window.Translator?.create!=='function'){
+      status.textContent='このブラウザでは端末内翻訳は利用できません。本文を直接入力できます。';
+      return;
+    }
+    const values=strategyValues('pitchForm'),source=$('pitchSource').value,target=values.language;
+    if(source===target){status.textContent='本文の言語と資料の言語を別の言語にしてください。';return;}
+    const filled=pitchFields.map(([key])=>key).filter(key=>key!=='name'&&values[key]?.trim());
+    if(!filled.length){status.textContent='翻訳する本文を入力してください。';return;}
+    translationBusy=true;
+    $('pitchTranslate').disabled=true;
+    status.textContent='端末内翻訳を準備しています。初回は言語モデルをダウンロードする場合があります。';
+    let translator;
+    try{
+      translator=await window.Translator.create({sourceLanguage:source,targetLanguage:target});
+      const translated={};
+      for(const key of filled) translated[key]=await translator.translate(values[key]);
+      const now=strategyValues('pitchForm');
+      if(now.language!==target || filled.some(key=>values[key]!==now[key])){
+        status.textContent='入力が変わったため、翻訳結果は反映していません。';return;
+      }
+      previousPitchTranslation={original:Object.fromEntries(filled.map(key=>[key,values[key]])),translated,source};
+      restoreStrategyForm('pitchForm',translated);
+      $('pitchUndoTranslate').hidden=false;
+      $('pitchSource').value=target;
+      renderPitch();
+      saveStrategy();
+      status.textContent='翻訳を反映しました。固有名詞や金額、言い回しを確認してください。';
+    }catch{
+      status.textContent='この言語の組み合わせで端末内翻訳を利用できませんでした。本文を直接入力できます。';
+    }finally{
+      translator?.destroy?.();
+      translationBusy=false;
+      $('pitchTranslate').disabled=false;
+    }
+  }
+  function undoPitchTranslation(){
+    if(!previousPitchTranslation) return;
+    const {original,translated,source}=previousPitchTranslation;
+    const now=strategyValues('pitchForm');
+    const unchanged=Object.keys(translated).filter(key=>now[key]===translated[key]);
+    restoreStrategyForm('pitchForm',Object.fromEntries(unchanged.map(key=>[key,original[key]])));
+    if(unchanged.length===Object.keys(translated).length) $('pitchSource').value=source;
+    previousPitchTranslation=null;
+    $('pitchUndoTranslate').hidden=true;
+    renderPitch();
+    saveStrategy();
+    $('pitchTranslationStatus').textContent='翻訳後に編集していない項目を翻訳前の内容に戻しました。';
+  }
+  function updatePitchLanguage(code){
+    const locale=pitchLocale(code);
+    for(const [i,[key,,hint]] of pitchFields.entries()){
+      $('pitchTextFields').querySelector('label[for="pitch-'+key+'"]').textContent=locale.labels[i];
+      $('pitch-'+key).placeholder=code==='ja'?hint:locale.labels[i];
+      $('pitch-'+key).lang=pitchLanguageTags[code]||'ja';
+    }
+    for(const [i,option] of [...$('pitchAudience').options].entries()) option.textContent=locale.audiences[i];
+  }
+  function bindPitchPractice(){
+    $('pitchPracticeJump').addEventListener('click',()=>{
+      const heading=$('rehearseHeading');
+      heading.tabIndex=-1;
+      heading.focus({preventScroll:true});
+      $('pitchRehearsal').scrollIntoView({block:'start',behavior:'smooth'});
+    });
+    $('pitchTranslate').addEventListener('click',translatePitchBody);
+    $('pitchUndoTranslate').addEventListener('click',undoPitchTranslation);
+    $('pitchScriptDownload').addEventListener('click',downloadPitchScript);
+    $('rehearseToggle').addEventListener('click',togglePractice);
+    $('rehearsePrev').addEventListener('click',()=>movePractice(-1));
+    $('rehearseNext').addEventListener('click',()=>movePractice(1));
+    $('rehearseFinish').addEventListener('click',finishPractice);
+    $('rehearseReset').addEventListener('click',resetPractice);
+  }
   function pitchSlides(values){
-    const audienceLabel={投資家:'投資・協力のお願い',金融機関:'資金調達と返済の見通し',事業提携先:'提携の提案と次の一歩',経営会議:'承認事項と次の一歩'}[values.audience] || '次の一歩';
-    return (pitchLayouts[values.length] || pitchLayouts[5]).map(keys=>{
-      if(keys[0]==='cover') return {title:values.name?.trim()||'事業名',eyebrow:values.audience+'向けピッチ',rows:[{label:'提供する価値',body:values.one||'誰に何を提供するかを1文で'}],cover:true};
-      const title=keys.map(key=>key==='ask'?audienceLabel:fieldLabels[key]).join('・');
-      return {title,rows:keys.map(key=>({label:fieldLabels[key],body:values[key]?.trim()||'［未入力］'}))};
+    const code=values.language||'ja',locale=pitchLocale(code);
+    const lang=pitchLanguageTags[code]||'ja-JP';
+    const audience=Math.max(0,pitchAudienceIds.indexOf(values.audience));
+    const labels=Object.fromEntries(pitchFields.map(([key],i)=>[key,locale.labels[i]]));
+    const tone=code==='ja'?pitchJaToneTitles[pitchThemeId(values)] : null;
+    return (pitchLayouts[values.length]||pitchLayouts[5]).map(keys=>{
+      if(keys[0]==='cover') return {title:values.name?.trim()||labels.name,eyebrow:locale.audiences[audience]+locale.pitch,
+        rows:[{label:locale.cover,body:values.one?.trim()||locale.empty}],cover:true,lang};
+      const title=keys.map(key=>key==='ask'?locale.asks[audience]:tone?.[key]||labels[key]).join(locale.join);
+      return {title,rows:keys.map(key=>({label:labels[key],body:values[key]?.trim()||locale.empty})),lang};
     });
   }
   function planSlides(values,rows){
@@ -3361,10 +3753,13 @@
   }
   function renderPitch(){
     const values=strategyValues('pitchForm'),slides=pitchSlides(values);
-    const theme=strategyThemes[values.theme] || strategyThemes.indigo;
+    const theme=pitchThemeFor(values);
+    updatePitchLanguage(values.language);
+    $('pitchPreview').lang=pitchLanguageTags[values.language]||'ja-JP';
     $('pitchPreview').style.setProperty('--pitch-color','#'+theme.accent);
     $('pitchPreview').innerHTML=slides.map((slide,i)=>'<article class="card strategy-slide"><p class="subtitle">'+(i+1)+' / '+slides.length+'</p><h2>'+esc(slide.title)+'</h2>'+
       slide.rows.map(row=>'<p><strong>'+esc(row.label)+'</strong> '+esc(row.body)+'</p>').join('')+'</article>').join('');
+    syncPracticeInputs();
     return {slides,theme};
   }
   function bindStrategy(){
@@ -3372,14 +3767,35 @@
     $('pitchTextFields').innerHTML=strategyFieldsHtml('pitch',pitchFields,true);
     $('pitchLength').append(...Object.keys(pitchLayouts).map(count=>new Option(count+'枚',count)));
     $('pitchLength').value='5';
+    $('pitchTheme').append(new Option('現在の画面カラーに合わせる','current'),
+      ...Object.entries(pitchStyles).map(([id,style])=>new Option(style.name,id)),
+      ...[['indigo','インディゴ'],['coral','コーラル'],['teal','ティール']].map(([id,name])=>new Option(name,id)));
+    for(const id of ['pitchLanguage','pitchSource']) $(id).append(...Object.entries(pitchLanguageNames).map(([code,name])=>new Option(name,code)));
+    bindPitchPractice();
+    $('pitchMinutes').addEventListener('change',()=>{
+      saveStrategy();
+      if(practice?.started) $('rehearseStatus').textContent='新しい発表時間は「やり直す」で練習に反映します。';
+      else syncPracticeInputs();
+    });
     restoreStrategyForm('strategyForm',strategyDraft.plan);
     restoreStrategyForm('pitchForm',strategyDraft.pitch);
     $('strategyForm').addEventListener('submit',event=>event.preventDefault());
     $('pitchForm').addEventListener('submit',event=>event.preventDefault());
     $('strategyForm').addEventListener('input',()=>{renderStrategy();$('strategyStatus').textContent=saveStrategy()?'この端末に保存しました。':'ブラウザに保存できません。';});
-    $('pitchForm').addEventListener('input',()=>{renderPitch();$('pitchStatus').textContent=saveStrategy()?'この端末に保存しました。':'ブラウザに保存できません。';});
+    $('pitchForm').addEventListener('input',()=>{
+      renderPitch();
+      $('pitchStatus').textContent=saveStrategy()?'この端末に保存しました。':'ブラウザに保存できません。';
+      if(practice?.started) $('rehearseStatus').textContent='編集した内容は「やり直す」で練習に反映します。';
+    });
     $('strategySample').addEventListener('click',()=>{restoreStrategyForm('strategyForm',strategyExamples,true);renderStrategy();saveStrategy();});
-    $('pitchSample').addEventListener('click',()=>{restoreStrategyForm('pitchForm',{...pitchExamples,name:pitchExamples.name+'（架空の例）'},true);renderPitch();saveStrategy();});
+    $('pitchSample').addEventListener('click',()=>{
+      const lang=$('pitchLanguage').value;
+      const examples=pitchExampleText[lang]?Object.fromEntries(pitchFields.map(([key],index)=>[key,pitchExampleText[lang][index]])):
+        {...pitchExamples,name:pitchExamples.name+'（架空の例）'};
+      restoreStrategyForm('pitchForm',examples,true);
+      renderPitch();
+      saveStrategy();
+    });
     $('strategyImport').addEventListener('click',strategyImport);
     $('strategyTransfer').addEventListener('click',transferStrategy);
     $('strategyDownload').addEventListener('click',()=>{
@@ -3419,14 +3835,14 @@
       id++;
       const fill=style.fill?'<a:solidFill><a:srgbClr val="'+style.fill+'"/></a:solidFill>':'<a:noFill/>';
       const tx=content==null?'':'<p:txBody><a:bodyPr wrap="square" lIns="0" tIns="0" rIns="0" bIns="0"><a:normAutofit/></a:bodyPr><a:lstStyle/>'+
-        String(content).split(/\r?\n/).map(line=>'<a:p><a:r><a:rPr lang="ja-JP" sz="'+(style.size||20)*100+'" b="'+(style.bold?1:0)+'"><a:solidFill><a:srgbClr val="'+(style.color||theme.dark)+'"/></a:solidFill><a:latin typeface="Aptos"/><a:ea typeface="Yu Gothic"/></a:rPr><a:t>'+strategyXML(line)+'</a:t></a:r></a:p>').join('')+'</p:txBody>';
+        String(content).split(/\r?\n/).map(line=>'<a:p><a:r><a:rPr lang="'+(slide.lang||'ja-JP')+'" sz="'+(style.size||20)*100+'" b="'+(style.bold?1:0)+'"><a:solidFill><a:srgbClr val="'+(style.color||theme.dark)+'"/></a:solidFill><a:latin typeface="Aptos"/><a:ea typeface="Yu Gothic"/></a:rPr><a:t>'+strategyXML(line)+'</a:t></a:r></a:p>').join('')+'</p:txBody>';
       return '<p:sp><p:nvSpPr><p:cNvPr id="'+id+'" name="'+(content==null?'Background ':'Text ')+id+'"/><p:cNvSpPr'+(content==null?'':' txBox="1"')+'/><p:nvPr/></p:nvSpPr>'+
         '<p:spPr><a:xfrm><a:off x="'+strategyEmu(x)+'" y="'+strategyEmu(y)+'"/><a:ext cx="'+strategyEmu(w)+'" cy="'+strategyEmu(h)+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom>'+fill+'<a:ln><a:noFill/></a:ln></p:spPr>'+tx+'</p:sp>';
     };
     const shapes=[];
     if(slide.cover){
       shapes.push(box(0,0,13.3333,7.5,null,{fill:theme.dark}),box(0,0,.16,7.5,null,{fill:theme.accent}),
-        box(.86,.83,11.65,.48,slide.eyebrow,{bold:true,size:16,color:theme.light}),
+        box(.86,.83,11.65,.48,[theme.symbol,slide.eyebrow].filter(Boolean).join('  '),{bold:true,size:16,color:theme.light}),
         box(.86,1.68,11.65,2.05,slide.title,{bold:true,size:46,color:'FFFFFF'}),
         box(.86,4.03,11.2,1.72,slide.rows[0].body,{size:27,color:theme.light}));
     }else{
