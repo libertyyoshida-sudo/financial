@@ -225,6 +225,10 @@
     .spar-actions{margin-top:9px}.spar-ai-option{font-size:12px;display:flex;align-items:center}
     .spar-card button:disabled{opacity:.55;cursor:default}#pitchForm{scroll-margin-top:82px}
     @media(max-width:800px){.spar-layout{grid-template-columns:1fr}.spar-card .page-head .btn{margin-top:7px}}
+
+    .pitch-style-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;max-width:630px;margin-bottom:12px}
+    .pitch-style-pair :is(.field,select){min-width:0;width:100%}
+    @media(max-width:390px){.pitch-style-pair select{font-size:12px;padding-right:4px}}
   </style>
 </head>
 <body>
@@ -589,11 +593,13 @@
           </div>
         </section>
         <form id="pitchForm" class="card form-card">
+          <div class="pitch-style-pair">
+            <div class="field"><label for="pitchTheme">テイスト</label><select id="pitchTheme" name="theme"></select></div>
+            <div class="field"><label for="pitchLanguage">資料・台本の言語</label><select id="pitchLanguage" name="language"></select></div>
+          </div>
           <div class="fields strategy-fields">
             <div class="field"><label for="pitchLength">スライド枚数</label><select id="pitchLength" name="length"></select></div>
             <div class="field"><label for="pitchAudience">想定する相手</label><select id="pitchAudience" name="audience"><option>投資家</option><option>金融機関</option><option>事業提携先</option><option>経営会議</option></select></div>
-            <div class="field"><label for="pitchTheme">テイスト</label><select id="pitchTheme" name="theme"></select></div>
-            <div class="field"><label for="pitchLanguage">資料・台本の言語</label><select id="pitchLanguage" name="language"></select></div>
           </div>
           <div class="fields strategy-fields" id="pitchTextFields"></div>
           <div class="pitch-tools strategy-note">
