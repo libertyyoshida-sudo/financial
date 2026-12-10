@@ -229,6 +229,13 @@
     .pitch-style-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;max-width:630px;margin-bottom:12px}
     .pitch-style-pair :is(.field,select){min-width:0;width:100%}
     @media(max-width:390px){.pitch-style-pair select{font-size:12px;padding-right:4px}}
+
+    .spar-approaches{margin:10px 0 14px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+    .spar-approaches summary{cursor:pointer;font-size:13px;font-weight:700}
+    .spar-approach-table{table-layout:fixed;min-width:470px}
+    .spar-approach-table :is(th,td){text-align:left;vertical-align:top;white-space:normal;overflow-wrap:anywhere}
+    .spar-approach-table th:first-child{width:19%}
+    .spar-approach-table td p{margin:3px 0 0;white-space:pre-wrap}
   </style>
 </head>
 <body>
@@ -564,6 +571,22 @@
             <div class="field"><label for="sparStep">掘り下げる論点</label><select id="sparStep"></select></div>
           </div>
           <p class="subtitle spar-help" id="sparFrameworkHelp"></p>
+          <details id="sparApproaches" class="spar-approaches" hidden>
+            <summary>二つの考え方を並べて見る</summary>
+            <p class="subtitle spar-help">たとえば、小宿2軒で試せることから始め、作業時間や継続利用の結果を見て、目標と拡大の条件を決めます。以下には各論点の最新の回答を表示します。</p>
+            <div class="table-wrap">
+              <table class="strategy-table spar-approach-table">
+                <thead><tr><th scope="col">論点</th><th scope="col">エフェクチュエーション</th><th scope="col">コーゼーション</th></tr></thead>
+                <tbody id="sparApproachAnswers"></tbody>
+              </table>
+            </div>
+            <div class="strategy-actions spar-actions">
+              <button type="button" class="btn" id="sparOtherApproach"></button>
+              <button type="button" class="btn" id="sparScaleConditions">実証から拡大へ進む条件を考える</button>
+              <a class="btn" href="https://journals.aom.org/doi/full/10.5465/amr.2001.4378020" target="_blank" rel="noopener noreferrer">Sarasvathyの原論文 ↗</a>
+              <a class="btn" href="https://news.darden.virginia.edu/articles/how-saras-sarasvathy-rewrote-the-rules-of-entrepreneurship" target="_blank" rel="noopener noreferrer">五つの原則 ↗</a>
+            </div>
+          </details>
           <div class="spar-layout">
             <div>
               <div class="spar-prompt"><p class="subtitle" id="sparProgress"></p><h3 id="sparPrompt"></h3></div>
@@ -3870,6 +3893,21 @@
       ['CAC｜顧客獲得費','finance','どの期間の営業・広告費を、その期間の新規獲得数で割りますか。分子と分母を教えてください。','money'],
       ['回収期間・継続率','finance','顧客獲得費を月間粗利で回収するまで何か月ですか。継続率が不明ならどう検証しますか。','money']
     ]},
+
+    effectuation:{name:'エフェクチュエーション',about:'手持ちの経験・知識・人脈から、許容できる範囲で動き、協力者や予想外の出来事を通じて事業の形をつくる。',steps:[
+      ['手中の鳥｜使える手段','team','今すぐ使える経験・知識・人脈は何ですか。その手段を組み合わせると、まず誰に何を試せますか。','person'],
+      ['許容できる損失｜実験の上限','finance','失敗しても負担できる費用・時間はどこまでですか。その範囲で試す内容と、途中で止める条件を決めてください。','money'],
+      ['クレイジーキルト｜協力者の参加','ask','自ら参加を約束してくれそうな相手は誰ですか。相手は人員・時間・実証場所など、具体的に何を提供できますか。関心と参加確約を分けてください。','person'],
+      ['レモネード｜予想外を活かす','traction','予想外の反応や想定外の制約が出たら、どんな別の用途・顧客・運用方法を試せますか。起きた事実と想定を分けてください。','option'],
+      ['飛行機のパイロット｜自分たちが動かせること','solution','この一週間で自分たちが実行できる最小の一歩は何ですか。誰が動き、どんな結果から次を決めますか。','date']
+    ]},
+    causation:{name:'コーゼーション',about:'目標を先に決め、見込む成果・必要な資源・制約を比べて手段を選び、実行計画に落とす。',steps:[
+      ['期限と達成目標','finance','いつまでに何を達成しますか。顧客数・売上・継続率などから主指標を一つ選び、現状値と目標値を示してください。','source'],
+      ['市場・需要の前提','market','目標の根拠となる顧客数・単価・成約率はどう見積もりましたか。確認済みの数字と仮定を分けてください。','source'],
+      ['施策の比較と選択','solution','目標に届く手段を二つ挙げ、期待できる成果・費用・期間で比べてください。何を優先して選びますか。','option'],
+      ['予算・体制と節目','team','選んだ施策に必要な人・予算はどのくらいですか。期限から逆算して、担当と途中の判断日を決めてください。','date'],
+      ['実証から拡大へ｜拡大・見直しの条件','ask','小さく試した結果がどんな基準を満たせば拡大しますか。誰がいつ判断し、届かなければ何を見直しますか。','metric']
+    ]},
     prep:{name:'PREP法',about:'結論 → 理由 → 具体例 → 結論の順で、短いピッチの流れを組む。',steps:[
       ['P｜最初の結論','one','聞き手が最初の一文だけを覚えるなら、どんな言葉にしますか。'],
       ['R｜理由','problem','その結論が成り立つ理由を、顧客が経験する困りごとに結びつけて説明してください。','metric'],
@@ -3888,7 +3926,7 @@
     comedian:['ええ出だし！ ここから一緒に話をつなごう🎙️','聞き手の「それ、具体的には？」を先回りしよう。','拍手の前に、その一文へツッコミ入れるよ。']
   };
   const sparRequestPattern=/(?:[?？]|教えて|とは|って何|どう思|アドバイス)/u;
-  const sparFrameworkNames={lean:/lean canvas|リーンキャンバス/i,three:/\b3c\b|３ｃ|３Ｃ/i,stp:/stp/i,swot:/swot/i,tam:/\b(tam|sam|som)\b/i,unit:/ユニットエコノミクス|cac|顧客獲得費/i,prep:/prep/i};
+  const sparFrameworkNames={lean:/lean canvas|リーンキャンバス/i,three:/\b3c\b|３ｃ|３Ｃ/i,stp:/stp/i,swot:/swot/i,tam:/\b(tam|sam|som)\b/i,unit:/ユニットエコノミクス|cac|顧客獲得費/i,prep:/prep/i,effectuation:/effectuation|エフェクチュエーション|エフェクチェーション/i,causation:/causation|コーゼーション|コゼーション/i};
   function sparFeedback({answer,step,framework,persona,tone,previous,current}){
     const [topic,,question,rule]=step;
     const opening=sparVoice[persona][['kind','normal','strict'].indexOf(tone)];
@@ -3898,8 +3936,12 @@
     const same=previous?.answer===answer;
     let response;
     if(sparRequestPattern.test(answer)){
-      const named=Object.keys(sparFrameworkNames).find(key=>sparFrameworkNames[key].test(answer.normalize('NFKC')));
-      if(named && sparFrameworks[named]!==framework){
+      const normalized=answer.normalize('NFKC');
+      const named=Object.keys(sparFrameworkNames).find(key=>sparFrameworkNames[key].test(normalized));
+      const compare=sparFrameworkNames.effectuation.test(normalized)&&sparFrameworkNames.causation.test(normalized);
+      if(compare){
+        response=['エフェクチュエーションは、手持ちの手段から何ができるかを考えます。コーゼーションは、先に目標を決め、到達するための手段を選びます。','この事業で、今すぐ試せることと、達成したい目標を一つずつ挙げられますか？'];
+      }else if(named && sparFrameworks[named]!==framework){
         const mentioned=sparFrameworks[named];
         response=[mentioned.name+'は、'+mentioned.about,'フレームワークを切り替えると、まずこの問いから始められます。',mentioned.steps[0][2]];
       }else response=[framework.name+'では、いま「'+topic+'」を整理しています。'+framework.about,
@@ -3950,12 +3992,54 @@
     const config=sparFrameworks[framework];
     return {id:framework,stepIndex:step,framework:config,step:config.steps[step],tone,persona:Object.hasOwn(chatPersonas,coach)?coach:'gal'};
   }
+
+  const sparApproachRows=[
+    ['出発点',0,0],
+    ['費用と体制',1,3],
+    ['実行と判断',4,4]
+  ];
+  function renderSparApproaches(){
+    const panel=$('sparApproaches');
+    panel.hidden=!['effectuation','causation'].includes(sparSettings.framework);
+    if(panel.hidden) return;
+    const latest=(id,step)=>sparHistory.findLast(turn=>turn.framework===id&&turn.step===step&&!turn.question)?.answer;
+    const tbody=$('sparApproachAnswers');
+    tbody.replaceChildren();
+    for(const [label,effect,causal] of sparApproachRows){
+      const row=document.createElement('tr');
+      const th=document.createElement('th');
+      th.scope='row';
+      th.textContent=label;
+      row.append(th);
+      for(const [id,index] of [['effectuation',effect],['causation',causal]]){
+        const td=document.createElement('td');
+        const title=document.createElement('strong');
+        title.textContent=sparFrameworks[id].steps[index][0];
+        const answer=document.createElement('p');
+        answer.textContent=latest(id,index)||'未回答';
+        td.append(title,answer);
+        row.append(td);
+      }
+      tbody.append(row);
+    }
+    const other=sparSettings.framework==='effectuation'?'causation':'effectuation';
+    $('sparOtherApproach').textContent=sparFrameworks[other].name+'へ切り替える';
+  }
+  function selectSparApproach(id,step=0){
+    $('sparFramework').value=id;
+    sparSettings.framework=id;
+    sparSettings.step=step;
+    saveSpar();
+    renderSparStep();
+    $('sparStep').focus({preventScroll:true});
+  }
   function renderSparStep(){
     const context=selectedSpar();
     const {framework,step,stepIndex}=context;
     $('sparStep').replaceChildren(...framework.steps.map(([topic],index)=>new Option(topic,String(index))));
     $('sparStep').value=String(stepIndex);
     $('sparFrameworkHelp').textContent=framework.about;
+    renderSparApproaches();
     $('sparPrompt').textContent=step[2];
     const complete=framework.steps.filter((_,index)=>sparHistory.some(turn=>turn.framework===context.id && turn.step===index&&!turn.question)).length;
     $('sparProgress').textContent=(stepIndex+1)+' / '+framework.steps.length+' 論点　回答済み '+complete+'件';
@@ -4137,6 +4221,8 @@
     }
     $('sparStep').addEventListener('change',()=>setStep(Number($('sparStep').value)));
     $('sparNext').addEventListener('click',()=>setStep(sparSettings.step+1));
+    $('sparOtherApproach').addEventListener('click',()=>selectSparApproach(sparSettings.framework==='effectuation'?'causation':'effectuation'));
+    $('sparScaleConditions').addEventListener('click',()=>selectSparApproach('causation',sparFrameworks.causation.steps.length-1));
     $('sparForm').addEventListener('submit',sendSpar);
     $('sparDraft').addEventListener('input',renderSparTarget);
     $('sparTarget').addEventListener('change',renderSparTarget);
