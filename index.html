@@ -281,6 +281,7 @@
     #wealthPage h2{font-size:17px;margin:0 0 10px}
     .wealth-basics h3{font-size:14px;margin:16px 0 4px}
     .wealth-basics p{margin:0}
+    .wealth-basics .tax-result{margin:9px 0}
     .wealth-basics ul{margin:16px 0 0;padding-left:19px}
     .wealth-basics a{color:var(--green)}
     .wealth-assumptions{margin-bottom:14px}
@@ -362,13 +363,19 @@
                 <p>応援したい自治体に寄附する制度です。所定の手続きをすると、上限の範囲内で年間の寄附合計から2,000円を引いた額が所得税・住民税から控除されます。</p>
                 <h3>手続き</h3>
                 <p>確定申告が不要で寄附先が年間5自治体以内なら、原則としてワンストップ特例を申請できます。医療費控除や事業所得などで確定申告をする場合は、申請済みの寄附もすべて申告します。</p>
-                <h3>上限の見方</h3>
-                <p>年収や売上よりも、寄附した年の所得・所得控除・税額が上限を左右します。前年の住民税通知書は、所得や控除が同程度の場合の目安に使えます。</p>
+                <h3>上限の目安の考え方（2026年の寄附）</h3>
+                <p>年間の寄附額から2,000円を引いた残りは、所得税の軽減、住民税の基本控除、住民税の特例控除でカバーします。特例控除は、ほかの2つでカバーできない分を補います。その特例控除が<strong>住民税所得割額の20％</strong>に達するところが、自己負担が2,000円に収まる寄附上限の目安です。</p>
+                <p class="tax-result"><strong>寄附上限の目安</strong><br>住民税所得割額 × 20％ ÷ ［90％ −（所得税率 × 1.021）］＋ 2,000円</p>
+                <p>90％は、全体の100％から住民税の基本控除10％を引いた割合です。1.021は復興特別所得税を含めるための係数です。寄附額については、住民税の基本控除で総所得金額等の30％、所得税の寄附金控除で40％の上限もあります。</p>
+                <h3>住民税通知書で見る数字</h3>
+                <p>市区町村民税と都道府県民税の<strong>所得割額</strong>を合計します。調整控除を引いた後で、寄附金控除などその他の税額控除を引く前の金額を使います。均等割と森林環境税は含めません。直近の通知書は、今年の所得や控除が同程度なら目安に使えます。事業利益や給与が変わった年、iDeCoや医療費控除などの所得控除が増えた年は、今年の見込みで試算します。</p>
+                <h3>計算例</h3>
+                <p>住民税所得割額25万円、所得税率20％で、総所得金額等による制限にかからない場合、特例控除の上限は5万円です。式に当てはめると、50,000円 ÷ 69.58％ ＋ 2,000円 ＝ <strong>約7.4万円</strong>（1円未満切り捨てで73,859円）です。この条件で年間6万円を寄附すると、所得税と住民税の軽減額は合わせて約58,000円で、自己負担は約2,000円です。</p>
                 <ul><li><a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1155.htm" target="_blank" rel="noopener noreferrer">国税庁の制度案内</a></li><li><a href="https://www.city.nagaokakyo.lg.jp/0000004858.html" target="_blank" rel="noopener noreferrer">長岡京市の上限計算式</a></li></ul>
               </article>
               <article class="card form-card">
                 <h2 id="furusatoWealthSim">ふるさと納税のシミュレーション</h2>
-                <p class="subtitle wealth-assumptions">確定申告・総合課税の標準的なケースでの目安です。他の寄附、住宅ローン控除などの税額控除、税率区分をまたぐケースは反映しません。ワンストップ特例では控除が住民税にまとめられます。</p>
+                <p class="subtitle wealth-assumptions">2026年の寄附を対象とした、確定申告・総合課税の標準的なケースでの目安です。他の寄附、住宅ローン控除などの税額控除、税率区分をまたぐケースは反映しません。ワンストップ特例では控除が住民税にまとめられます。</p>
                 <form>
                   <div class="fields">
                     <div class="field"><label for="wealth-furusato-donation">年間の寄附予定額（円）</label><input id="wealth-furusato-donation" name="donation" type="number" value="60000" min="0" max="1000000000" step="1" required></div>
