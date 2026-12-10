@@ -7,6 +7,7 @@ on:
       - "index.html"
       - "financial-analysis-design.md"
       - "scripts/collect-subsidies.mjs"
+      - "scripts/build-learning-audio.mjs"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
   schedule:
@@ -36,6 +37,13 @@ jobs:
         run: |
           mkdir dist
           cp index.html financial-analysis-design.md dist/
+      - name: Build learning audio
+        run: |
+          if ! command -v espeak-ng >/dev/null || ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends espeak-ng ffmpeg
+          fi
+          node scripts/build-learning-audio.mjs dist/learning-audio
       - name: Fetch public J-Grants listings
         run: node scripts/collect-subsidies.mjs dist/subsidy-catalog.json
       - name: Upload site artifact
