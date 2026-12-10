@@ -121,6 +121,24 @@
     .edinet-preview .empty{padding:12px}
     .edinet-source a{color:var(--green)}
     @media(max-width:820px){.edinet-layout{grid-template-columns:1fr}}
+
+    .sole-layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(220px,1fr);gap:15px;align-items:start}
+    .sole-layout p{margin-top:0}.sole-layout ol,.sole-layout ul{padding-left:1.3em}
+    .sole-layout li+li{margin-top:6px}
+    .sole-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0}
+    .sole-actions a{text-decoration:none}
+    .sole-checklist{display:grid;gap:9px;margin:13px 0}.sole-checklist label{display:flex;align-items:flex-start;gap:7px}
+    .sole-checklist input{margin-top:4px}
+    .sole-quiz fieldset,.inc-form fieldset{border:1px solid var(--line);border-radius:9px;min-width:0;margin:12px 0;padding:12px}
+    .sole-quiz legend,.inc-form legend{font-weight:700;padding:0 4px}
+    .sole-quiz .subtitle,.inc-form .subtitle{margin-bottom:8px}
+    .sole-feedback{margin:10px 0;padding:11px;border-radius:9px;background:var(--mint);white-space:pre-line}
+    .sole-feedback:empty{display:none}
+    .inc-form .field input,.inc-form .field select{min-height:36px}
+    .inc-form th:not(:first-child),.inc-form td:not(:first-child){text-align:right}
+    .inc-form tr.inc-total{font-weight:750;background:var(--mint)}
+    .inc-summary{font-weight:750;margin:12px 0 6px}
+    @media(max-width:810px){.sole-layout{grid-template-columns:1fr}}
   </style>
 </head>
 <body>
@@ -133,6 +151,7 @@
     <button class="nav-item" data-page="report"><span class="nav-icon">▧</span>まとめレポート</button>
     <button class="nav-item" data-page="tax"><span class="nav-icon" aria-hidden="true">¥</span>税務・税金試算</button>
     <button class="nav-item" data-page="edinet"><span class="nav-icon" aria-hidden="true">↗</span>EDINET企業分析</button>
+    <button class="nav-item" data-page="sole"><span class="nav-icon" aria-hidden="true">▤</span>個人事業の学習</button>
     <div class="sidebar-bottom"><span class="local-dot"></span>この端末にデータを保存中<br><span style="padding-left:13px">外部サーバーへ送信しません</span></div>
   </aside>
   <main class="main">
@@ -255,6 +274,102 @@
           <p class="footer-note" id="edinetPreviewNote"></p>
           <div class="edinet-actions"><button type="submit" class="btn btn-primary">取り込んで分析を開く</button></div>
         </form>
+      </section>
+
+      <section class="page" id="solePage">
+        <div class="page-head"><div><h1>個人事業の学習</h1><p class="subtitle">日々の仕訳から確定申告、法人成りの比較まで。</p></div></div>
+        <div class="tax-switch" id="soleTopics" aria-label="個人事業の学習メニュー">
+          <button type="button" class="btn" data-sole-topic="study" aria-pressed="true">簿記を練習</button>
+          <button type="button" class="btn" data-sole-topic="filing" aria-pressed="false">確定申告の準備</button>
+          <button type="button" class="btn" data-sole-topic="incorporation" aria-pressed="false">法人成りの相談・試算</button>
+        </div>
+        <div class="sole-layout" id="soleStudy">
+          <article class="card form-card">
+            <h2 class="form-title">仕訳ドリル</h2>
+            <p class="subtitle">借方・貸方を選ぶと、正解と考え方が出ます。練習用の取引は消費税の区分を省略しています。</p>
+            <form id="soleQuiz" class="sole-quiz">
+              <fieldset><legend id="soleQuizCount"></legend><p id="soleQuestion"></p>
+                <div class="fields">
+                  <div class="field"><label for="soleDebit">借方</label><select id="soleDebit" required></select></div>
+                  <div class="field"><label for="soleCredit">貸方</label><select id="soleCredit" required></select></div>
+                </div>
+              </fieldset>
+              <p id="soleFeedback" class="sole-feedback" role="status"></p>
+              <div class="sole-actions"><button class="btn btn-primary" type="submit" id="soleCheckAnswer">答え合わせ</button><button class="btn" type="button" id="soleNextQuestion">次の問題</button></div>
+            </form>
+          </article>
+          <aside class="card form-card"><h2 class="form-title">仕訳の考え方</h2>
+            <ul>
+              <li>資産・費用が増えたら借方、負債・収益が増えたら貸方。</li>
+              <li>売上を立てた日と、代金を受け取った日が違うなら、通常は売掛金を使って2回に分けます。</li>
+              <li>個人のお金で事業の支払いをしたら事業主借、事業のお金を生活費に使ったら事業主貸。</li>
+            </ul>
+            <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2080.htm" target="_blank" rel="noopener noreferrer">個人事業者の記帳・帳簿等の保存（国税庁） ↗</a>
+          </aside>
+        </div>
+        <div class="sole-layout" id="soleFiling" hidden>
+          <article class="card form-card">
+            <h2 class="form-title">2026年分の確定申告を準備</h2>
+            <p><strong>所得税の申告・納付は2027年3月15日まで。</strong><br>個人事業者の消費税の申告・納付は、対象者は2027年3月31日まで。</p>
+            <div class="field"><label for="soleFilingType">申告の種類</label><select id="soleFilingType"><option value="blue">青色申告</option><option value="white">白色申告</option></select></div>
+            <p class="footer-note" id="soleFilingHelp"></p>
+            <div id="soleChecklist" class="sole-checklist" aria-label="申告準備のチェックリスト"></div>
+            <p class="crumb" id="soleProgress" role="status"></p>
+            <div class="sole-actions"><a class="btn btn-primary" href="https://www.keisan.nta.go.jp/kyoutu/ky/smsp/top" target="_blank" rel="noopener noreferrer">国税庁の申告書作成を開く ↗</a><button class="btn" type="button" data-sole-ask="確定申告で何を準備する？">チャットで聞く</button></div>
+            <p class="footer-note">アプリでできるのは申告の準備確認までです。申告書の作成・送信は国税庁のサイトで行います。</p>
+          </article>
+          <aside class="card form-card">
+            <h2 class="form-title">公式資料</h2>
+            <ul class="tax-source-list">
+              <li><a href="https://www.nta.go.jp/taxes/shiraberu/shinkoku/tokushu/index.htm" target="_blank" rel="noopener noreferrer">令和8年分 確定申告特集</a></li>
+              <li><a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2072.htm" target="_blank" rel="noopener noreferrer">青色申告特別控除の要件</a></li>
+              <li><a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2080.htm" target="_blank" rel="noopener noreferrer">白色申告の記帳・保存</a></li>
+            </ul>
+          </aside>
+        </div>
+        <div class="sole-layout" id="soleIncorporation" hidden>
+          <article class="card form-card">
+            <h2 class="form-title">個人のまま・法人化を比較</h2>
+            <p class="subtitle">2026年の税制による、平年12か月の概算です。すべて年額・円。入力金額は保存しません。</p>
+            <form id="incForm" class="inc-form">
+              <fieldset><legend>共通</legend>
+                <div class="field"><label for="inc-profit">事業利益（事業主の取り分・社会保険・法人の追加費用を引く前）</label><input id="inc-profit" name="profit" type="number" inputmode="numeric" min="-10000000000" max="10000000000" step="1" required></div>
+              </fieldset>
+              <fieldset><legend>個人事業を続ける場合</legend><div class="fields">
+                <div class="field"><label for="inc-blue">青色申告特別控除</label><select id="inc-blue" name="blue"><option value="0">なし</option><option value="100000">10万円</option><option value="550000">55万円</option><option value="650000">65万円</option></select></div>
+                <div class="field"><label for="inc-soleInsurance">本人の国保・国民年金など</label><input id="inc-soleInsurance" name="soleInsurance" type="number" inputmode="numeric" min="0" max="10000000000" step="1" required></div>
+                <div class="field"><label for="inc-soleDeductions">その他の所得控除（基礎控除など）</label><input id="inc-soleDeductions" name="soleDeductions" type="number" inputmode="numeric" min="0" max="10000000000" step="1" required></div>
+                <div class="field"><label for="inc-soleLocal">住民税・個人事業税の年間見込額</label><input id="inc-soleLocal" name="soleLocal" type="number" inputmode="numeric" min="0" max="10000000000" step="1" required></div>
+              </div><p class="footer-note">事業利益に個人事業税などをすでに経費計上した場合は、重複して引かないよう調整します。</p></fieldset>
+              <fieldset><legend>法人化した場合</legend><div class="fields">
+                <div class="field"><label for="inc-salary">役員報酬（額面年額）</label><input id="inc-salary" name="salary" type="number" inputmode="numeric" min="0" max="10000000000" step="1" required></div>
+                <div class="field"><label for="inc-salaryIncome">給与所得控除後の給与所得</label><input id="inc-salaryIncome" name="salaryIncome" type="number" inputmode="numeric" min="0" max="10000000000" step="1" required></div>
+                <div class="field"><label for="inc-employeeInsurance">社会保険料（本人負担）</label><input id="inc-employeeInsurance" name="employeeInsurance" type="number" inputmode="numeric" min="0" max="10000000000" step="1" required></div>
+                <div class="field"><label for="inc-employerInsurance">社会保険料（会社負担）</label><input id="inc-employerInsurance" name="employerInsurance" type="number" inputmode="numeric" min="0" max="10000000000" step="1" required></div>
+                <div class="field"><label for="inc-salaryDeductions">その他の所得控除（基礎控除など）</label><input id="inc-salaryDeductions" name="salaryDeductions" type="number" inputmode="numeric" min="0" max="10000000000" step="1" required></div>
+                <div class="field"><label for="inc-salaryLocal">本人の住民税の年間見込額</label><input id="inc-salaryLocal" name="salaryLocal" type="number" inputmode="numeric" min="0" max="10000000000" step="1" required></div>
+                <div class="field"><label for="inc-companyLocal">法人の地方税の年間見込額（均等割込み）</label><input id="inc-companyLocal" name="companyLocal" type="number" inputmode="numeric" min="0" max="10000000000" step="1" required></div>
+                <div class="field"><label for="inc-runningCost">法人成りで増える年間維持費</label><input id="inc-runningCost" name="runningCost" type="number" inputmode="numeric" min="0" max="10000000000" step="1" required></div>
+                <div class="field"><label for="inc-setupCost">設立にかかる一時費用</label><input id="inc-setupCost" name="setupCost" type="number" inputmode="numeric" min="0" max="10000000000" step="1" required></div>
+                <div class="field"><label for="inc-corpRate">法人税率の適用区分</label><select id="inc-corpRate" name="corpRate"><option value="standard">本則23.2%</option><option value="small">中小企業者等の軽減特例を確認済み</option><option value="small19">年800万円以下に19%の適用を確認済み</option></select></div>
+              </div><p class="footer-note">給与所得は<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1410.htm" target="_blank" rel="noopener noreferrer">国税庁の給与所得控除</a>を参照。社会保険料は別欄なので「その他の所得控除」に重ねて入れません。</p>
+              <label class="tax-check"><input id="inc-defense" type="checkbox" checked>法人の事業年度は2026年4月1日以後に開始する想定</label></fieldset>
+              <div class="sole-actions"><button class="btn btn-primary" type="submit">個人と法人を比較</button><button class="btn" type="button" id="incDemo">架空の入力例を入れる</button></div>
+              <div id="incResult" class="tax-result" role="status"></div>
+            </form>
+          </article>
+          <aside class="card form-card">
+            <h2 class="form-title">法人化前に確認すること</h2>
+            <ul>
+              <li>毎月の役員報酬と、個人で必要な生活費</li>
+              <li>法人・本人の社会保険料、均等割、申告や登記の維持費</li>
+              <li>売掛金・設備・在庫・借入・契約をどう引き継ぐか</li>
+              <li>インボイス登録や消費税の判定、設立年の個人の申告</li>
+            </ul>
+            <div class="tax-question-list"><button class="btn" type="button" data-sole-ask="法人成りは利益いくらから検討する？">利益いくらから検討する？</button><button class="btn" type="button" data-sole-ask="法人成りしたら社会保険は？">社会保険はどうなる？</button><button class="btn" type="button" data-sole-ask="法人成りしたら役員報酬はいくら？">役員報酬はどう決める？</button></div>
+            <ul class="tax-source-list"><li><a href="https://www.nenkin.go.jp/service/kounen/tekiyo/jigyosho/20130502.html" target="_blank" rel="noopener noreferrer">事業所の社会保険（日本年金機構）</a></li><li><a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/hojin/5211.htm" target="_blank" rel="noopener noreferrer">役員給与の税務（国税庁）</a></li></ul>
+          </aside>
+        </div>
       </section>
     </div>
   </main>
@@ -391,7 +506,7 @@
   function renderReport(){const c=activeCompany(),p=currentPeriod(),m=metrics(p),warnings=dataWarnings(p);$('reportCompany').textContent=c.name;$('reportPeriod').textContent=`${periodLabel(p)} · ${p.basis||'区分未設定'} · ${unitOf(p)} · ${p.months||'—'}か月`;$('reportDate').textContent=`作成日：${new Date().toLocaleDateString('ja-JP')}`;const top=[['流動比率',ratio(m.currentRatio)],['当座比率',ratio(m.quickRatio)],['純資産比率（近似）',ratio(m.equityRatio)],['固定長期適合率',ratio(m.fixedLongRatio)],['営業利益率',ratio(m.operatingMargin)],['有利子負債返済年数（参考）',m.debtYears===null?'—':m.debtYears.toFixed(1)+'年']];$('reportContent').innerHTML=`<div class="report-block"><h3>主要指標</h3><div class="table-wrap"><table class="period-table"><thead><tr><th>指標</th><th>分析値</th><th>計算根拠</th></tr></thead><tbody>${top.map(([n,v])=>{const d=metricDefs.find(x=>x.name===n);return `<tr><td>${n}</td><td>${v}</td><td>${d?.source||'—'}</td></tr>`;}).join('')}</tbody></table></div></div><div class="report-block"><h3>確認ポイント</h3><ul>${warnings.map(x=>`<li><b>${x.title}：</b>${x.copy}</li>`).join('')}</ul></div><div class="report-block"><h3>分析上の前提</h3><p>純資産合計を自己資本の近似として使用しています。有利子負債は短期借入金、1年以内返済予定の長期借入金、長期借入金、社債の合計です。未入力項目や決算期の違いにより、指標を算出できない場合があります。</p><p>注意基準は一律の健全性判定ではありません。業種、季節性、会計方針、資金調達環境、将来の返済予定と合わせて確認してください。</p></div><div class="callout">本レポートは、入力された決算書データの整理と確認を支援する参考分析です。信用格付け、融資審査、税務・会計上の結論、将来の返済可能性を示すものではありません。</div>`;}
   function renderThresholds(){const defs=[['currentRatio','流動比率の注意値（%）'],['equityRatio','純資産比率の注意値（%）'],['fixedLongRatio','固定長期適合率の注意値（%）'],['debtYears','返済年数の注意値（年）']],t=activeCompany().thresholds||defaultThresholds;$('thresholdFields').innerHTML=defs.map(([key,label])=>`<div class="field"><label for="threshold-${key}">${label}</label><input id="threshold-${key}" type="number" min="0" step="1" value="${t[key]}"></div>`).join('');}
   function renderDashboard(){renderEdinetSource();renderTaxProfile();$('demoNotice').hidden=!activeCompany().isDemo;renderCompanySelect();renderKpis();renderMetrics();renderInsights();renderSummary();renderChart();renderReport();updateChatContext();}
-  function page(name){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));$(name+'Page').classList.add('active');document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.page===name));$('crumbLabel').textContent={overview:'ダッシュボード',statements:'決算書を入力',report:'まとめレポート',tax:'税務・税金試算',edinet:'EDINET企業分析'}[name];if(name==='statements')renderInput();if(name==='report')renderReport();$('sidebar').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'});}
+  function page(name){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));$(name+'Page').classList.add('active');document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.page===name));$('crumbLabel').textContent={overview:'ダッシュボード',statements:'決算書を入力',report:'まとめレポート',tax:'税務・税金試算',edinet:'EDINET企業分析',sole:'個人事業の学習'}[name];if(name==='statements')renderInput();if(name==='report')renderReport();$('sidebar').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'});}
   function toCsv(rows){return rows.map(row=>row.map(v=>{const s=String(v??'');return /[",\n\r]/.test(s)?`"${s.replace(/"/g,'""')}"`:s;}).join(',')).join('\r\n');}
   function download(name,text,type='text/csv;charset=utf-8'){const blob=new Blob(['\ufeff',text],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),500);}
   const csvKeys=['period','months','unit','basis','industry',...fields.bs.map(f=>f.key),...fields.pl.map(f=>f.key),...fields.cf.map(f=>f.key)];
@@ -1680,6 +1795,8 @@
     stopChatMic();
     $('chatVoiceStatus').textContent = '';
     addChatMessage('user',t.you,question);
+    const soleReply = soleGuideAnswer(question);
+    if(soleReply){addSoleChatReply(currentPersona(),soleReply);return;}
     const taxReply = taxGuideAnswer(question);
     if(taxReply){addTaxChatReply(currentPersona(),taxReply);return;}
     const facts = buildChatFacts();
@@ -2125,7 +2242,249 @@
     $('edinetSourceFile').textContent=el.hidden ? '' : source.fileName;
   }
 
-  renderThresholds();bind();bindFinanceChat();bindTaxTools();bindEdinet();renderDashboard();renderInput();save();
+
+  const soleQuestions = [
+    ['現金で商品を20,000円売った。','現金','売上','20,000円','現金という資産が増えるので借方、売上という収益が増えるので貸方です。'],
+    ['サービスの提供が完了し、30,000円を後日受け取ることになった。','売掛金','売上','30,000円','まだ入金されていないため、代金を受け取る権利を売掛金として計上します。'],
+    ['売掛金30,000円が事業用の普通預金に振り込まれた。','普通預金','売掛金','30,000円','預金が増え、売掛金が減ります。入金日に売上を二重計上しないようにします。'],
+    ['事業で使う事務用品3,000円を個人の財布から支払った。','消耗品費','事業主借','3,000円','事業の費用を個人が立て替えました。事業用の現金は減っていないため、貸方は事業主借です。'],
+    ['事業用の普通預金から生活費50,000円を引き出した。','事業主貸','普通預金','50,000円','生活費は事業の費用にせず事業主貸で処理します。事業用の預金は減ります。'],
+    ['商品40,000円分を仕入れた。代金は月末締め・翌月払い。','仕入','買掛金','40,000円','仕入を認識し、代金を支払う義務を買掛金に計上します。'],
+    ['事業用の商品を仕入れたときの買掛金40,000円を、事業用口座から振り込んだ。','買掛金','普通預金','40,000円','買掛金が減るので借方、普通預金が減るので貸方です。振込手数料はないものとします。'],
+    ['銀行からの事業用借入金の元本80,000円を普通預金から返済した。','借入金','普通預金','80,000円','元本の返済で負債が減ります。支払利息があれば、元本と区分して記帳します。']
+  ];
+  let soleQuestionIndex=0;
+  let soleAnswered=false;
+  let soleScore=0;
+  const soleTopics={study:'soleStudy',filing:'soleFiling',incorporation:'soleIncorporation'};
+  function setSoleTopic(topic){
+    if(!Object.hasOwn(soleTopics,topic)) return;
+    for(const [key,id] of Object.entries(soleTopics)) $(id).hidden=key!==topic;
+    $('soleTopics').querySelectorAll('button').forEach(button=>{
+      button.setAttribute('aria-pressed',String(button.dataset.soleTopic===topic));
+    });
+  }
+
+  function renderSoleQuestion(){
+    soleAnswered=false;
+    const [question]=soleQuestions[soleQuestionIndex];
+    const accounts = [...new Set(soleQuestions.flatMap(([,debit,credit])=>[debit,credit]))].sort((a,b)=>a.localeCompare(b,'ja'));
+    for(const id of ['soleDebit','soleCredit']){
+      $(id).replaceChildren(new Option('科目を選択',''),...accounts.map(account=>new Option(account,account)));
+      $(id).disabled=false;
+    }
+    $('soleQuizCount').textContent='問題 '+(soleQuestionIndex+1)+' / '+soleQuestions.length;
+    $('soleQuestion').textContent=question;
+    $('soleFeedback').textContent='';
+    $('soleCheckAnswer').disabled=false;
+    $('soleNextQuestion').textContent='次の問題';
+    $('soleNextQuestion').disabled=true;
+  }
+
+  const filingYear=2026;
+  const filingKey='financial-sole-filing-'+filingYear;
+  function filingPreferences(){
+    try{
+      const data=JSON.parse(localStorage.getItem(filingKey)||'{}');
+      return {type:data.type==='white'?'white':'blue',checks:data.checks||{}};
+    }catch{return {type:'blue',checks:{}};}
+  }
+  const filingSettings=filingPreferences();
+  function saveFiling(){
+    try{localStorage.setItem(filingKey,JSON.stringify(filingSettings));}catch{}
+  }
+  function renderFilingChecklist(){
+    const blue=filingSettings.type==='blue';
+    $('soleFilingType').value=filingSettings.type;
+    $('soleFilingHelp').textContent=blue
+      ? '青色申告決算書を準備します。55万円控除には複式簿記、貸借対照表等の添付、期限内申告などが必要です。65万円には、e-Taxでの提出または所定の電子帳簿保存の要件もあります。'
+      : '事業所得の白色申告では、収支内訳書を準備します。日々の記帳と帳簿書類の保存も必要です。';
+    const items=[
+      ['documents','請求書・領収書・通帳やカードの明細を集めた'],
+      ['reconcile','売掛金・買掛金、棚卸、固定資産を確認した'],
+      ['mixed','事業と私用の支出を分け、家事按分の根拠を残した'],
+      [blue?'blueForm':'whiteForm',blue?'青色申告決算書を準備した':'収支内訳書を準備した'],
+      ['deductions','所得控除の証明書と源泉徴収・予定納税の金額を確認した'],
+      ['filing','提出方法、申告・納付期限と控えの保管方法を確認した']
+    ];
+    const update=()=>{
+      const count=items.filter(([key])=>filingSettings.checks[key]===true).length;
+      $('soleProgress').textContent='準備済み '+count+' / '+items.length+'（このブラウザーに保存）';
+    };
+    $('soleChecklist').replaceChildren(...items.map(([key,txt])=>{
+      const label=document.createElement('label'), input=document.createElement('input');
+      input.type='checkbox';input.checked=filingSettings.checks[key]===true;
+      input.addEventListener('change',()=>{
+        filingSettings.checks[key]=input.checked;saveFiling();update();
+      });
+      label.append(input,document.createTextNode(txt));return label;
+    }));
+    update();
+  }
+
+  function calculateIncorporation(v){
+    const blue=Math.min(Math.max(0,v.profit),v.blue);
+    const soleBase=Math.max(0,v.profit-blue-v.soleInsurance-v.soleDeductions);
+    const soleIncome=calculateIncomeTax(soleBase).total;
+    const soleHand=v.profit-soleIncome-v.soleLocal-v.soleInsurance;
+    const ownerBase=Math.max(0,v.salaryIncome-v.employeeInsurance-v.salaryDeductions);
+    const ownerIncome=calculateIncomeTax(ownerBase).total;
+    const ownerHand=v.salary-ownerIncome-v.salaryLocal-v.employeeInsurance;
+    const companyProfit=v.profit-v.salary-v.employerInsurance-v.runningCost;
+    const corporation=calculateCorporateTax(Math.max(0,companyProfit),v.corpRate,v.defense).total;
+    const companyRetained=companyProfit-corporation-v.companyLocal;
+    const combined=ownerHand+companyRetained;
+    return {blue,soleBase,soleIncome,soleHand,ownerBase,ownerIncome,ownerHand,companyProfit,
+      corporation,companyRetained,combined,firstYear:combined-v.setupCost,difference:combined-soleHand};
+  }
+
+  const incNumberFields=['profit','blue','soleInsurance','soleDeductions','soleLocal','salary','salaryIncome',
+    'employeeInsurance','employerInsurance','salaryDeductions','salaryLocal','companyLocal','runningCost','setupCost'];
+  const demoInc={profit:8000000,blue:650000,soleInsurance:850000,soleDeductions:620000,soleLocal:650000,
+    salary:4800000,salaryIncome:3400000,employeeInsurance:700000,employerInsurance:720000,
+    salaryDeductions:620000,salaryLocal:250000,companyLocal:390000,runningCost:300000,setupCost:250000};
+
+  function renderIncorporationResult(v){
+    const r=calculateIncorporation(v);
+    const amt=amount=>amount===null ? '—' : money(amount,'円');
+    const rows=[
+      ['事業利益（比較の出発点）',v.profit,v.profit],
+      ['本人の課税所得',r.soleBase,r.ownerBase],
+      ['本人の所得税・復興特別所得税',r.soleIncome,r.ownerIncome],
+      ['本人の地方税等（入力値）',v.soleLocal,v.salaryLocal],
+      ['本人の社会保険料（入力値）',v.soleInsurance,v.employeeInsurance],
+      ['本人の手取り',r.soleHand,r.ownerHand],
+      ['法人の税引前利益の概算',null,r.companyProfit],
+      ['法人税・防衛特別法人税',null,r.corporation],
+      ['法人の地方税（入力値）',null,v.companyLocal],
+      ['法人に残る金額',null,r.companyRetained],
+      ['本人と法人に残る金額の合計（平年）',r.soleHand,r.combined],
+      ['設立の一時費用を引いた比較',r.soleHand,r.firstYear]
+    ];
+    const closing=r.difference===0?'平年の合計は同額です。':
+      '平年の合計は、'+(r.difference>0?'法人化する場合':'個人事業を続ける場合')+'が '+amt(Math.abs(r.difference))+' 多い試算です。';
+    $('incResult').innerHTML='<div class="table-wrap"><table class="period-table"><thead><tr><th scope="col">比較項目</th><th scope="col">個人事業</th><th scope="col">法人化</th></tr></thead><tbody>'+
+      rows.map(([label,left,right],i)=>'<tr'+(i>=10?' class="inc-total"':'')+'><th scope="row">'+label+'</th><td>'+amt(left)+'</td><td>'+amt(right)+'</td></tr>').join('')+
+      '</tbody></table></div><p class="inc-summary">'+closing+'</p>'+
+      '<p class="footer-note">法人に残る金額は本人の手取りとは区別します。法人の利益は役員給与・会社負担の保険料・維持費を引いた概算で、役員給与が損金になる前提です。消費税・税額控除・他の所得・設立費の税効果・地方税の損金算入による差は試算に含めていません。</p>';
+  }
+
+  function bindSole(){
+    $('soleTopics').addEventListener('click',event=>{
+      const button=event.target.closest('[data-sole-topic]');
+      if(button) setSoleTopic(button.dataset.soleTopic);
+    });
+    $('soleQuiz').addEventListener('submit',event=>{
+      event.preventDefault();
+      if(soleAnswered) return;
+      soleAnswered=true;
+      const [,debit,credit,amount,explanation]=soleQuestions[soleQuestionIndex];
+      const correct=$('soleDebit').value===debit&&$('soleCredit').value===credit;
+      if(correct) soleScore++;
+      let text=(correct?'正解！':'仕訳を確認しましょう。')+'\n借方 '+debit+' '+amount+' ／ 貸方 '+credit+' '+amount+'\n'+explanation;
+      const last=soleQuestionIndex===soleQuestions.length-1;
+      if(last) text+='\n今回の正解数 '+soleScore+' / '+soleQuestions.length;
+      $('soleFeedback').textContent=text;
+      $('soleDebit').disabled=true;
+      $('soleCredit').disabled=true;
+      $('soleCheckAnswer').disabled=true;
+      $('soleNextQuestion').textContent=last?'最初から解く':'次の問題';
+      $('soleNextQuestion').disabled=false;
+    });
+    $('soleNextQuestion').addEventListener('click',()=>{
+      soleQuestionIndex=(soleQuestionIndex+1)%soleQuestions.length;
+      if(!soleQuestionIndex) soleScore=0;
+      renderSoleQuestion();
+      $('soleDebit').focus();
+    });
+    $('soleFilingType').addEventListener('change',event=>{
+      filingSettings.type=event.target.value;
+      saveFiling();renderFilingChecklist();
+    });
+    $('incForm').addEventListener('input',()=>$('incResult').replaceChildren());
+    $('incDemo').addEventListener('click',()=>{
+      for(const [key,value] of Object.entries(demoInc)) $('inc-'+key).value=value;
+      $('inc-corpRate').value='small';
+      $('inc-defense').checked=true;
+      renderIncorporationResult({...demoInc,corpRate:'small',defense:true});
+    });
+    $('incForm').addEventListener('submit',event=>{
+      event.preventDefault();
+      const values=Object.fromEntries(incNumberFields.map(key=>[key,Number($('inc-'+key).value)]));
+      if(values.salaryIncome>values.salary){
+        $('incResult').textContent='給与所得控除後の給与所得が役員報酬を超えています。入力額を確認してください。';return;
+      }
+      renderIncorporationResult({...values,corpRate:$('inc-corpRate').value,defense:$('inc-defense').checked});
+    });
+    $('solePage').addEventListener('click',event=>{
+      const question=event.target.closest('[data-sole-ask]')?.dataset.soleAsk;
+      if(question){
+        if(!$('financeChat').open) $('chatOpen').click();
+        sendChat(question,{preset:true});
+      }
+    });
+    renderSoleQuestion();
+    renderFilingChecklist();
+  }
+
+
+  function soleGuideAnswer(question){
+    const q=question.normalize('NFKC');
+    if(/法人(?:成り|なり|化)|会社(?:を)?設立/.test(q)){
+      if(/社会保険|厚生年金|健康保険/.test(q)) return ['incorporation',
+        '法人事業所は、事業主のみを常時使用する場合も原則として健康保険・厚生年金の適用対象です。試算では本人負担と会社負担を分けて入れ、個人で続ける場合の保険料と比較します。',
+        'https://www.nenkin.go.jp/service/kounen/tekiyo/jigyosho/20130502.html'];
+      if(/役員報酬|役員給与/.test(q)) return ['incorporation',
+        '生活費として必要な手取りと、会社に残したい資金から、毎月の役員報酬を検討します。損金に算入するには定期同額給与などの要件があります。決める前に会社と本人の社会保険料も見積もりましょう。',
+        'https://www.nta.go.jp/taxes/shiraberu/taxanswer/hojin/5211.htm'];
+      if(/消費税|インボイス/.test(q)) return ['incorporation',
+        '法人側の消費税の扱いは、設立時の資本金、新設法人の要件、インボイス登録などで変わります。個人と法人それぞれについて、取引を切り替える日と登録状況を確認しましょう。',
+        'https://www.nta.go.jp/taxes/shiraberu/taxanswer/shohi/6501.htm'];
+      return ['incorporation','利益だけで決まる一律の目安はありません。同じ事業利益を使い、役員報酬・社会保険・住民税などの地方税・法人の維持費を入れて、本人の手取りと会社に残るお金を比較しましょう。設立年は個人の申告や、契約・資産の引継ぎも確認します。',
+        'https://www.nta.go.jp/taxes/shiraberu/taxanswer/hojin/5211.htm'];
+    }
+    if(/青色申告|白色申告|青色.*控除|収支内訳書/.test(q)){
+      if(/白色|収支内訳書/.test(q)) return ['filing',
+        '白色申告でも、日々の記帳と帳簿書類の保存が必要です。事業所得の確定申告では、売上や経費をまとめた収支内訳書を用意します。',
+        'https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2080.htm'];
+      return ['filing','2026年分の青色申告特別控除は、要件に応じて10万円・55万円・65万円です。55万円には複式簿記や期限内申告等、65万円にはさらにe-Taxによる提出または所定の電子帳簿保存の要件があります。',
+        'https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2072.htm'];
+    }
+    if(/確定申告/.test(q)&&!/相続|贈与|法人税/.test(q)){
+      if(/消費税/.test(q)) return ['filing','2026年分の個人事業者の消費税は、申告が必要な場合、2027年3月31日までに申告・納付します。まず課税事業者に当たるか、適用する計算方法も確認してください。',
+        'https://www.nta.go.jp/taxes/shiraberu/shinkoku/tokushu/index.htm'];
+      return ['filing','2026年分の所得税の申告・納付期限は2027年3月15日です。帳簿を締め、青色申告決算書または収支内訳書と、所得控除などの資料を準備します。チェックリストで確認して、国税庁の申告書作成コーナーに進めます。',
+        'https://www.nta.go.jp/taxes/shiraberu/shinkoku/tokushu/index.htm'];
+    }
+    if(/簿記|仕訳|事業主借|事業主貸/.test(q)){
+      if(/事業主借|立替/.test(q)) return ['study','例：個人の財布で事務用品3,000円を払ったら、借方は消耗品費3,000円、貸方は事業主借3,000円です。',
+        'https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2080.htm'];
+      if(/事業主貸|生活費/.test(q)) return ['study','例：事業用口座から生活費50,000円を出したら、借方は事業主貸50,000円、貸方は普通預金50,000円です。生活費を事業の経費にしません。',
+        'https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2080.htm'];
+      return ['study','借方と貸方に同じ金額を記入します。現金で商品を売ったら、借方に「現金」、貸方に「売上」。仕訳ドリルで、売掛金の回収や個人資金での立替も練習できます。',
+        'https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2080.htm'];
+    }
+    return null;
+  }
+
+  function addSoleChatReply(persona,reply){
+    const [topic,text,url]=reply;
+    addChatMessage('guide',chatAuthor(persona),text);
+    const actions=document.createElement('p');
+    actions.className='chat-message';
+    actions.lang='ja';
+    const button=document.createElement('button');
+    button.type='button';button.className='btn';
+    button.textContent={study:'仕訳ドリルを開く',filing:'確定申告の準備を開く',incorporation:'法人成りの試算を開く'}[topic];
+    button.addEventListener('click',()=>{$('financeChat').close();setSoleTopic(topic);page('sole');});
+    const link=document.createElement('a');
+    link.href=url;link.textContent='公式資料 ↗';link.target='_blank';link.rel='noopener noreferrer';
+    actions.append(button,document.createElement('br'),link);
+    $('chatLog').append(actions);
+    $('chatLog').scrollTop=$('chatLog').scrollHeight;
+  }
+
+  renderThresholds();bind();bindFinanceChat();bindTaxTools();bindEdinet();bindSole();renderDashboard();renderInput();save();
 })();
 </script>
 </body>
