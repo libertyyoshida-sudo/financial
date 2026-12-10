@@ -264,6 +264,16 @@
     #studyLanguageFilters,#studyTrackWrap{margin-top:9px}
     .study-phrase audio{display:block;width:100%;max-width:420px;margin:9px 0}
     .study-audio-link{color:var(--green);font-size:12px}
+
+    .chart-type{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+    .chart-type .btn,#chartLegend .btn{padding:5px 8px;gap:5px;white-space:nowrap}
+    .chart-type .btn[aria-pressed=true],#chartLegend .btn[aria-pressed=true]{background:var(--mint);border-color:var(--green);color:var(--ink)}
+    #chartLegend{margin-top:8px;gap:6px;flex-wrap:wrap}
+    #chartLegend .btn[aria-pressed=false] i{opacity:.38}
+    .chart-unit{color:var(--muted);font-size:11px}
+    #trendChart{max-width:100%;min-width:0;overflow-x:auto}
+    #trendChart svg{display:block;width:auto;height:234px;max-width:none;overflow:hidden;font-size:12px}
+    @media(max-width:480px){.chart-area{padding-inline:10px}.chart-type .btn{font-size:11px}}
   </style>
 </head>
 <body>
@@ -293,7 +303,7 @@
         <div class="notice edinet-source" id="edinetSource" hidden><div>資料の出所は <a href="https://disclosure2.edinet-fsa.go.jp/" target="_blank" rel="noopener noreferrer">EDINET（金融庁）</a> です。<br><span id="edinetSourceFile"></span></div></div>
         <div class="notice" id="demoNotice"><span>ⓘ</span><div><b>まずはデモで見てみよ。</b> <span id="demoNoticeText"></span></div></div>
         <div class="section-head"><div><h2>まず見る４つの数字</h2><p id="overviewPeriod"></p></div></div><div class="grid kpis" id="kpiGrid"></div>
-        <div class="grid two-col"><article class="card"><div class="card-head"><div><div class="card-title">お金の変化をグラフで</div><div class="card-sub">売上・会社に残る資産・本業のもうけ</div></div><span class="card-sub">全対象期間</span></div><div class="chart-area"><div id="trendChart"></div><div class="legend" id="chartLegend"></div></div></article><article class="card"><div class="card-head"><div><div class="card-title">ここ、チェックしてみよ</div><div class="card-sub">気になった数字と、次に見るところ</div></div></div><div class="insights" id="insights"></div></article></div>
+        <div class="grid two-col"><article class="card"><div class="card-head"><div><div class="card-title">お金の変化をグラフで</div><div class="card-sub">売上・会社に残る資産・本業のもうけ</div></div><div class="chart-type" id="chartType" role="group" aria-label="グラフの種類"><button type="button" class="btn" data-chart-mode="line" aria-pressed="true">折れ線</button><button type="button" class="btn" data-chart-mode="bar" aria-pressed="false">📊 棒グラフ</button></div></div><div class="chart-area"><div class="chart-unit" id="chartUnit"></div><div id="trendChart" role="region" aria-label="決算数値のグラフ"></div><div class="legend" id="chartLegend" role="group" aria-label="表示する指標"></div></div></article><article class="card"><div class="card-head"><div><div class="card-title">ここ、チェックしてみよ</div><div class="card-sub">気になった数字と、次に見るところ</div></div></div><div class="insights" id="insights"></div></article></div>
         <div class="section"><div class="section-head"><div><h2>数字の意味、もう少し詳しく</h2><p>「計算式を見る」を開くと、決算書のどの数字を使うかがわかるよ。</p></div><button class="btn btn-quiet" data-goto="statements">決算書を入力　→</button></div><div class="grid metric-grid" id="metricGrid"></div></div>
         <details class="card" style="margin-top:16px;padding:14px 18px"><summary style="font-weight:700;font-size:12px;cursor:pointer">チェックの目安を変える</summary><p class="card-sub" style="margin:7px 0 12px">注意を表示するラインを会社ごとに変えられます。業種や時期によって、数字の見かたも変わります。</p><div class="fields" id="thresholdFields"></div></details>
         <div class="section"><div class="section-head"><div><h2>決算期ごとに見くらべ</h2><p>表の「円」「千円」「百万円」もチェック。</p></div></div><div class="card table-card"><div class="table-wrap" id="summaryTable"></div></div><p class="footer-note">「—」は、必要な数字がそろっていないか、式で計算できないときの表示です。</p></div>
@@ -883,7 +893,127 @@
     return issues;}
   function renderInsights(){const issues=dataWarnings(currentPeriod());$('insights').innerHTML=issues.slice(0,6).map(x=>`<div class="insight"><span class="insight-dot ${x.level==='bad'?'bad':x.level==='warn'?'warn':''}"></span><div><div class="insight-title">${x.title}</div><div class="insight-copy">${x.copy}</div></div></div>`).join('');}
   function renderSummary(){const c=activeCompany(),ps=c.periods;const rows=[['売上高','sales'],['営業利益','operatingIncome'],['営業CF','operatingCF'],['資産合計','totalAssets'],['負債合計','totalLiabilities'],['純資産合計','equity'],['流動比率','currentRatio'],['純資産比率','equityRatio'],['固定長期適合率','fixedLongRatio']];$('summaryTable').innerHTML=`<table class="period-table"><thead><tr><th>指標</th>${ps.map(p=>`<th>${esc(periodLabel(p))}</th>`).join('')}</tr></thead><tbody>${rows.map(([name,key])=>`<tr><td class="period-name">${name}</td>${ps.map(p=>{const v=['currentRatio','equityRatio','fixedLongRatio'].includes(key)?metrics(p)[key]:val(p,key);return `<td>${['currentRatio','equityRatio','fixedLongRatio'].includes(key)?ratio(v):money(v,unitOf(p))}</td>`;}).join('')}</tr>`).join('')}</tbody></table>`;}
-  function renderChart(){const ps=activeCompany().periods;const keys=[['sales','売上高','var(--chart-1,#b42070)'],['equity','純資産','var(--chart-2,#8750c5)'],['operatingIncome','営業利益','var(--chart-3,#236b87)']];const w=760,h=214,left=54,right=16,top=12,bottom=35,iw=w-left-right,ih=h-top-bottom;const all=ps.flatMap(p=>keys.map(([k])=>val(p,k))).filter(x=>x!==null);if(ps.length<1||!all.length){$('trendChart').innerHTML='<div class="empty">決算データを入力すると推移を表示します。</div>';return;}let min=Math.min(0,...all),max=Math.max(...all);if(min===max)max=min+1;const pad=(max-min)*.12;min-=pad;max+=pad;const x=i=>left+(ps.length===1?iw/2:i*iw/(ps.length-1));const y=v=>top+ih-(v-min)/(max-min)*ih;const grid=[];for(let i=0;i<4;i++){const gy=top+ih*i/3,valy=max-(max-min)*i/3;grid.push(`<line x1="${left}" y1="${gy}" x2="${w-right}" y2="${gy}" stroke="#e9efeb"/><text x="${left-8}" y="${gy+3}" text-anchor="end" font-size="9" fill="#8a9994">${Math.round(valy).toLocaleString('ja-JP')}</text>`);}const series=keys.map(([k,name,color])=>{const pts=ps.map((p,i)=>({x:x(i),y:y(val(p,k)),v:val(p,k)})).filter(q=>q.v!==null);if(!pts.length)return'';const path=pts.map((q,i)=>`${i?'L':'M'} ${q.x} ${q.y}`).join(' ');return `<path d="${path}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>${pts.map((q,i)=>`<circle cx="${q.x}" cy="${q.y}" r="4" fill="white" stroke="${color}" stroke-width="2"><title>${name}: ${money(q.v,unitOf(ps[Math.min(i,ps.length-1)]))}</title></circle>`).join('')}`;}).join('');const labels=ps.map((p,i)=>`<text x="${x(i)}" y="${h-8}" text-anchor="middle" font-size="9" fill="#7b8b85">${p.period?p.period.slice(0,4)+'年':'未設定'}</text>`).join('');$('trendChart').innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="財務指標の期別推移">${grid.join('')}${series}${labels}</svg>`;$('chartLegend').innerHTML=keys.map(([k,n,col])=>`<span><i style="background:${col}"></i>${n}</span>`).join('');}
+
+  const chartKeys=[
+    ['sales','売上高','var(--chart-1,#b42070)'],
+    ['equity','純資産','var(--chart-2,#8750c5)'],
+    ['operatingIncome','営業利益','var(--chart-3,#236b87)']
+  ];
+  const chartUnitScales={'円':.001,'千円':1,'百万円':1000};
+  const chartModeKey='financial-scope-chart-mode-v1';
+  const chartSeries=new Set(chartKeys.map(([key])=>key));
+  let chartMode='line';
+  try{if(localStorage.getItem(chartModeKey)==='bar') chartMode='bar';}catch{}
+  function chartValues(periods,keys){
+    const rows=periods.map(period=>keys.map(([key])=>{
+      const value=val(period,key);
+      if(value===null) return null;
+      const scaled=value*(chartUnitScales[unitOf(period)] ?? 1);
+      return Number.isFinite(scaled)?scaled:null;
+    }));
+    const magnitude=rows.reduce((largest,row)=>row.reduce((n,v)=>v===null?n:Math.max(n,Math.abs(v)),largest),0);
+    const unit=magnitude>=10000?'百万円':magnitude>0&&magnitude<1?'円':'千円';
+    return {unit,rows:rows.map(row=>row.map(v=>v===null?null:v/chartUnitScales[unit]))};
+  }
+  function chartAxis(rows){
+    let min=0,max=0,hasValues=false;
+    for(const row of rows)for(const value of row){
+      if(value===null) continue;
+      hasValues=true;
+      min=Math.min(min,value);
+      max=Math.max(max,value);
+    }
+    if(!hasValues) return null;
+    if(min===max) return {lower:0,upper:1,ticks:[0,.25,.5,.75,1]};
+    const raw=(max-min)/4;
+    const power=10**Math.floor(Math.log10(raw));
+    const step=([1,2,2.5,5,10].find(n=>n>=raw/power) ?? 10)*power;
+    const low=Math.floor(min/step), high=Math.ceil(max/step);
+    return {lower:low*step,upper:high*step,ticks:Array.from({length:high-low+1},(_,i)=>(low+i)*step)};
+  }
+  function renderChart(){
+    const periods=activeCompany().periods;
+    const holder=$('trendChart');
+    const keys=chartKeys.filter(([key])=>chartSeries.has(key));
+    const {unit,rows}=chartValues(periods,keys);
+    const axis=chartAxis(rows);
+    $('chartType').querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.chartMode===chartMode)));
+    $('chartLegend').innerHTML=chartKeys.map(([key,label,color])=>
+      '<button class="btn" type="button" data-chart-series="'+key+'" aria-pressed="'+String(chartSeries.has(key))+'"><i style="background:'+color+'" aria-hidden="true"></i>'+label+'</button>'
+    ).join('');
+    $('chartUnit').textContent=axis?'金額単位 '+unit:'';
+    if(!axis){
+      holder.innerHTML='<div class="empty">表示する指標の決算数値を入力すると、グラフが表示されます。</div>';
+      holder.removeAttribute('tabindex');
+      return;
+    }
+    const fmt=new Intl.NumberFormat('ja-JP',{maximumFractionDigits:10});
+    const height=234,left=Math.max(58,Math.max(...axis.ticks.map(n=>fmt.format(n).length))*7+16),right=12,top=15,bottom=29;
+    const width=Math.max(holder.clientWidth||620,left+right+periods.length*78);
+    const plotWidth=width-left-right,plotHeight=height-top-bottom;
+    const groupWidth=plotWidth/periods.length;
+    const x=index=>left+(index+.5)*groupWidth;
+    const y=value=>top+plotHeight*(1-(value-axis.lower)/(axis.upper-axis.lower));
+    const zero=y(0);
+    const grid=axis.ticks.map(tick=>
+      '<line x1="'+left+'" y1="'+y(tick)+'" x2="'+(width-right)+'" y2="'+y(tick)+'" stroke="var('+(tick===0?'--muted':'--line')+')" stroke-width="'+(tick===0?'1.3':'1')+'"/>'+
+      '<text x="'+(left-7)+'" y="'+(y(tick)+4)+'" text-anchor="end" fill="var(--muted)">'+esc(fmt.format(tick))+'</text>'
+    ).join('');
+    const series=keys.map(([key,name,color],seriesIndex)=>{
+      const values=rows.map(row=>row[seriesIndex]);
+      const tip=index=>'<title>'+esc(periodLabel(periods[index])+' '+name+' '+money(val(periods[index],key),unitOf(periods[index])))+'</title>';
+      if(chartMode==='bar'){
+        const gap=4,barWidth=Math.min(32,(groupWidth*.76-gap*(keys.length-1))/keys.length);
+        const spread=keys.length*barWidth+(keys.length-1)*gap;
+        return values.map((value,i)=>{
+          if(value===null) return '';
+          const barX=x(i)-spread/2+seriesIndex*(barWidth+gap);
+          const upper=Math.min(zero,y(value));
+          const h=Math.max(1.5,Math.abs(zero-y(value)));
+          return '<rect x="'+barX+'" y="'+(value===0?zero-.75:upper)+'" width="'+barWidth+'" height="'+h+'" rx="1.5" fill="'+color+'">'+tip(i)+'</rect>';
+        }).join('');
+      }
+      const path=values.map((value,i)=>value===null?'':(i&&values[i-1]!==null?'L':'M')+x(i)+' '+y(value)).join(' ');
+      const points=values.map((value,i)=>value===null?'':'<circle cx="'+x(i)+'" cy="'+y(value)+'" r="4" fill="var(--paper)" stroke="'+color+'" stroke-width="2">'+tip(i)+'</circle>').join('');
+      return '<path d="'+path+'" fill="none" stroke="'+color+'" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'+points;
+    }).join('');
+    const labels=periods.map((period,i)=>
+      '<text x="'+x(i)+'" y="'+(height-8)+'" text-anchor="middle" fill="var(--muted)">'+
+      esc(period.period?period.period.slice(0,7).replace('-','/'):'未設定')+'</text>'
+    ).join('');
+    const label='決算数値の'+(chartMode==='bar'?'棒グラフ':'折れ線グラフ')+'（'+unit+'）';
+    holder.innerHTML='<svg width="'+width+'" height="'+height+'" viewBox="0 0 '+width+' '+height+'" role="img" aria-label="'+label+'">'+grid+series+labels+'</svg>';
+    if(width>holder.clientWidth+1) holder.setAttribute('tabindex','0');
+    else holder.removeAttribute('tabindex');
+  }
+  function bindChart(){
+    $('chartType').addEventListener('click',event=>{
+      const mode=event.target.closest('[data-chart-mode]')?.dataset.chartMode;
+      if(!mode) return;
+      chartMode=mode;
+      try{localStorage.setItem(chartModeKey,mode);}catch{}
+      renderChart();
+    });
+    $('chartLegend').addEventListener('click',event=>{
+      const key=event.target.closest('[data-chart-series]')?.dataset.chartSeries;
+      if(!key) return;
+      if(chartSeries.has(key)){
+        if(chartSeries.size===1) return;
+        chartSeries.delete(key);
+      }else chartSeries.add(key);
+      renderChart();
+      $('chartLegend').querySelector('[data-chart-series="'+key+'"]')?.focus({preventScroll:true});
+    });
+    if(typeof ResizeObserver==='function'){
+      let last=0;
+      new ResizeObserver(([entry])=>{
+        const width=Math.round(entry.contentRect.width);
+        if(width>0&&width!==last) renderChart();
+        last=width;
+      }).observe($('trendChart'));
+    }
+  }
+
   function renderReport(){const c=activeCompany(),p=currentPeriod(),m=metrics(p),warnings=dataWarnings(p);$('reportCompany').textContent=c.name;$('reportPeriod').textContent=`${periodLabel(p)} · ${p.basis||'区分未設定'} · ${unitOf(p)} · ${p.months||'—'}か月`;$('reportDate').textContent=`作成日：${new Date().toLocaleDateString('ja-JP')}`;const top=[['流動比率',ratio(m.currentRatio)],['当座比率',ratio(m.quickRatio)],['純資産比率（近似）',ratio(m.equityRatio)],['固定長期適合率',ratio(m.fixedLongRatio)],['営業利益率',ratio(m.operatingMargin)],['有利子負債返済年数（参考）',m.debtYears===null?'—':m.debtYears.toFixed(1)+'年']];$('reportContent').innerHTML=`<div class="report-block"><h3>主要指標</h3><div class="table-wrap"><table class="period-table"><thead><tr><th>指標</th><th>分析値</th><th>計算根拠</th></tr></thead><tbody>${top.map(([n,v])=>{const d=metricDefs.find(x=>x.name===n);return `<tr><td>${n}</td><td>${v}</td><td>${d?.source||'—'}</td></tr>`;}).join('')}</tbody></table></div></div><div class="report-block"><h3>確認ポイント</h3><ul>${warnings.map(x=>`<li><b>${x.title}：</b>${x.copy}</li>`).join('')}</ul></div><div class="report-block"><h3>分析上の前提</h3><p>純資産合計を自己資本の近似として使用しています。有利子負債は短期借入金、1年以内返済予定の長期借入金、長期借入金、社債の合計です。未入力項目や決算期の違いにより、指標を算出できない場合があります。</p><p>注意基準は一律の健全性判定ではありません。業種、季節性、会計方針、資金調達環境、将来の返済予定と合わせて確認してください。</p></div><div class="callout">本レポートは、入力された決算書データの整理と確認を支援する参考分析です。信用格付け、融資審査、税務・会計上の結論、将来の返済可能性を示すものではありません。</div>`;}
   function renderThresholds(){const defs=[['currentRatio','流動比率の注意値（%）'],['equityRatio','純資産比率の注意値（%）'],['fixedLongRatio','固定長期適合率の注意値（%）'],['debtYears','返済年数の注意値（年）']],t=activeCompany().thresholds||defaultThresholds;$('thresholdFields').innerHTML=defs.map(([key,label])=>`<div class="field"><label for="threshold-${key}">${label}</label><input id="threshold-${key}" type="number" min="0" step="1" value="${t[key]}"></div>`).join('');}
   function renderDemoNotice(){
@@ -895,7 +1025,7 @@
       : '「しずく旅館」は架空の会社。自分のデータで分析するなら「会社を追加」からスタート。';
   }
   function renderDashboard(){renderEdinetSource();renderTaxProfile();renderDemoNotice();renderCompanySelect();renderKpis();renderMetrics();renderInsights();renderSummary();renderChart();renderReport();updateChatContext();}
-  function page(name){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));const isAid=name==='subsidy'||name==='grant';$(isAid?'aidPage':name+'Page').classList.add('active');document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.page===name));$('crumbLabel').textContent={overview:'ダッシュボード',statements:'決算書を入力',report:'まとめレポート',tax:'税務・税金試算',edinet:'EDINET企業分析',sole:'個人事業の学習',knowledge:'会計・税務ノウハウ',subsidy:'補助金を探す',grant:'助成金を探す',strategy:'中期経営計画',pitch:'ピッチ資料を作る',learning:'学習'}[name];if(isAid)showAidSearch(name);if(name!=='learning')$('studyAudio')?.pause();if(name!=='pitch' && practice?.startAt!=null){stopPracticeClock();renderPracticeSlide();}if(name==='statements')renderInput();if(name==='report')renderReport();$('sidebar').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'});}
+  function page(name){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));const isAid=name==='subsidy'||name==='grant';$(isAid?'aidPage':name+'Page').classList.add('active');document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.page===name));$('crumbLabel').textContent={overview:'ダッシュボード',statements:'決算書を入力',report:'まとめレポート',tax:'税務・税金試算',edinet:'EDINET企業分析',sole:'個人事業の学習',knowledge:'会計・税務ノウハウ',subsidy:'補助金を探す',grant:'助成金を探す',strategy:'中期経営計画',pitch:'ピッチ資料を作る',learning:'学習'}[name];if(isAid)showAidSearch(name);if(name!=='learning')$('studyAudio')?.pause();if(name!=='pitch' && practice?.startAt!=null){stopPracticeClock();renderPracticeSlide();}if(name==='statements')renderInput();if(name==='report')renderReport();if(name==='overview')renderChart();$('sidebar').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'});}
   function toCsv(rows){return rows.map(row=>row.map(v=>{const s=String(v??'');return /[",\n\r]/.test(s)?`"${s.replace(/"/g,'""')}"`:s;}).join(',')).join('\r\n');}
   function download(name,text,type='text/csv;charset=utf-8'){const blob=new Blob(['\ufeff',text],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),500);}
   const csvKeys=['period','months','unit','basis','industry',...fields.bs.map(f=>f.key),...fields.pl.map(f=>f.key),...fields.cf.map(f=>f.key)];
@@ -943,7 +1073,7 @@
     save();
     page('overview');
   }
-  function bind(){$('openSoleDemo').addEventListener('click',showSoleDemo);document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>page(b.dataset.page)));document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>page(b.dataset.goto)));$('companySelect').addEventListener('change',e=>{state.activeId=e.target.value;selectedPeriod=activeCompany().periods.length-1;renderThresholds();renderDashboard();renderInput();save();});$('periodSelect').addEventListener('change',e=>{selectedPeriod=Number(e.target.value);renderInput();renderDashboard();});document.querySelector('.content').addEventListener('input',onFieldChange);document.querySelector('.content').addEventListener('change',onFieldChange);$('thresholdFields').addEventListener('input',e=>{const key=e.target.id?.replace('threshold-',''),t=activeCompany().thresholds;if(!key||!(key in t))return;const n=Number(e.target.value);if(Number.isFinite(n)&&n>=0){t[key]=n;save();renderDashboard();}});
+  function bind(){bindChart();$('openSoleDemo').addEventListener('click',showSoleDemo);document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>page(b.dataset.page)));document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>page(b.dataset.goto)));$('companySelect').addEventListener('change',e=>{state.activeId=e.target.value;selectedPeriod=activeCompany().periods.length-1;renderThresholds();renderDashboard();renderInput();save();});$('periodSelect').addEventListener('change',e=>{selectedPeriod=Number(e.target.value);renderInput();renderDashboard();});document.querySelector('.content').addEventListener('input',onFieldChange);document.querySelector('.content').addEventListener('change',onFieldChange);$('thresholdFields').addEventListener('input',e=>{const key=e.target.id?.replace('threshold-',''),t=activeCompany().thresholds;if(!key||!(key in t))return;const n=Number(e.target.value);if(Number.isFinite(n)&&n>=0){t[key]=n;save();renderDashboard();}});
     $('addPeriodBtn').addEventListener('click',()=>{activeCompany().periods.push(blankPeriod());selectedPeriod=activeCompany().periods.length-1;renderInput();renderDashboard();save();page('statements');});$('deletePeriodBtn').addEventListener('click',()=>{if(activeCompany().periods.length<=1){toast('各社に最低1期のデータが必要です');return;}if(confirm(`${periodLabel(currentPeriod())}を削除しますか？`)){activeCompany().periods.splice(selectedPeriod,1);selectedPeriod=Math.max(0,selectedPeriod-1);renderInput();renderDashboard();save();}});$('saveBtn').addEventListener('click',()=>save(true));$('exportBtn').addEventListener('click',exportCsv);$('templateBtn').addEventListener('click',makeTemplate);$('importFile').addEventListener('change',e=>{if(e.target.files?.[0])importCsv(e.target.files[0]);});$('printBtn').addEventListener('click',()=>window.print());$('reportPrintBtn').addEventListener('click',()=>window.print());$('menuBtn').addEventListener('click',()=>$('sidebar').classList.toggle('open'));
     $('newCompanyBtn').addEventListener('click',()=>{$('newCompanyName').value='';$('newCompanyType').value=entityType();$('companyModal').classList.add('open');$('newCompanyName').focus();});$('duplicateCompanyBtn').addEventListener('click',()=>{const c=activeCompany(),copy={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),name:`${c.name}（複製）`,entityType:entityType(),periods:JSON.parse(JSON.stringify(c.periods)),thresholds:{...c.thresholds}};state.companies.push(copy);state.activeId=copy.id;selectedPeriod=copy.periods.length-1;save();renderThresholds();renderDashboard();renderInput();toast('会社データを複製しました');});$('deleteCompanyBtn').addEventListener('click',()=>{if(state.companies.length<=1){toast('最後の1社は削除できません');return;}if(confirm(`「${activeCompany().name}」と登録データを削除しますか？`)){state.companies=state.companies.filter(c=>c.id!==state.activeId);state.activeId=state.companies[0].id;selectedPeriod=activeCompany().periods.length-1;save();renderThresholds();renderDashboard();renderInput();toast('会社データを削除しました');}});$('cancelCompany').addEventListener('click',()=>$('companyModal').classList.remove('open'));$('createCompany').addEventListener('click',()=>{const n=$('newCompanyName').value.trim();if(!n){toast('会社名を入力してください');return;}createCompany(n,$('newCompanyType').value);$('companyModal').classList.remove('open');page('statements');});$('companyModal').addEventListener('click',e=>{if(e.target===$('companyModal'))$('companyModal').classList.remove('open');});$('newCompanyName').addEventListener('keydown',e=>{if(e.key==='Enter')$('createCompany').click();});}
 
