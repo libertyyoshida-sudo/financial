@@ -2639,18 +2639,18 @@
       fields:[['年間の支出（円）',1200000],['事業使用割合（％）',25,100,.01]],
       calculate:(total,percent)=>{
         const business = Math.round(total * percent / 100);
-        return '事業分 '+money(business)+'円／家事分 '+money(total-business)+'円';
+        return '事業分 '+money(business,'円')+'／家事分 '+money(total-business,'円');
       }},
     opening:{title:'開業費の任意償却を試算',hint:'開業費に該当する未償却残高と、今年償却する予定額を入力します。',
       fields:[['償却前の残高（円）',300000],['今年の償却額（円）',100000]],
       calculate:(balance,writeoff)=>writeoff>balance
         ? '今年の償却額を未償却残高以下にしてください。'
-        : '今年の必要経費 '+money(writeoff)+'円／翌年への未償却残高 '+money(balance-writeoff)+'円'},
+        : '今年の必要経費 '+money(writeoff,'円')+'／翌年への未償却残高 '+money(balance-writeoff,'円')},
     gift:{title:'贈与税の試算（暦年課税）',hint:'受贈者1人の年間合計。相続時精算課税・非課税特例等を除いた一般・特例の対象額を入力します。',
       fields:[['一般贈与財産（円）',1000000],['特例贈与財産（円）',4000000]],
       calculate:(general,special)=>{
         const {base,tax} = estimateCalendarGift(general,special);
-        return '基礎控除後の課税価格 '+money(base)+'円／贈与税の概算 '+money(tax)+'円\n贈与税の概算は円単位。申告時の納付税額の端数処理は別途確認してください。';
+        return '基礎控除後の課税価格 '+money(base,'円')+'／贈与税の概算 '+money(tax,'円')+'\n贈与税の概算は円単位。申告時の納付税額の端数処理は別途確認してください。';
       }},
     vat:{title:'消費税の計算方法を比較',hint:'1業種の概算です。消費税額（地方消費税込み）を入力し、届出・登録など各制度の適用要件を確認してください。',
       fields:[['売上に係る消費税額（円）',600000],['控除できる仕入税額（円）',350000],
@@ -2658,9 +2658,9 @@
         ['特例の適用要件を確認した期間', [['none','適用なし・未確認'],['two','2割特例の対象課税期間'],['three','3割特例の対象（個人・2027/2028年分）']]]],
       calculate:(sales,credit,rate,period)=>{
         const {general,simple,special,specialRate}=estimateVatMethods(sales,credit,rate,period);
-        const generalLabel=general<0 ? '本則課税の控除超過 '+money(-general)+'円（概算）' : '本則課税 '+money(general)+'円';
-        return [generalLabel,'簡易課税 '+money(simple)+'円',
-          special===null ? '特例は未選択' : (specialRate/10)+'割特例 '+money(special)+'円'].join('\n');
+        const generalLabel=general<0 ? '本則課税の控除超過 '+money(-general,'円')+'（概算）' : '本則課税 '+money(general,'円');
+        return [generalLabel,'簡易課税 '+money(simple,'円'),
+          special===null ? '特例は未選択' : (specialRate/10)+'割特例 '+money(special,'円')+''].join('\n');
       }}
   };
 
