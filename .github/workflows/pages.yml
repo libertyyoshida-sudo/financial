@@ -6,8 +6,11 @@ on:
     paths:
       - "index.html"
       - "financial-analysis-design.md"
+      - "scripts/collect-subsidies.mjs"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
+  schedule:
+    - cron: '27 21 * * *'
 
 permissions:
   contents: read
@@ -33,6 +36,8 @@ jobs:
         run: |
           mkdir dist
           cp index.html financial-analysis-design.md dist/
+      - name: Fetch public J-Grants listings
+        run: node scripts/collect-subsidies.mjs dist/subsidy-catalog.json
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
         with:
