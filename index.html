@@ -258,6 +258,12 @@
     .study-choices .btn[data-answer=wrong]{color:var(--red);border-color:var(--red);background:var(--red-bg)}
     .study-actions button:disabled{opacity:.55;cursor:default}
     @media(max-width:760px){.study-layout{grid-template-columns:1fr}.study-list{grid-template-columns:repeat(2,minmax(0,1fr))}.study-lesson h2{font-size:18px}}
+
+    .study-coach{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:12px}
+    .study-coach strong{color:var(--green)}
+    #studyLanguageFilters,#studyTrackWrap{margin-top:9px}
+    .study-phrase audio{display:block;width:100%;max-width:420px;margin:9px 0}
+    .study-audio-link{color:var(--green);font-size:12px}
   </style>
 </head>
 <body>
@@ -702,6 +708,7 @@
         </nav>
         <div class="study-layout">
           <aside class="card form-card" aria-label="学ぶ内容を選ぶ">
+            <div class="field"><label for="studyPersona">先生のキャラクター</label><select id="studyPersona"></select></div>
             <div id="studyLanguageFilters">
               <div class="field"><label for="studyLanguage">言語</label><select id="studyLanguage"></select></div>
               <div class="field"><label for="studyContext">場面</label><select id="studyContext"></select></div>
@@ -714,6 +721,7 @@
           </aside>
           <article class="card form-card study-lesson" aria-labelledby="studyLessonTitle">
             <h2 id="studyLessonTitle" tabindex="-1"></h2>
+            <div class="study-coach"><strong id="studyCoachName"></strong><p id="studyCoachMethod"></p></div>
             <div id="studyLessonBody"></div>
             <div class="study-actions">
               <button type="button" class="btn" id="studyPrevious">前のレッスン</button>
@@ -856,7 +864,7 @@
   function renderReport(){const c=activeCompany(),p=currentPeriod(),m=metrics(p),warnings=dataWarnings(p);$('reportCompany').textContent=c.name;$('reportPeriod').textContent=`${periodLabel(p)} · ${p.basis||'区分未設定'} · ${unitOf(p)} · ${p.months||'—'}か月`;$('reportDate').textContent=`作成日：${new Date().toLocaleDateString('ja-JP')}`;const top=[['流動比率',ratio(m.currentRatio)],['当座比率',ratio(m.quickRatio)],['純資産比率（近似）',ratio(m.equityRatio)],['固定長期適合率',ratio(m.fixedLongRatio)],['営業利益率',ratio(m.operatingMargin)],['有利子負債返済年数（参考）',m.debtYears===null?'—':m.debtYears.toFixed(1)+'年']];$('reportContent').innerHTML=`<div class="report-block"><h3>主要指標</h3><div class="table-wrap"><table class="period-table"><thead><tr><th>指標</th><th>分析値</th><th>計算根拠</th></tr></thead><tbody>${top.map(([n,v])=>{const d=metricDefs.find(x=>x.name===n);return `<tr><td>${n}</td><td>${v}</td><td>${d?.source||'—'}</td></tr>`;}).join('')}</tbody></table></div></div><div class="report-block"><h3>確認ポイント</h3><ul>${warnings.map(x=>`<li><b>${x.title}：</b>${x.copy}</li>`).join('')}</ul></div><div class="report-block"><h3>分析上の前提</h3><p>純資産合計を自己資本の近似として使用しています。有利子負債は短期借入金、1年以内返済予定の長期借入金、長期借入金、社債の合計です。未入力項目や決算期の違いにより、指標を算出できない場合があります。</p><p>注意基準は一律の健全性判定ではありません。業種、季節性、会計方針、資金調達環境、将来の返済予定と合わせて確認してください。</p></div><div class="callout">本レポートは、入力された決算書データの整理と確認を支援する参考分析です。信用格付け、融資審査、税務・会計上の結論、将来の返済可能性を示すものではありません。</div>`;}
   function renderThresholds(){const defs=[['currentRatio','流動比率の注意値（%）'],['equityRatio','純資産比率の注意値（%）'],['fixedLongRatio','固定長期適合率の注意値（%）'],['debtYears','返済年数の注意値（年）']],t=activeCompany().thresholds||defaultThresholds;$('thresholdFields').innerHTML=defs.map(([key,label])=>`<div class="field"><label for="threshold-${key}">${label}</label><input id="threshold-${key}" type="number" min="0" step="1" value="${t[key]}"></div>`).join('');}
   function renderDashboard(){renderEdinetSource();renderTaxProfile();$('demoNotice').hidden=!activeCompany().isDemo;renderCompanySelect();renderKpis();renderMetrics();renderInsights();renderSummary();renderChart();renderReport();updateChatContext();}
-  function page(name){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));const isAid=name==='subsidy'||name==='grant';$(isAid?'aidPage':name+'Page').classList.add('active');document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.page===name));$('crumbLabel').textContent={overview:'ダッシュボード',statements:'決算書を入力',report:'まとめレポート',tax:'税務・税金試算',edinet:'EDINET企業分析',sole:'個人事業の学習',knowledge:'会計・税務ノウハウ',subsidy:'補助金を探す',grant:'助成金を探す',strategy:'中期経営計画',pitch:'ピッチ資料を作る',learning:'学習'}[name];if(isAid)showAidSearch(name);if(name!=='pitch' && practice?.startAt!=null){stopPracticeClock();renderPracticeSlide();}if(name==='statements')renderInput();if(name==='report')renderReport();$('sidebar').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'});}
+  function page(name){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));const isAid=name==='subsidy'||name==='grant';$(isAid?'aidPage':name+'Page').classList.add('active');document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.page===name));$('crumbLabel').textContent={overview:'ダッシュボード',statements:'決算書を入力',report:'まとめレポート',tax:'税務・税金試算',edinet:'EDINET企業分析',sole:'個人事業の学習',knowledge:'会計・税務ノウハウ',subsidy:'補助金を探す',grant:'助成金を探す',strategy:'中期経営計画',pitch:'ピッチ資料を作る',learning:'学習'}[name];if(isAid)showAidSearch(name);if(name!=='learning')$('studyAudio')?.pause();if(name!=='pitch' && practice?.startAt!=null){stopPracticeClock();renderPracticeSlide();}if(name==='statements')renderInput();if(name==='report')renderReport();$('sidebar').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'});}
   function toCsv(rows){return rows.map(row=>row.map(v=>{const s=String(v??'');return /[",\n\r]/.test(s)?`"${s.replace(/"/g,'""')}"`:s;}).join(',')).join('\r\n');}
   function download(name,text,type='text/csv;charset=utf-8'){const blob=new Blob(['\ufeff',text],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),500);}
   const csvKeys=['period','months','unit','basis','industry',...fields.bs.map(f=>f.key),...fields.pl.map(f=>f.key),...fields.cf.map(f=>f.key)];
@@ -2215,6 +2223,7 @@
     });
     personaPicker.addEventListener('change',()=>{
       appearance.persona = personaPicker.value;
+      if(studySettings.persona==='current') renderStudyTeacher();
       saveAppearance();
       setChatProfile();
       chatAnswerController?.abort();
@@ -4476,31 +4485,31 @@
   const studyContexts={daily:'日常会話',business:'ビジネス会話',accounting:'会計用語'};
   // Each card uses Japanese, English, Simplified Chinese, French, Spanish and Modern Standard Arabic.
   const studyPhraseGroups = {
-    daily:[
-      ['こんにちは。はじめまして。','Hello. Nice to meet you.','您好，很高兴认识您。','Bonjour, enchanté de faire votre connaissance.','Hola, mucho gusto.','مرحبًا، تشرفت بلقائك.','初対面のあいさつ。丁寧な場面でも使えます。'],
-      ['駅はどこですか？','Where is the station?','车站在哪里？','Où est la gare ?','¿Dónde está la estación?','أين تقع المحطة؟','行き先を別の場所に置き換えて練習しましょう。'],
-      ['もう一度言っていただけますか？','Could you say that again?','您能再说一遍吗？','Pourriez-vous répéter ?','¿Podría repetirlo?','هل يمكنك أن تقول ذلك مرة أخرى؟','聞き取れなかったときに丁寧に聞き返す表現です。'],
-      ['これはいくらですか？','How much is this?','这个多少钱？','Combien ça coûte ?','¿Cuánto cuesta esto?','كم سعر هذا؟','品物を示しながら値段を尋ねます。'],
-      ['予約しています。','I have a reservation.','我有预订。','J’ai une réservation.','Tengo una reserva.','لدي حجز.','ホテルやレストランで。次に予約名を伝えます。'],
-      ['カードで支払えますか？','Can I pay by card?','可以刷卡吗？','Puis-je payer par carte ?','¿Puedo pagar con tarjeta?','هل يمكنني الدفع بالبطاقة؟','支払い方法を確認します。カード・現金などの言い換えも練習できます。']
+    "daily":[
+      ["こんにちは。はじめまして。","Hello. Nice to meet you.","您好，很高兴认识您。","Bonjour, enchanté de faire votre connaissance.","Hola, mucho gusto.","مرحبًا، تشرفت بلقائك.","初対面のあいさつ。丁寧な場面でも使えます。"],
+      ["駅はどこですか？","Where is the station?","车站在哪里？","Où est la gare ?","¿Dónde está la estación?","أين تقع المحطة؟","行き先を別の場所に置き換えて練習しましょう。"],
+      ["もう一度言っていただけますか？","Could you say that again?","您能再说一遍吗？","Pourriez-vous répéter ?","¿Podría repetirlo?","هل يمكنك أن تقول ذلك مرة أخرى؟","聞き取れなかったときに丁寧に聞き返す表現です。"],
+      ["これはいくらですか？","How much is this?","这个多少钱？","Combien ça coûte ?","¿Cuánto cuesta esto?","كم سعر هذا؟","品物を示しながら値段を尋ねます。"],
+      ["予約しています。","I have a reservation.","我有预订。","J’ai une réservation.","Tengo una reserva.","لدي حجز.","ホテルやレストランで。次に予約名を伝えます。"],
+      ["カードで支払えますか？","Can I pay by card?","可以刷卡吗？","Puis-je payer par carte ?","¿Puedo pagar con tarjeta?","هل يمكنني الدفع بالبطاقة؟","支払い方法を確認します。カード・現金などの言い換えも練習できます。"]
     ],
-    business:[
-      ['お時間をいただき、ありがとうございます。','Thank you for your time.','感谢您抽出时间。','Merci de m’avoir accordé du temps.','Gracias por su tiempo.','أشكركم على وقتكم.','面談や打ち合わせの冒頭・末尾に使えます。'],
-      ['来週、打ち合わせを設定できますか？','Could we schedule a meeting next week?','我们可以安排下周开会吗？','Pourrions-nous fixer une réunion la semaine prochaine ?','¿Podríamos programar una reunión la próxima semana?','هل يمكننا تحديد موعد لاجتماع الأسبوع المقبل؟','打ち合わせの候補を出す表現です。続けて日付と時刻を提案しましょう。'],
-      ['お見積もりをお送りいただけますか？','Could you send us a quote?','可以给我们发一份报价单吗？','Pourriez-vous nous envoyer un devis ?','¿Podría enviarnos un presupuesto?','هل يمكنكم إرسال عرض سعر إلينا؟','金額・内訳・有効期限を確認する場面です。'],
-      ['納期をご確認いただけますか？','Could you confirm the delivery date?','请问您能确认交付日期吗？','Pourriez-vous confirmer la date de livraison ?','¿Podría confirmar la fecha de entrega?','هل يمكنكم تأكيد موعد التسليم؟','日付が伝わったら、時差や営業日も確認しましょう。'],
-      ['議事録をお送りします。','I’ll send you the meeting minutes.','我会把会议纪要发给您。','Je vous enverrai le compte rendu de la réunion.','Le enviaré el acta de la reunión.','سأرسل إليكم محضر الاجتماع.','会議後の連絡。英語の minutes はここでは「議事録」です。'],
-      ['社内で確認して、ご連絡します。','We’ll check internally and get back to you.','我们会在内部确认后回复您。','Nous allons vérifier en interne et revenir vers vous.','Lo revisaremos internamente y le responderemos.','سنتحقق من الأمر داخليًا ونرد عليكم.','その場で回答できないときに使えます。返答予定日を添えると明確です。']
+    "business":[
+      ["お時間をいただき、ありがとうございます。","Thank you for your time.","感谢您抽出时间。","Merci de m’avoir accordé du temps.","Gracias por su tiempo.","أشكركم على وقتكم.","面談や打ち合わせの冒頭・末尾に使えます。"],
+      ["来週、打ち合わせを設定できますか？","Could we schedule a meeting next week?","我们可以安排下周开会吗？","Pourrions-nous fixer une réunion la semaine prochaine ?","¿Podríamos programar una reunión la próxima semana?","هل يمكننا تحديد موعد لاجتماع الأسبوع المقبل؟","打ち合わせの候補を出す表現です。続けて日付と時刻を提案しましょう。"],
+      ["お見積もりをお送りいただけますか？","Could you send us a quote?","可以给我们发一份报价单吗？","Pourriez-vous nous envoyer un devis ?","¿Podría enviarnos un presupuesto?","هل يمكنكم إرسال عرض سعر إلينا؟","金額・内訳・有効期限を確認する場面です。"],
+      ["納期をご確認いただけますか？","Could you confirm the delivery date?","请问您能确认交付日期吗？","Pourriez-vous confirmer la date de livraison ?","¿Podría confirmar la fecha de entrega?","هل يمكنكم تأكيد موعد التسليم؟","日付が伝わったら、時差や営業日も確認しましょう。"],
+      ["議事録をお送りします。","I’ll send you the meeting minutes.","我会把会议纪要发给您。","Je vous enverrai le compte rendu de la réunion.","Le enviaré el acta de la reunión.","سأرسل إليكم محضر الاجتماع.","会議後の連絡。英語の minutes はここでは「議事録」です。"],
+      ["社内で確認して、ご連絡します。","We’ll check internally and get back to you.","我们会在内部确认后回复您。","Nous allons vérifier en interne et revenir vers vous.","Lo revisaremos internamente y le responderemos.","سنتحقق من الأمر داخليًا ونرد عليكم.","その場で回答できないときに使えます。返答予定日を添えると明確です。"]
     ],
-    accounting:[
-      ['貸借対照表','balance sheet','资产负债表','bilan','balance general','الميزانية العمومية','ある時点の資産・負債・純資産を示す表です。'],
-      ['損益計算書','income statement','利润表','compte de résultat','estado de resultados','قائمة الدخل','一定期間の収益・費用と利益を示す表です。'],
-      ['キャッシュ・フロー計算書','cash flow statement','现金流量表','tableau des flux de trésorerie','estado de flujos de efectivo','قائمة التدفقات النقدية','一定期間の現金・現金同等物の増減を示します。'],
-      ['営業利益','operating profit','营业利润','résultat d’exploitation','resultado operativo','الربح التشغيلي','営業活動から得た利益を表します。会計基準や資料の定義も確認しましょう。'],
-      ['売掛金（営業債権）','trade receivables','应收账款','créances clients','cuentas por cobrar comerciales','الذمم المدينة التجارية','商品・サービスを売上計上し、まだ回収していない金額です。'],
-      ['買掛金（営業債務）','trade payables','应付账款','dettes fournisseurs','cuentas por pagar comerciales','الذمم الدائنة التجارية','仕入先に、商品やサービスの代金をまだ支払っていない金額です。'],
-      ['減価償却（有形固定資産）','depreciation','折旧','amortissement des immobilisations corporelles','depreciación','إهلاك الأصول الملموسة','有形固定資産の償却対象額を使用期間に配分する考え方です。'],
-      ['請求書','invoice','发票','facture','factura','فاتورة','取引の明細と請求額を示す書類。中国語の「发票」には税務上の所定書類を指す用法もあります。']
+    "accounting":[
+      ["貸借対照表","balance sheet","资产负债表","bilan","balance general","الميزانية العمومية","ある時点の資産・負債・純資産を示す表です。"],
+      ["損益計算書","income statement","利润表","compte de résultat","estado de resultados","قائمة الدخل","一定期間の収益・費用と利益を示す表です。"],
+      ["キャッシュ・フロー計算書","cash flow statement","现金流量表","tableau des flux de trésorerie","estado de flujos de efectivo","قائمة التدفقات النقدية","一定期間の現金・現金同等物の増減を示します。"],
+      ["営業利益","operating profit","营业利润","résultat d’exploitation","resultado operativo","الربح التشغيلي","営業活動から得た利益を表します。会計基準や資料の定義も確認しましょう。"],
+      ["売掛金（営業債権）","trade receivables","应收账款","créances clients","cuentas por cobrar comerciales","الذمم المدينة التجارية","商品・サービスを売上計上し、まだ回収していない金額です。"],
+      ["買掛金（営業債務）","trade payables","应付账款","dettes fournisseurs","cuentas por pagar comerciales","الذمم الدائنة التجارية","仕入先に、商品やサービスの代金をまだ支払っていない金額です。"],
+      ["減価償却（有形固定資産）","depreciation","折旧","amortissement des immobilisations corporelles","depreciación","إهلاك الأصول الملموسة","有形固定資産の償却対象額を使用期間に配分する考え方です。"],
+      ["請求書","invoice","发票","facture","factura","فاتورة","取引の明細と請求額を示す書類。中国語の「发票」には税務上の所定書類を指す用法もあります。"]
     ]
   };
 
@@ -4563,15 +4572,15 @@
 
   const studyKey='financial-scope-learning-v1';
   const studyLangColumns=['en','zh','fr','es','ar'];
-  const studySettings={area:'language',language:'en',context:'daily',tracks:{ai:'jdla',it:'itp'},positions:{},solved:{}};
+  const studySettings={area:'language',language:'en',context:'daily',persona:'current',tracks:{ai:'jdla',it:'itp'},positions:{},solved:{}};
   let studyTesting=false;
   let studyLocked=false;
-  let studySpeechId=0;
   try{
     const saved=JSON.parse(localStorage.getItem(studyKey)||'{}');
     if(['language','ai','it'].includes(saved?.area)) studySettings.area=saved.area;
     if(Object.hasOwn(studyLanguages,saved?.language)) studySettings.language=saved.language;
     if(Object.hasOwn(studyContexts,saved?.context)) studySettings.context=saved.context;
+    if(saved?.persona==='current'||Object.hasOwn(chatPersonas,saved?.persona)) studySettings.persona=saved.persona;
     for(const area of ['ai','it']){
       const key=saved?.tracks?.[area];
       if(Object.hasOwn(studyTracks,key)&&studyTracks[key].area===area) studySettings.tracks[area]=key;
@@ -4589,6 +4598,61 @@
     const items=isLanguage?studyPhraseGroups[context]:studyTracks[id].lessons;
     const index=Math.min(Math.max(0,Number.isInteger(positions[id])?positions[id]:0),items.length-1);
     return {area,isLanguage,id,language,context,items,index};
+  }
+
+  // Distinct methods plus coaching messages for a first attempt and a retry.
+  const studyTeachers={
+    gal:{how:'身近な場面に置き換えて、要点を一言でつかむよ💖',
+      language:'旅行や仕事で使う場面を想像して、まずそのまま一回マネしてみよ。',
+      ai:'頼みたい仕事を一個に絞って、「いい回答ってどんなの？」まで決めよ。',
+      it:'自分が使ってるアプリに当てはめて、この機能が何をしてるか説明してみよ。',
+      right:'バッチリ！ 理由も一言で言えたら、実際に使えるよ✨',wrong:'ここからだよ！ 選択肢を一つずつ比べて、題意に合わないものを外してみよ👀'},
+    kids:{how:'短い言葉で、わかるところから一つずつ進めよう🐾',
+      language:'だれが、だれに、どこで言うことばかな？ 場面が見えたら声に出そう。',
+      ai:'AIにおねがいすることと、人がたしかめることを、二つに分けてみよう。',
+      it:'「入れるもの」「すること」「出てくるもの」を、順番にならべてみよう。',
+      right:'よくできたね！ いまの答えを、だれかに教えるつもりで言ってみよう🐻',wrong:'だいじょうぶ。むずかしい言葉は解説に戻って、一つだけ意味を見つけよう。'},
+    anime:{how:'調査開始！ 手がかりから答えにたどり着こう✨',
+      language:'表現の中から、時刻・場所・金額などの手がかりを見つけよう。',
+      ai:'AIが使った情報と、人が確認できる根拠を照らし合わせよう。',
+      it:'結果に至るまでに、どのデータがどう変わるか順に追跡しよう。',
+      right:'手がかりがつながったね！ 似たケースでも同じ考え方が使えるか調査してみよう。',wrong:'手がかりを一つ見直そう。問題文の条件と答えがどこでずれたか探してみて。'},
+    school:{how:'放課後の勉強会みたいに、例題を自分の話に変えて覚えよう🎒',
+      language:'友だちと練習するつもりで、場所・金額・相手のどれかを変えて言ってみよう。',
+      ai:'同じ依頼を2通りの指示文で試して、どこで回答が変わるか比べよう。',
+      it:'ノートに処理の順番を書いて、途中の値を一つずつ確認しよう。',
+      right:'いいね！ 次は入力例を少し変えて、同じ理由で説明できるか試そう。',wrong:'惜しい。違う選択肢を選ぶ前に、問題文のキーワードに線を引いてみよう。'},
+    street:{how:'一つずつ手を動かせば身につくぜ。まず例を一回やってみよう🔥',
+      language:'一息で言おうとしなくていい。意味の切れ目で区切ってから、つなげて言おうぜ。',
+      ai:'ツールに任せる範囲を決めて、出てきた結果は自分で確かめようぜ。',
+      it:'条件を一個変えて、結果がどうなるか自分で予想してから確かめよう。',
+      right:'よし、できたな！ 次は同じことを別の例でやってみようぜ。',wrong:'どの条件を見落としたか、一回だけ戻って確認だ。そこが分かれば次に進めるぜ。'},
+    accountant:{how:'用語の定義、適用する条件、根拠の順に整理しましょう。',
+      language:'表現を使う取引や場面を特定し、似た用語との意味の違いを確認しましょう。',
+      ai:'入力した事実とAIが補った仮説を区分し、数値や根拠は元資料と照合しましょう。',
+      it:'条件、測定単位、対象範囲をそろえて、答えが成立する理由を言語化しましょう。',
+      right:'正しく整理できました。判断に使った定義と前提を確認しましょう。',wrong:'定義と問題文の条件を照合し、当てはまらない選択肢を除外しましょう。'},
+    consultant:{how:'結論から押さえ、要点を整理したら仕事で使う場面に当てはめましょう。',
+      language:'相手・目的・結果の三つを決め、この表現がどこで役立つか説明しましょう。',
+      ai:'業務のボトルネックを一つ選び、AIの出力が使える条件と確認担当を決めましょう。',
+      it:'仕組みそのものと、導入によって解決する課題を分けて説明してみましょう。',
+      right:'要点をつかめています。自分の業務で使う場面を一つ挙げてみましょう。',wrong:'まず問われている論点を絞り、選択肢ごとに「どの条件を満たすか」を見ましょう。'},
+    comedian:{how:'つい混同しそうなものを並べて、「そこは違うやろ」と覚えよう🎙️',
+      language:'使う相手や場面をわざと入れ替えて、どこが不自然になるか考えよう。',
+      ai:'自信満々な回答にも「その数字、どこから来たん？」。出典を一つ確認しよう。',
+      it:'似た用語を一組選び、「どっちが何を担当してる？」と掛け合いで整理しよう。',
+      right:'その答え、筋が通ってる！ 次は間違えやすい選択肢に一言ツッコんでみよう。',wrong:'混ざりやすい所やね。二つ並べて、役割の違いを一言で説明してみよう。'}
+  };
+  function studyTeacher(){
+    const key=studySettings.persona==='current'?appearance.persona:studySettings.persona;
+    return Object.hasOwn(studyTeachers,key)?key:'gal';
+  }
+  function renderStudyTeacher(active=studyActive()){
+    const key=studyTeacher();
+    const {name,icon}=chatPersonas[key];
+    const tutor=studyTeachers[key];
+    $('studyCoachName').textContent=icon+' '+name;
+    $('studyCoachMethod').textContent=studyTesting?tutor[active.area]:tutor.how+' '+tutor[active.area];
   }
   function studySolved(id,index){
     return Object.hasOwn(studySettings.solved,id+':'+index) && studySettings.solved[id+':'+index]===true;
@@ -4620,7 +4684,9 @@
     $('studyProgress').textContent=complete+' / '+items.length+' レッスン正解済み';
   }
   function renderStudy(){
+    $('studyAudio')?.pause();
     const active=studyActive();
+    renderStudyTeacher(active);
     const {area,isLanguage,id,language,items,index}=active;
     $('learningPage').querySelectorAll('[data-study-area]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.studyArea===area)));
     $('studyLanguageFilters').hidden=!isLanguage;
@@ -4630,7 +4696,7 @@
       studySetOptions($('studyTrack'),trackEntries);
       $('studyTrack').value=id;
     }
-    $('studyIntro').textContent=isLanguage ? '表現の意味を確かめてからクイズに挑戦。読み上げには端末の音声を使用します。' :
+    $('studyIntro').textContent=isLanguage ? '表現と発音を確かめてからクイズに挑戦。お手本は合成音声です。' :
       studyTracks[id].description+' 収録問題はオリジナルの練習問題です。最新の出題範囲は公式資料を参照してください。';
     $('studySources').innerHTML=isLanguage?'':studyTracks[id].links.map(([label,href])=>
       '<a href="'+esc(href)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+' ↗</a>'
@@ -4651,8 +4717,12 @@
         '<button type="button" class="btn" data-study-action="review">解説に戻る</button>';
     }else if(isLanguage){
       const foreign=row[1+studyLangColumns.indexOf(language)];
+      const recording='./learning-audio/'+language+'/'+active.context+'/'+(index+1)+'.mp3';
       $('studyLessonBody').innerHTML='<div class="study-phrase"><p lang="'+studyLanguages[language][1]+'" dir="'+(language==='ar'?'rtl':'ltr')+'">'+esc(foreign)+'</p>'+
-        '<p>'+esc(row[6])+'</p><button type="button" class="btn" data-study-action="speak">読み上げ</button><p id="studyAudioStatus" class="subtitle" role="status"></p></div>'+
+
+        '<p>'+esc(row[6])+'</p><audio id="studyAudio" controls preload="none" src="'+recording+'" aria-label="お手本の発音"></audio>'+
+        '<button type="button" class="btn" data-study-action="speak">お手本を聞く</button> <a href="'+recording+'" class="study-audio-link">MP3を開く</a>'+
+        '<p id="studyAudioStatus" class="subtitle" role="status"></p></div>'+
         '<button type="button" class="btn btn-primary" data-study-action="test">クイズに挑戦</button>';
     }else{
       $('studyLessonBody').innerHTML='<p>'+esc(row[1])+'</p><div class="study-practice"><h3>手を動かしてみる</h3><p>'+esc(row[2])+'</p>'+
@@ -4667,7 +4737,7 @@
     button.dataset.answer=correct?'right':'wrong';
     const feedback=$('studyFeedback');
     if(!correct){
-      feedback.textContent='もう一度考えてみましょう。解説にも戻れます。';
+      feedback.textContent=studyTeachers[studyTeacher()].wrong;
       button.setAttribute('aria-disabled','true');
       return;
     }
@@ -4675,37 +4745,36 @@
     studySettings.solved[active.id+':'+active.index]=true;
     const saved=saveStudy();
     studyUpdateList(active);
-    feedback.textContent='正解。'+studyQuiz(active).explanation+(saved?'':' ブラウザに進捗を保存できませんでした。');
+    feedback.textContent='正解。'+studyTeachers[studyTeacher()].right+' '+studyQuiz(active).explanation+(saved?'':' ブラウザに進捗を保存できませんでした。');
     $('studyLessonBody').querySelectorAll('[data-study-choice]').forEach(choice=>choice.setAttribute('aria-disabled','true'));
   }
-  function studySpeak(active){
+  async function studySpeak(){
+    const audio=$('studyAudio');
     const status=$('studyAudioStatus');
-    if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){status.textContent='このブラウザでは読み上げを利用できません。';return;}
-    const tag=studyLanguages[active.language][1];
-    const voices=speechSynthesis.getVoices().filter(voice=>voice.localService&&
-      (voice.lang.toLowerCase()===tag.toLowerCase() || voice.lang.split('-')[0]===tag.split('-')[0]));
-    const voice=voices.find(one=>one.lang.toLowerCase()===tag.toLowerCase())||voices[0];
-    if(!voice){status.textContent='この言語の端末内音声が見つかりません。端末の言語・音声設定をご確認ください。';return;}
-    const id=++studySpeechId;
-    speechSynthesis.cancel();
-    const audio=new SpeechSynthesisUtterance(active.items[active.index][1+studyLangColumns.indexOf(active.language)]);
-    audio.voice=voice;
-    audio.lang=voice.lang;
-    audio.rate=.9;
-    audio.onend=()=>{if(id===studySpeechId) status.textContent='読み上げが終わりました。';};
-    audio.onerror=()=>{if(id===studySpeechId) status.textContent='読み上げができませんでした。';};
-    speechSynthesis.speak(audio);
-    status.textContent='読み上げ中…';
+    if(!audio||!status) return;
+    try{
+      if(audio.ended) audio.currentTime=0;
+      await audio.play();
+      status.textContent='';
+    }catch{
+      status.textContent='再生できませんでした。音量と通信を確認するか、「MP3を開く」をお試しください。';
+    }
   }
   function studyChange(focus=false){
     studyTesting=false;
     studyLocked=false;
-    if(studySpeechId){studySpeechId++;window.speechSynthesis?.cancel();}
     saveStudy();
     renderStudy();
     if(focus) $('studyLessonTitle').focus();
   }
   function bindStudy(){
+    studySetOptions($('studyPersona'),[['current','現在のチャット相手に合わせる'],...Object.entries(chatPersonas).map(([key,{icon,name}])=>[key,icon+' '+name])]);
+    $('studyPersona').value=studySettings.persona;
+    $('studyPersona').addEventListener('change',()=>{
+      studySettings.persona=$('studyPersona').value;
+      saveStudy();
+      renderStudyTeacher();
+    });
     studySetOptions($('studyLanguage'),Object.entries(studyLanguages).map(([key,[label]])=>[key,label]));
     studySetOptions($('studyContext'),Object.entries(studyContexts));
     $('studyLanguage').value=studySettings.language;
@@ -4738,7 +4807,7 @@
         renderStudy();
         $('studyLessonTitle').focus();
       }
-      if(studyAction==='speak') studySpeak(studyActive());
+      if(studyAction==='speak') studySpeak();
       if(studyAction==='copy'){
         const active=studyActive();
         const text=active.items[active.index][2];
