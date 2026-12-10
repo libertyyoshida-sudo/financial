@@ -177,6 +177,20 @@
     .aid-note{margin:8px 0}
     .aid-checks{display:grid;gap:7px;margin-bottom:14px}
     #aidPlan{scroll-margin-top:82px}
+
+    .strategy-fields{grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));margin-bottom:12px}
+    .strategy-fields :is(input,select,textarea){width:100%}
+    .strategy-fields textarea{min-height:66px;resize:vertical;color:var(--ink);background:var(--white);border:1px solid var(--line);border-radius:8px;padding:8px}
+    .strategy-actions{display:flex;gap:9px;flex-wrap:wrap}
+    .strategy-space{margin-top:19px}.strategy-note{margin:7px 0;min-height:1em}
+    .strategy-table{width:100%;min-width:415px;border-collapse:collapse}
+    .strategy-table :is(td,th){padding:7px 9px;border-bottom:1px solid var(--line);text-align:right}
+    .strategy-table :is(td,th):first-child{text-align:left}
+    .strategy-table th{background:var(--mint)}
+    .strategy-preview{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,295px),1fr));gap:12px}
+    .strategy-slide{padding:14px 15px;border-top:4px solid var(--pitch-color,var(--green));overflow-wrap:anywhere}
+    .strategy-slide h2{margin:0 0 8px;font-size:17px}.strategy-slide p{margin:6px 0;white-space:pre-wrap}
+    .strategy-slide .subtitle{font-size:11px}
   </style>
 </head>
 <body>
@@ -193,6 +207,8 @@
     <button class="nav-item" data-page="knowledge"><span class="nav-icon" aria-hidden="true">◇</span>会計・税務ノウハウ</button>
     <button class="nav-item" data-page="subsidy"><span class="nav-icon" aria-hidden="true">◈</span>補助金を探す</button>
     <button class="nav-item" data-page="grant"><span class="nav-icon" aria-hidden="true">◇</span>助成金を探す</button>
+    <button class="nav-item" data-page="strategy"><span class="nav-icon" aria-hidden="true">▥</span>中期経営計画</button>
+    <button class="nav-item" data-page="pitch"><span class="nav-icon" aria-hidden="true">▱</span>ピッチ資料を作る</button>
     <div class="sidebar-bottom"><span class="local-dot"></span>この端末にデータを保存中<br><span style="padding-left:13px">外部サーバーへ送信しません</span></div>
   </aside>
   <main class="main">
@@ -470,6 +486,52 @@
           </form>
         </section>
       </section>
+
+      <section class="page" id="strategyPage" aria-labelledby="strategyHeading">
+        <header class="page-head"><div><h1 id="strategyHeading">中期経営計画</h1><p class="subtitle">経営方針・重点施策・KPIを整理し、3〜5年の売上と営業利益を試算する。</p></div></header>
+        <form id="strategyForm" class="card form-card">
+          <h2 class="form-title">方針と実行計画</h2>
+          <div class="fields strategy-fields" id="strategyTextFields"></div>
+          <div class="strategy-actions">
+            <button class="btn" type="button" id="strategySample">空欄にサンプルを入れる</button>
+            <button class="btn" type="button" id="strategyImport">選択中の決算期の数値を取り込む</button>
+          </div>
+          <h2 class="form-title strategy-space">収益計画（単位 万円）</h2>
+          <div class="fields strategy-fields">
+            <div class="field"><label for="strategyYears">計画年数</label><select id="strategyYears" name="years"><option value="3">3年</option><option value="4">4年</option><option value="5">5年</option></select></div>
+            <div class="field"><label for="strategyBaseYear">基準決算年</label><input id="strategyBaseYear" name="baseYear" type="number" min="1900" max="2200" step="1"></div>
+            <div class="field"><label for="strategyBaseSales">基準年売上高（万円）</label><input id="strategyBaseSales" name="sales" type="number" min=".01" max="100000000" step=".01"></div>
+            <div class="field"><label for="strategyBaseProfit">基準年営業利益（万円）</label><input id="strategyBaseProfit" name="profit" type="number" min="-100000000" max="100000000" step=".01"></div>
+            <div class="field"><label for="strategyGrowth">年間売上成長率（％）</label><input id="strategyGrowth" name="growth" type="number" min="-99" max="300" step=".01"></div>
+            <div class="field"><label for="strategyMargin">最終年の営業利益率（％）</label><input id="strategyMargin" name="margin" type="number" min="-100" max="100" step=".01"></div>
+          </div>
+          <p class="subtitle strategy-note">売上は年間成長率を複利で適用し、営業利益率は基準年から最終年の目標まで段階的に変化させます。</p>
+          <p id="strategyStatus" class="subtitle strategy-note" role="status"></p>
+          <div class="table-wrap" id="strategyTable"></div>
+          <div class="strategy-actions strategy-space">
+            <button class="btn btn-primary" id="strategyDownload" type="button">中期経営計画をPowerPointで保存</button>
+            <button class="btn" id="strategyTransfer" type="button">中計をピッチへ反映</button>
+          </div>
+        </form>
+      </section>
+      <section class="page" id="pitchPage" aria-labelledby="pitchHeading">
+        <header class="page-head"><div><h1 id="pitchHeading">ピッチ資料を作る</h1><p class="subtitle">顧客の課題から始め、何を実現し、相手に何を求めるかを短く伝える。</p></div></header>
+        <form id="pitchForm" class="card form-card">
+          <div class="fields strategy-fields">
+            <div class="field"><label for="pitchLength">スライド枚数</label><select id="pitchLength" name="length"></select></div>
+            <div class="field"><label for="pitchAudience">想定する相手</label><select id="pitchAudience" name="audience"><option>投資家</option><option>金融機関</option><option>事業提携先</option><option>経営会議</option></select></div>
+            <div class="field"><label for="pitchTheme">配色</label><select id="pitchTheme" name="theme"><option value="indigo">インディゴ</option><option value="coral">コーラル</option><option value="teal">ティール</option></select></div>
+          </div>
+          <div class="fields strategy-fields" id="pitchTextFields"></div>
+          <div class="strategy-actions">
+            <button type="button" class="btn" id="pitchSample">空欄にサンプルを入れる</button>
+            <button type="button" class="btn btn-primary" id="pitchDownload">PowerPointをダウンロード</button>
+          </div>
+          <p class="footer-note">3〜4枚にまとめる場合は、各項目を1〜2文にすると読みやすくなります。</p>
+          <p id="pitchStatus" class="subtitle strategy-note" role="status"></p>
+        </form>
+        <div class="strategy-preview" id="pitchPreview" aria-label="スライド構成のプレビュー"></div>
+      </section>
   </main>
 </div>
 
@@ -604,7 +666,7 @@
   function renderReport(){const c=activeCompany(),p=currentPeriod(),m=metrics(p),warnings=dataWarnings(p);$('reportCompany').textContent=c.name;$('reportPeriod').textContent=`${periodLabel(p)} · ${p.basis||'区分未設定'} · ${unitOf(p)} · ${p.months||'—'}か月`;$('reportDate').textContent=`作成日：${new Date().toLocaleDateString('ja-JP')}`;const top=[['流動比率',ratio(m.currentRatio)],['当座比率',ratio(m.quickRatio)],['純資産比率（近似）',ratio(m.equityRatio)],['固定長期適合率',ratio(m.fixedLongRatio)],['営業利益率',ratio(m.operatingMargin)],['有利子負債返済年数（参考）',m.debtYears===null?'—':m.debtYears.toFixed(1)+'年']];$('reportContent').innerHTML=`<div class="report-block"><h3>主要指標</h3><div class="table-wrap"><table class="period-table"><thead><tr><th>指標</th><th>分析値</th><th>計算根拠</th></tr></thead><tbody>${top.map(([n,v])=>{const d=metricDefs.find(x=>x.name===n);return `<tr><td>${n}</td><td>${v}</td><td>${d?.source||'—'}</td></tr>`;}).join('')}</tbody></table></div></div><div class="report-block"><h3>確認ポイント</h3><ul>${warnings.map(x=>`<li><b>${x.title}：</b>${x.copy}</li>`).join('')}</ul></div><div class="report-block"><h3>分析上の前提</h3><p>純資産合計を自己資本の近似として使用しています。有利子負債は短期借入金、1年以内返済予定の長期借入金、長期借入金、社債の合計です。未入力項目や決算期の違いにより、指標を算出できない場合があります。</p><p>注意基準は一律の健全性判定ではありません。業種、季節性、会計方針、資金調達環境、将来の返済予定と合わせて確認してください。</p></div><div class="callout">本レポートは、入力された決算書データの整理と確認を支援する参考分析です。信用格付け、融資審査、税務・会計上の結論、将来の返済可能性を示すものではありません。</div>`;}
   function renderThresholds(){const defs=[['currentRatio','流動比率の注意値（%）'],['equityRatio','純資産比率の注意値（%）'],['fixedLongRatio','固定長期適合率の注意値（%）'],['debtYears','返済年数の注意値（年）']],t=activeCompany().thresholds||defaultThresholds;$('thresholdFields').innerHTML=defs.map(([key,label])=>`<div class="field"><label for="threshold-${key}">${label}</label><input id="threshold-${key}" type="number" min="0" step="1" value="${t[key]}"></div>`).join('');}
   function renderDashboard(){renderEdinetSource();renderTaxProfile();$('demoNotice').hidden=!activeCompany().isDemo;renderCompanySelect();renderKpis();renderMetrics();renderInsights();renderSummary();renderChart();renderReport();updateChatContext();}
-  function page(name){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));const isAid=name==='subsidy'||name==='grant';$(isAid?'aidPage':name+'Page').classList.add('active');document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.page===name));$('crumbLabel').textContent={overview:'ダッシュボード',statements:'決算書を入力',report:'まとめレポート',tax:'税務・税金試算',edinet:'EDINET企業分析',sole:'個人事業の学習',knowledge:'会計・税務ノウハウ',subsidy:'補助金を探す',grant:'助成金を探す'}[name];if(isAid)showAidSearch(name);if(name==='statements')renderInput();if(name==='report')renderReport();$('sidebar').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'});}
+  function page(name){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));const isAid=name==='subsidy'||name==='grant';$(isAid?'aidPage':name+'Page').classList.add('active');document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.page===name));$('crumbLabel').textContent={overview:'ダッシュボード',statements:'決算書を入力',report:'まとめレポート',tax:'税務・税金試算',edinet:'EDINET企業分析',sole:'個人事業の学習',knowledge:'会計・税務ノウハウ',subsidy:'補助金を探す',grant:'助成金を探す',strategy:'中期経営計画',pitch:'ピッチ資料を作る'}[name];if(isAid)showAidSearch(name);if(name==='statements')renderInput();if(name==='report')renderReport();$('sidebar').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'});}
   function toCsv(rows){return rows.map(row=>row.map(v=>{const s=String(v??'');return /[",\n\r]/.test(s)?`"${s.replace(/"/g,'""')}"`:s;}).join(',')).join('\r\n');}
   function download(name,text,type='text/csv;charset=utf-8'){const blob=new Blob(['\ufeff',text],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),500);}
   const csvKeys=['period','months','unit','basis','industry',...fields.bs.map(f=>f.key),...fields.pl.map(f=>f.key),...fields.cf.map(f=>f.key)];
@@ -3152,7 +3214,317 @@
     $('chatLog').append(actions);
     $('chatLog').scrollTop=$('chatLog').scrollHeight;
   }
-  renderThresholds();bind();bindFinanceChat();bindTaxTools();bindEdinet();bindSole();bindKnowledge();bindAid();renderDashboard();renderInput();save();
+
+  const strategyFields = [
+    ['name','事業名・会社名','例：こやどリンク'],['vision','目指す姿','誰にどのような価値を届けるか'],
+    ['current','現状と課題','顧客、事業環境、強み・制約'],['actions','重点施策','優先順位、具体策、担当'],
+    ['kpi','主要KPI','現状 → 目標、測定頻度、担当'],['risks','主なリスクと対応','兆候、対応策、見直し条件']
+  ];
+  const pitchFields = [
+    ['name','事業名','例：こやどリンク'],['one','一言で伝える価値','誰に何を提供するかを1文で'],
+    ['problem','顧客と課題','誰が、どんな場面で困っているか'],['solution','解決策','提供する体験・導入の流れ'],
+    ['market','市場と最初の顧客','対象、規模の推計根拠・出典'],['model','収益モデル','誰が、何に、いくら支払うか'],
+    ['traction','検証・実績','顧客数・継続率など。実績と目標を区別'],['difference','競合と選ばれる理由','顧客が現在使う手段との違い'],
+    ['team','チームと実行体制','担当領域、経験、補完したい役割'],['finance','収益計画・成長の前提','見込みの数字、年度、計算の前提'],
+    ['ask','依頼・次の一歩','金額・用途・期限、または提携／承認の条件']
+  ];
+  const strategyThemes = {
+    indigo:{dark:'201A45',accent:'6549CE',light:'F1EEFD',paper:'FAF9FE'},
+    coral:{dark:'422128',accent:'AF4052',light:'FBECEF',paper:'FFF9F7'},
+    teal:{dark:'123B41',accent:'087B78',light:'DFF5F0',paper:'F7FCFB'}
+  };
+  const pitchLayouts = {
+    3:[['cover'],['problem','solution','market'],['model','traction','finance','ask']],
+    4:[['cover'],['problem','solution'],['market','model','traction'],['finance','ask']],
+    5:[['cover'],['problem','solution'],['market','model'],['traction','difference'],['finance','ask']],
+    6:[['cover'],['problem','solution'],['market','model'],['traction','difference'],['finance'],['ask']],
+    7:[['cover'],['problem'],['solution'],['market','model'],['traction','difference'],['finance'],['ask']],
+    8:[['cover'],['problem'],['solution'],['market','model'],['traction'],['difference','team'],['finance'],['ask']],
+    9:[['cover'],['problem'],['solution'],['market'],['model'],['traction'],['difference','team'],['finance'],['ask']],
+    10:[['cover'],['problem'],['solution'],['market'],['model'],['traction'],['difference'],['team'],['finance'],['ask']]
+  };
+  const fieldLabels = Object.fromEntries(pitchFields.map(([key,label])=>[key,label]));
+  const pitchExamples = {
+    name:'こやどリンク',one:'小さな宿の予約と現場業務を、一つの画面でつなぐ。',
+    problem:'小規模な宿では予約の転記と問合せが集中し、少人数での接客を圧迫している。',
+    solution:'予約受付からチェックイン準備までを連携。スタッフは空室・予約・到着予定を同じ画面で確認する。',
+    market:'初期対象は静岡県内の小規模宿。候補数は宿泊事業者リストを作って検証する。',
+    model:'宿から月額利用料を受け取る。基本プランを起点に、運用支援を追加する。',
+    traction:'計画：最初の3施設で実証し、転記にかかる時間と継続利用意向を測る。',
+    difference:'予約管理と現場の情報共有を一体化し、小規模施設でも短期間で始められる。',
+    team:'事業責任者、開発担当、宿泊施設の現場担当で実証を進める。',
+    finance:'仮定：有料施設100軒、月額2万円の場合、年間利用料売上2,400万円。',
+    ask:'実証先3施設を募る。1か月試し、作業時間の計測と現場ヒアリングに協力いただきたい。'
+  };
+  const strategyExamples = {
+    name:'こやどリンク（架空の例）',vision:'少人数で運営する宿が、接客に集中できるようにする。',
+    current:'予約の転記と引継ぎに時間がかかる。初期市場は県内の小規模宿。',
+    actions:'予約管理の試作 → 3施設で実証 → 有料導入を拡大。事業責任者が月次で点検。',
+    kpi:'有料施設数を月次で点検。転記作業の削減時間と契約継続率も追跡。',
+    risks:'導入が遅れる場合は対象機能を絞る。現場の要望と解約理由を毎月確認。',
+    baseYear:'2026',sales:'2400',profit:'120',growth:'20',margin:'15'
+  };
+  const strategyStoreKey='financial-scope-strategy-v1';
+  const strategyFormat = new Intl.NumberFormat('ja-JP',{maximumFractionDigits:1});
+  const strategyMoney = n=>strategyFormat.format(n)+'万円';
+  let strategyDraft = {};
+  try{strategyDraft=JSON.parse(localStorage.getItem(strategyStoreKey) || '{}') || {};}catch{}
+  const strategyValues = id=>Object.fromEntries(new FormData($(id)));
+  function strategyForecast(values){
+    if(['baseYear','sales','profit','growth','margin'].some(key=>values[key]==='' || values[key]==null)) return null;
+    const {baseYear,years,sales,profit,growth,margin} = Object.fromEntries(Object.entries(values).map(([key,v])=>[key,Number(v)]));
+    if(!Number.isInteger(baseYear) || baseYear<1900 || baseYear>2200 || ![3,4,5].includes(years) ||
+      !(sales>=.01&&sales<=1e8) || !Number.isFinite(profit) || Math.abs(profit)>1e8 ||
+      !(growth>=-99&&growth<=300) || !(margin>=-100&&margin<=100)) return null;
+    const baseMargin = profit/sales*100;
+    return Array.from({length:years+1},(_,index)=>{
+      const revenue = sales*(1+growth/100)**index;
+      const ratio = baseMargin+(margin-baseMargin)*index/years;
+      return {year:baseYear+index,revenue,margin:ratio,profit:index===0?profit:revenue*ratio/100};
+    });
+  }
+  function restoreStrategyForm(id,values,onlyEmpty=false){
+    for(const [key,value] of Object.entries(values ?? {})){
+      const control = $(id).elements.namedItem(key);
+      if(control && (!onlyEmpty || !control.value.trim())) control.value = String(value ?? '');
+    }
+  }
+  function saveStrategy(){
+    try{
+      localStorage.setItem(strategyStoreKey,JSON.stringify({plan:strategyValues('strategyForm'),pitch:strategyValues('pitchForm')}));
+      return true;
+    }catch{return false;}
+  }
+  function renderStrategy(){
+    const forecast = strategyForecast(strategyValues('strategyForm'));
+    $('strategyTable').innerHTML = forecast ? '<table class="strategy-table"><thead><tr><th>決算年</th><th>売上高</th><th>営業利益</th><th>営業利益率</th></tr></thead><tbody>'+
+      forecast.map(({year,revenue,profit,margin},index)=>'<tr><th scope="row">'+year+'年'+(index===0?'（基準）':'')+'</th><td>'+strategyMoney(revenue)+'</td><td>'+strategyMoney(profit)+'</td><td>'+strategyFormat.format(margin)+'％</td></tr>').join('')+'</tbody></table>' : '';
+    return forecast;
+  }
+  function strategyImport(){
+    const data=currentPeriod();
+    const sales=val(data,'sales'),profit=val(data,'operatingIncome');
+    const scales={'円':0.0001,'千円':0.1,'百万円':100};
+    const factor=scales[unitOf(data)],year=String(data?.period??'').match(/^\d{4}/)?.[0];
+    if(!year||!factor||sales==null||profit==null||sales<=0){
+      $('strategyStatus').textContent='選択中の決算期に決算年・正の売上高・営業利益を入力してください。';return;
+    }
+    const toManYen = amount=>Math.round(amount*factor*100)/100;
+    restoreStrategyForm('strategyForm',{baseYear:year,sales:toManYen(sales),profit:toManYen(profit)});
+    restoreStrategyForm('strategyForm',{name:activeCompany().name},true);
+    renderStrategy();
+    $('strategyStatus').textContent=year+'年の売上高と営業利益を万円に換算して取り込みました。'+(saveStrategy()?'':' ブラウザ保存に失敗しました。');
+  }
+  function forecastText(rows){
+    return rows.map(row=>row.year+'年｜売上 '+strategyMoney(row.revenue)+'・営業利益 '+strategyMoney(row.profit)).join('\n');
+  }
+  function transferStrategy(){
+    const input=strategyValues('strategyForm');
+    const forecast=strategyForecast(input);
+    restoreStrategyForm('pitchForm',{name:input.name,one:input.vision,problem:input.current,solution:input.actions},true);
+    if(forecast){
+      const first=forecast[0],last=forecast.at(-1);
+      const summary=first.year+'年売上 '+strategyMoney(first.revenue)+' → '+last.year+'年売上 '+strategyMoney(last.revenue)+'・営業利益 '+strategyMoney(last.profit)+'。年成長 '+input.growth+'％、最終利益率 '+input.margin+'％の計画。';
+      restoreStrategyForm('pitchForm',{finance:summary});
+    }
+    renderPitch();
+    const saved=saveStrategy();
+    $('pitchStatus').textContent=(forecast?'中計の試算を「収益計画・成長の前提」に反映しました。':'中計の入力内容をピッチの空欄に反映しました。数値計画がそろうと収益計画も引き継げます。')+(saved?'':' ブラウザ保存に失敗しました。');
+    page('pitch');
+  }
+  function pitchSlides(values){
+    const audienceLabel={投資家:'投資・協力のお願い',金融機関:'資金調達と返済の見通し',事業提携先:'提携の提案と次の一歩',経営会議:'承認事項と次の一歩'}[values.audience] || '次の一歩';
+    return (pitchLayouts[values.length] || pitchLayouts[5]).map(keys=>{
+      if(keys[0]==='cover') return {title:values.name?.trim()||'事業名',eyebrow:values.audience+'向けピッチ',rows:[{label:'提供する価値',body:values.one||'誰に何を提供するかを1文で'}],cover:true};
+      const title=keys.map(key=>key==='ask'?audienceLabel:fieldLabels[key]).join('・');
+      return {title,rows:keys.map(key=>({label:fieldLabels[key],body:values[key]?.trim()||'［未入力］'}))};
+    });
+  }
+  function planSlides(values,rows){
+    const name=values.name?.trim()||'事業名';
+    const write=(label,body)=>({label,body:body?.trim()||'［未入力］'});
+    return [
+      {title:name,eyebrow:'中期経営計画｜'+(rows?rows[1].year+'–'+rows.at(-1).year+'年':values.years+'年計画'),rows:[write('目指す姿',values.vision)],cover:true},
+      {title:'現状と経営課題',rows:[write('現状と課題',values.current)]},
+      {title:'重点施策とKPI',rows:[write('重点施策',values.actions),write('主要KPI',values.kpi)]},
+      {title:'収益計画',rows:rows?[write('前提','年成長率 '+values.growth+'％／最終年の営業利益率 '+values.margin+'％'),write('基準年・計画年度',forecastText(rows))]:[write('収益計画','収益計画の入力が必要です。')]},
+      {title:'リスクと対応',rows:[write('主要なリスク・対応策',values.risks)]}
+    ];
+  }
+  function strategyFieldsHtml(prefix,fields,short=false){
+    return fields.map(([key,label,hint])=>{
+      const id=prefix+'-'+key;
+      return '<div class="field"><label for="'+id+'">'+esc(label)+'</label>'+
+        (key==='name'?'<input id="'+id+'" name="'+key+'" maxlength="48" placeholder="'+esc(hint)+'">':
+          '<textarea id="'+id+'" name="'+key+'" maxlength="'+(short?180:260)+'" placeholder="'+esc(hint)+'"></textarea>')+'</div>';
+    }).join('');
+  }
+  function renderPitch(){
+    const values=strategyValues('pitchForm'),slides=pitchSlides(values);
+    const theme=strategyThemes[values.theme] || strategyThemes.indigo;
+    $('pitchPreview').style.setProperty('--pitch-color','#'+theme.accent);
+    $('pitchPreview').innerHTML=slides.map((slide,i)=>'<article class="card strategy-slide"><p class="subtitle">'+(i+1)+' / '+slides.length+'</p><h2>'+esc(slide.title)+'</h2>'+
+      slide.rows.map(row=>'<p><strong>'+esc(row.label)+'</strong> '+esc(row.body)+'</p>').join('')+'</article>').join('');
+    return {slides,theme};
+  }
+  function bindStrategy(){
+    $('strategyTextFields').innerHTML=strategyFieldsHtml('strategy',strategyFields);
+    $('pitchTextFields').innerHTML=strategyFieldsHtml('pitch',pitchFields,true);
+    $('pitchLength').append(...Object.keys(pitchLayouts).map(count=>new Option(count+'枚',count)));
+    $('pitchLength').value='5';
+    restoreStrategyForm('strategyForm',strategyDraft.plan);
+    restoreStrategyForm('pitchForm',strategyDraft.pitch);
+    $('strategyForm').addEventListener('submit',event=>event.preventDefault());
+    $('pitchForm').addEventListener('submit',event=>event.preventDefault());
+    $('strategyForm').addEventListener('input',()=>{renderStrategy();$('strategyStatus').textContent=saveStrategy()?'この端末に保存しました。':'ブラウザに保存できません。';});
+    $('pitchForm').addEventListener('input',()=>{renderPitch();$('pitchStatus').textContent=saveStrategy()?'この端末に保存しました。':'ブラウザに保存できません。';});
+    $('strategySample').addEventListener('click',()=>{restoreStrategyForm('strategyForm',strategyExamples,true);renderStrategy();saveStrategy();});
+    $('pitchSample').addEventListener('click',()=>{restoreStrategyForm('pitchForm',{...pitchExamples,name:pitchExamples.name+'（架空の例）'},true);renderPitch();saveStrategy();});
+    $('strategyImport').addEventListener('click',strategyImport);
+    $('strategyTransfer').addEventListener('click',transferStrategy);
+    $('strategyDownload').addEventListener('click',()=>{
+      const values=strategyValues('strategyForm');
+      downloadStrategyPptx(planSlides(values,strategyForecast(values)),strategyThemes.indigo,(values.name||'経営計画')+'-中期経営計画');
+    });
+    $('pitchDownload').addEventListener('click',()=>{
+      const {slides,theme}=renderPitch();
+      downloadStrategyPptx(slides,theme,(strategyValues('pitchForm').name||'事業')+'-ピッチ資料');
+    });
+    renderStrategy();
+    renderPitch();
+  }
+
+  // The blank master, layout and theme supply the standard editable PowerPoint structure.
+  const strategyPptxTemplate = {
+    "ppt/slideLayouts/slideLayout7.xml": "<p:sldLayout xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\" type=\"blank\" preserve=\"1\"><p:cSld name=\"Blank\"><p:spTree><p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"0\" cy=\"0\"/><a:chOff x=\"0\" y=\"0\"/><a:chExt cx=\"0\" cy=\"0\"/></a:xfrm></p:grpSpPr><p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"Date Placeholder 1\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"dt\" sz=\"half\" idx=\"10\"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:fld id=\"{5BCAD085-E8A6-8845-BD4E-CB4CCA059FC4}\" type=\"datetimeFigureOut\"><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>1/27/13</a:t></a:fld><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"3\" name=\"Footer Placeholder 2\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"ftr\" sz=\"quarter\" idx=\"11\"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"4\" name=\"Slide Number Placeholder 3\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"sldNum\" sz=\"quarter\" idx=\"12\"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:fld id=\"{C1FF6DA9-008F-8B48-92A6-B652298478BF}\" type=\"slidenum\"><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>‹#›</a:t></a:fld><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp></p:spTree><p:extLst><p:ext uri=\"{BB962C8B-B14F-4D97-AF65-F5344CB8AC3E}\"><p14:creationId xmlns:p14=\"http://schemas.microsoft.com/office/powerpoint/2010/main\" val=\"1212999818\"/></p:ext></p:extLst></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>",
+    "ppt/_rels/presentation.xml.rels": "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster\" Target=\"slideMasters/slideMaster1.xml\"/></Relationships>",
+    "ppt/slides/_rels/slide1.xml.rels": "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout\" Target=\"../slideLayouts/slideLayout7.xml\"/></Relationships>",
+    "ppt/presentation.xml": "<p:presentation xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\" saveSubsetFonts=\"1\" autoCompressPictures=\"0\"><p:sldMasterIdLst><p:sldMasterId id=\"2147483648\" r:id=\"rId1\"/></p:sldMasterIdLst><p:sldIdLst/><p:sldSz cx=\"12192000\" cy=\"6858000\"/><p:notesSz cx=\"6858000\" cy=\"9144000\"/><p:defaultTextStyle><a:defPPr><a:defRPr lang=\"en-US\"/></a:defPPr><a:lvl1pPr marL=\"0\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl1pPr><a:lvl2pPr marL=\"457200\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl2pPr><a:lvl3pPr marL=\"914400\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl3pPr><a:lvl4pPr marL=\"1371600\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl4pPr><a:lvl5pPr marL=\"1828800\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl5pPr><a:lvl6pPr marL=\"2286000\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl6pPr><a:lvl7pPr marL=\"2743200\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl7pPr><a:lvl8pPr marL=\"3200400\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl8pPr><a:lvl9pPr marL=\"3657600\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl9pPr></p:defaultTextStyle></p:presentation>",
+    "ppt/slideLayouts/_rels/slideLayout7.xml.rels": "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster\" Target=\"../slideMasters/slideMaster1.xml\"/></Relationships>",
+    "ppt/slideMasters/_rels/slideMaster1.xml.rels": "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId7\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout\" Target=\"../slideLayouts/slideLayout7.xml\"/><Relationship Id=\"rId12\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme\" Target=\"../theme/theme1.xml\"/></Relationships>",
+    "ppt/theme/theme1.xml": "<a:theme xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" name=\"Office Theme\"><a:themeElements><a:clrScheme name=\"Office\"><a:dk1><a:sysClr val=\"windowText\" lastClr=\"000000\"/></a:dk1><a:lt1><a:sysClr val=\"window\" lastClr=\"FFFFFF\"/></a:lt1><a:dk2><a:srgbClr val=\"1F497D\"/></a:dk2><a:lt2><a:srgbClr val=\"EEECE1\"/></a:lt2><a:accent1><a:srgbClr val=\"4F81BD\"/></a:accent1><a:accent2><a:srgbClr val=\"C0504D\"/></a:accent2><a:accent3><a:srgbClr val=\"9BBB59\"/></a:accent3><a:accent4><a:srgbClr val=\"8064A2\"/></a:accent4><a:accent5><a:srgbClr val=\"4BACC6\"/></a:accent5><a:accent6><a:srgbClr val=\"F79646\"/></a:accent6><a:hlink><a:srgbClr val=\"0000FF\"/></a:hlink><a:folHlink><a:srgbClr val=\"800080\"/></a:folHlink></a:clrScheme><a:fontScheme name=\"Office\"><a:majorFont><a:latin typeface=\"Calibri\"/><a:ea typeface=\"\"/><a:cs typeface=\"\"/><a:font script=\"Jpan\" typeface=\"ＭＳ Ｐゴシック\"/><a:font script=\"Hang\" typeface=\"맑은 고딕\"/><a:font script=\"Hans\" typeface=\"宋体\"/><a:font script=\"Hant\" typeface=\"新細明體\"/><a:font script=\"Arab\" typeface=\"Times New Roman\"/><a:font script=\"Hebr\" typeface=\"Times New Roman\"/><a:font script=\"Thai\" typeface=\"Angsana New\"/><a:font script=\"Ethi\" typeface=\"Nyala\"/><a:font script=\"Beng\" typeface=\"Vrinda\"/><a:font script=\"Gujr\" typeface=\"Shruti\"/><a:font script=\"Khmr\" typeface=\"MoolBoran\"/><a:font script=\"Knda\" typeface=\"Tunga\"/><a:font script=\"Guru\" typeface=\"Raavi\"/><a:font script=\"Cans\" typeface=\"Euphemia\"/><a:font script=\"Cher\" typeface=\"Plantagenet Cherokee\"/><a:font script=\"Yiii\" typeface=\"Microsoft Yi Baiti\"/><a:font script=\"Tibt\" typeface=\"Microsoft Himalaya\"/><a:font script=\"Thaa\" typeface=\"MV Boli\"/><a:font script=\"Deva\" typeface=\"Mangal\"/><a:font script=\"Telu\" typeface=\"Gautami\"/><a:font script=\"Taml\" typeface=\"Latha\"/><a:font script=\"Syrc\" typeface=\"Estrangelo Edessa\"/><a:font script=\"Orya\" typeface=\"Kalinga\"/><a:font script=\"Mlym\" typeface=\"Kartika\"/><a:font script=\"Laoo\" typeface=\"DokChampa\"/><a:font script=\"Sinh\" typeface=\"Iskoola Pota\"/><a:font script=\"Mong\" typeface=\"Mongolian Baiti\"/><a:font script=\"Viet\" typeface=\"Times New Roman\"/><a:font script=\"Uigh\" typeface=\"Microsoft Uighur\"/><a:font script=\"Geor\" typeface=\"Sylfaen\"/></a:majorFont><a:minorFont><a:latin typeface=\"Calibri\"/><a:ea typeface=\"\"/><a:cs typeface=\"\"/><a:font script=\"Jpan\" typeface=\"ＭＳ Ｐゴシック\"/><a:font script=\"Hang\" typeface=\"맑은 고딕\"/><a:font script=\"Hans\" typeface=\"宋体\"/><a:font script=\"Hant\" typeface=\"新細明體\"/><a:font script=\"Arab\" typeface=\"Arial\"/><a:font script=\"Hebr\" typeface=\"Arial\"/><a:font script=\"Thai\" typeface=\"Cordia New\"/><a:font script=\"Ethi\" typeface=\"Nyala\"/><a:font script=\"Beng\" typeface=\"Vrinda\"/><a:font script=\"Gujr\" typeface=\"Shruti\"/><a:font script=\"Khmr\" typeface=\"DaunPenh\"/><a:font script=\"Knda\" typeface=\"Tunga\"/><a:font script=\"Guru\" typeface=\"Raavi\"/><a:font script=\"Cans\" typeface=\"Euphemia\"/><a:font script=\"Cher\" typeface=\"Plantagenet Cherokee\"/><a:font script=\"Yiii\" typeface=\"Microsoft Yi Baiti\"/><a:font script=\"Tibt\" typeface=\"Microsoft Himalaya\"/><a:font script=\"Thaa\" typeface=\"MV Boli\"/><a:font script=\"Deva\" typeface=\"Mangal\"/><a:font script=\"Telu\" typeface=\"Gautami\"/><a:font script=\"Taml\" typeface=\"Latha\"/><a:font script=\"Syrc\" typeface=\"Estrangelo Edessa\"/><a:font script=\"Orya\" typeface=\"Kalinga\"/><a:font script=\"Mlym\" typeface=\"Kartika\"/><a:font script=\"Laoo\" typeface=\"DokChampa\"/><a:font script=\"Sinh\" typeface=\"Iskoola Pota\"/><a:font script=\"Mong\" typeface=\"Mongolian Baiti\"/><a:font script=\"Viet\" typeface=\"Arial\"/><a:font script=\"Uigh\" typeface=\"Microsoft Uighur\"/><a:font script=\"Geor\" typeface=\"Sylfaen\"/></a:minorFont></a:fontScheme><a:fmtScheme name=\"Office\"><a:fillStyleLst><a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill><a:gradFill rotWithShape=\"1\"><a:gsLst><a:gs pos=\"0\"><a:schemeClr val=\"phClr\"><a:tint val=\"50000\"/><a:satMod val=\"300000\"/></a:schemeClr></a:gs><a:gs pos=\"35000\"><a:schemeClr val=\"phClr\"><a:tint val=\"37000\"/><a:satMod val=\"300000\"/></a:schemeClr></a:gs><a:gs pos=\"100000\"><a:schemeClr val=\"phClr\"><a:tint val=\"15000\"/><a:satMod val=\"350000\"/></a:schemeClr></a:gs></a:gsLst><a:lin ang=\"16200000\" scaled=\"1\"/></a:gradFill><a:gradFill rotWithShape=\"1\"><a:gsLst><a:gs pos=\"0\"><a:schemeClr val=\"phClr\"><a:tint val=\"100000\"/><a:shade val=\"100000\"/><a:satMod val=\"130000\"/></a:schemeClr></a:gs><a:gs pos=\"100000\"><a:schemeClr val=\"phClr\"><a:tint val=\"50000\"/><a:shade val=\"100000\"/><a:satMod val=\"350000\"/></a:schemeClr></a:gs></a:gsLst><a:lin ang=\"16200000\" scaled=\"0\"/></a:gradFill></a:fillStyleLst><a:lnStyleLst><a:ln w=\"9525\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:schemeClr val=\"phClr\"><a:shade val=\"95000\"/><a:satMod val=\"105000\"/></a:schemeClr></a:solidFill><a:prstDash val=\"solid\"/></a:ln><a:ln w=\"25400\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill><a:prstDash val=\"solid\"/></a:ln><a:ln w=\"38100\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill><a:prstDash val=\"solid\"/></a:ln></a:lnStyleLst><a:effectStyleLst><a:effectStyle><a:effectLst><a:outerShdw blurRad=\"40000\" dist=\"20000\" dir=\"5400000\" rotWithShape=\"0\"><a:srgbClr val=\"000000\"><a:alpha val=\"38000\"/></a:srgbClr></a:outerShdw></a:effectLst></a:effectStyle><a:effectStyle><a:effectLst><a:outerShdw blurRad=\"40000\" dist=\"23000\" dir=\"5400000\" rotWithShape=\"0\"><a:srgbClr val=\"000000\"><a:alpha val=\"35000\"/></a:srgbClr></a:outerShdw></a:effectLst></a:effectStyle><a:effectStyle><a:effectLst><a:outerShdw blurRad=\"40000\" dist=\"23000\" dir=\"5400000\" rotWithShape=\"0\"><a:srgbClr val=\"000000\"><a:alpha val=\"35000\"/></a:srgbClr></a:outerShdw></a:effectLst><a:scene3d><a:camera prst=\"orthographicFront\"><a:rot lat=\"0\" lon=\"0\" rev=\"0\"/></a:camera><a:lightRig rig=\"threePt\" dir=\"t\"><a:rot lat=\"0\" lon=\"0\" rev=\"1200000\"/></a:lightRig></a:scene3d><a:sp3d><a:bevelT w=\"63500\" h=\"25400\"/></a:sp3d></a:effectStyle></a:effectStyleLst><a:bgFillStyleLst><a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill><a:gradFill rotWithShape=\"1\"><a:gsLst><a:gs pos=\"0\"><a:schemeClr val=\"phClr\"><a:tint val=\"40000\"/><a:satMod val=\"350000\"/></a:schemeClr></a:gs><a:gs pos=\"40000\"><a:schemeClr val=\"phClr\"><a:tint val=\"45000\"/><a:shade val=\"99000\"/><a:satMod val=\"350000\"/></a:schemeClr></a:gs><a:gs pos=\"100000\"><a:schemeClr val=\"phClr\"><a:shade val=\"20000\"/><a:satMod val=\"255000\"/></a:schemeClr></a:gs></a:gsLst><a:path path=\"circle\"><a:fillToRect l=\"50000\" t=\"-80000\" r=\"50000\" b=\"180000\"/></a:path></a:gradFill><a:gradFill rotWithShape=\"1\"><a:gsLst><a:gs pos=\"0\"><a:schemeClr val=\"phClr\"><a:tint val=\"80000\"/><a:satMod val=\"300000\"/></a:schemeClr></a:gs><a:gs pos=\"100000\"><a:schemeClr val=\"phClr\"><a:shade val=\"30000\"/><a:satMod val=\"200000\"/></a:schemeClr></a:gs></a:gsLst><a:path path=\"circle\"><a:fillToRect l=\"50000\" t=\"50000\" r=\"50000\" b=\"50000\"/></a:path></a:gradFill></a:bgFillStyleLst></a:fmtScheme></a:themeElements><a:objectDefaults><a:spDef><a:spPr/><a:bodyPr/><a:lstStyle/><a:style><a:lnRef idx=\"1\"><a:schemeClr val=\"accent1\"/></a:lnRef><a:fillRef idx=\"3\"><a:schemeClr val=\"accent1\"/></a:fillRef><a:effectRef idx=\"2\"><a:schemeClr val=\"accent1\"/></a:effectRef><a:fontRef idx=\"minor\"><a:schemeClr val=\"lt1\"/></a:fontRef></a:style></a:spDef><a:lnDef><a:spPr/><a:bodyPr/><a:lstStyle/><a:style><a:lnRef idx=\"2\"><a:schemeClr val=\"accent1\"/></a:lnRef><a:fillRef idx=\"0\"><a:schemeClr val=\"accent1\"/></a:fillRef><a:effectRef idx=\"1\"><a:schemeClr val=\"accent1\"/></a:effectRef><a:fontRef idx=\"minor\"><a:schemeClr val=\"tx1\"/></a:fontRef></a:style></a:lnDef></a:objectDefaults><a:extraClrSchemeLst/></a:theme>",
+    "ppt/slideMasters/slideMaster1.xml": "<p:sldMaster xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\"><p:cSld><p:bg><p:bgRef idx=\"1001\"><a:schemeClr val=\"bg1\"/></p:bgRef></p:bg><p:spTree><p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"0\" cy=\"0\"/><a:chOff x=\"0\" y=\"0\"/><a:chExt cx=\"0\" cy=\"0\"/></a:xfrm></p:grpSpPr><p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"Title Placeholder 1\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"title\"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"457200\" y=\"274638\"/><a:ext cx=\"8229600\" cy=\"1143000\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></p:spPr><p:txBody><a:bodyPr vert=\"horz\" lIns=\"91440\" tIns=\"45720\" rIns=\"91440\" bIns=\"45720\" rtlCol=\"0\" anchor=\"ctr\"><a:normAutofit/></a:bodyPr><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Click to edit Master title style</a:t></a:r><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"3\" name=\"Text Placeholder 2\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"body\" idx=\"1\"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"457200\" y=\"1600200\"/><a:ext cx=\"8229600\" cy=\"4525963\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></p:spPr><p:txBody><a:bodyPr vert=\"horz\" lIns=\"91440\" tIns=\"45720\" rIns=\"91440\" bIns=\"45720\" rtlCol=\"0\"><a:normAutofit/></a:bodyPr><a:lstStyle/><a:p><a:pPr lvl=\"0\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Click to edit Master text styles</a:t></a:r></a:p><a:p><a:pPr lvl=\"1\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Second level</a:t></a:r></a:p><a:p><a:pPr lvl=\"2\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Third level</a:t></a:r></a:p><a:p><a:pPr lvl=\"3\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Fourth level</a:t></a:r></a:p><a:p><a:pPr lvl=\"4\"/><a:r><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>Fifth level</a:t></a:r><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"4\" name=\"Date Placeholder 3\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"dt\" sz=\"half\" idx=\"2\"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"457200\" y=\"6356350\"/><a:ext cx=\"2133600\" cy=\"365125\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></p:spPr><p:txBody><a:bodyPr vert=\"horz\" lIns=\"91440\" tIns=\"45720\" rIns=\"91440\" bIns=\"45720\" rtlCol=\"0\" anchor=\"ctr\"/><a:lstStyle><a:lvl1pPr algn=\"l\"><a:defRPr sz=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"><a:tint val=\"75000\"/></a:schemeClr></a:solidFill></a:defRPr></a:lvl1pPr></a:lstStyle><a:p><a:fld id=\"{5BCAD085-E8A6-8845-BD4E-CB4CCA059FC4}\" type=\"datetimeFigureOut\"><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>1/27/13</a:t></a:fld><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"5\" name=\"Footer Placeholder 4\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"ftr\" sz=\"quarter\" idx=\"3\"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"3124200\" y=\"6356350\"/><a:ext cx=\"2895600\" cy=\"365125\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></p:spPr><p:txBody><a:bodyPr vert=\"horz\" lIns=\"91440\" tIns=\"45720\" rIns=\"91440\" bIns=\"45720\" rtlCol=\"0\" anchor=\"ctr\"/><a:lstStyle><a:lvl1pPr algn=\"ctr\"><a:defRPr sz=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"><a:tint val=\"75000\"/></a:schemeClr></a:solidFill></a:defRPr></a:lvl1pPr></a:lstStyle><a:p><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"6\" name=\"Slide Number Placeholder 5\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"sldNum\" sz=\"quarter\" idx=\"4\"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"6553200\" y=\"6356350\"/><a:ext cx=\"2133600\" cy=\"365125\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></p:spPr><p:txBody><a:bodyPr vert=\"horz\" lIns=\"91440\" tIns=\"45720\" rIns=\"91440\" bIns=\"45720\" rtlCol=\"0\" anchor=\"ctr\"/><a:lstStyle><a:lvl1pPr algn=\"r\"><a:defRPr sz=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"><a:tint val=\"75000\"/></a:schemeClr></a:solidFill></a:defRPr></a:lvl1pPr></a:lstStyle><a:p><a:fld id=\"{C1FF6DA9-008F-8B48-92A6-B652298478BF}\" type=\"slidenum\"><a:rPr lang=\"en-US\" smtClean=\"0\"/><a:t>‹#›</a:t></a:fld><a:endParaRPr lang=\"en-US\"/></a:p></p:txBody></p:sp></p:spTree><p:extLst><p:ext uri=\"{BB962C8B-B14F-4D97-AF65-F5344CB8AC3E}\"><p14:creationId xmlns:p14=\"http://schemas.microsoft.com/office/powerpoint/2010/main\" val=\"2209977519\"/></p:ext></p:extLst></p:cSld><p:clrMap bg1=\"lt1\" tx1=\"dk1\" bg2=\"lt2\" tx2=\"dk2\" accent1=\"accent1\" accent2=\"accent2\" accent3=\"accent3\" accent4=\"accent4\" accent5=\"accent5\" accent6=\"accent6\" hlink=\"hlink\" folHlink=\"folHlink\"/><p:sldLayoutIdLst><p:sldLayoutId id=\"2147483655\" r:id=\"rId7\"/></p:sldLayoutIdLst><p:txStyles><p:titleStyle><a:lvl1pPr algn=\"ctr\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:spcBef><a:spcPct val=\"0\"/></a:spcBef><a:buNone/><a:defRPr sz=\"4400\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mj-lt\"/><a:ea typeface=\"+mj-ea\"/><a:cs typeface=\"+mj-cs\"/></a:defRPr></a:lvl1pPr></p:titleStyle><p:bodyStyle><a:lvl1pPr marL=\"342900\" indent=\"-342900\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:spcBef><a:spcPct val=\"20000\"/></a:spcBef><a:buFont typeface=\"Arial\"/><a:buChar char=\"•\"/><a:defRPr sz=\"3200\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl1pPr><a:lvl2pPr marL=\"742950\" indent=\"-285750\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:spcBef><a:spcPct val=\"20000\"/></a:spcBef><a:buFont typeface=\"Arial\"/><a:buChar char=\"–\"/><a:defRPr sz=\"2800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl2pPr><a:lvl3pPr marL=\"1143000\" indent=\"-228600\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:spcBef><a:spcPct val=\"20000\"/></a:spcBef><a:buFont typeface=\"Arial\"/><a:buChar char=\"•\"/><a:defRPr sz=\"2400\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl3pPr><a:lvl4pPr marL=\"1600200\" indent=\"-228600\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:spcBef><a:spcPct val=\"20000\"/></a:spcBef><a:buFont typeface=\"Arial\"/><a:buChar char=\"–\"/><a:defRPr sz=\"2000\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl4pPr><a:lvl5pPr marL=\"2057400\" indent=\"-228600\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:spcBef><a:spcPct val=\"20000\"/></a:spcBef><a:buFont typeface=\"Arial\"/><a:buChar char=\"»\"/><a:defRPr sz=\"2000\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl5pPr><a:lvl6pPr marL=\"2514600\" indent=\"-228600\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:spcBef><a:spcPct val=\"20000\"/></a:spcBef><a:buFont typeface=\"Arial\"/><a:buChar char=\"•\"/><a:defRPr sz=\"2000\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl6pPr><a:lvl7pPr marL=\"2971800\" indent=\"-228600\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:spcBef><a:spcPct val=\"20000\"/></a:spcBef><a:buFont typeface=\"Arial\"/><a:buChar char=\"•\"/><a:defRPr sz=\"2000\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl7pPr><a:lvl8pPr marL=\"3429000\" indent=\"-228600\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:spcBef><a:spcPct val=\"20000\"/></a:spcBef><a:buFont typeface=\"Arial\"/><a:buChar char=\"•\"/><a:defRPr sz=\"2000\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl8pPr><a:lvl9pPr marL=\"3886200\" indent=\"-228600\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:spcBef><a:spcPct val=\"20000\"/></a:spcBef><a:buFont typeface=\"Arial\"/><a:buChar char=\"•\"/><a:defRPr sz=\"2000\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl9pPr></p:bodyStyle><p:otherStyle><a:defPPr><a:defRPr lang=\"en-US\"/></a:defPPr><a:lvl1pPr marL=\"0\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl1pPr><a:lvl2pPr marL=\"457200\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl2pPr><a:lvl3pPr marL=\"914400\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl3pPr><a:lvl4pPr marL=\"1371600\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl4pPr><a:lvl5pPr marL=\"1828800\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl5pPr><a:lvl6pPr marL=\"2286000\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl6pPr><a:lvl7pPr marL=\"2743200\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl7pPr><a:lvl8pPr marL=\"3200400\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl8pPr><a:lvl9pPr marL=\"3657600\" algn=\"l\" defTabSz=\"457200\" rtl=\"0\" eaLnBrk=\"1\" latinLnBrk=\"0\" hangingPunct=\"1\"><a:defRPr sz=\"1800\" kern=\"1200\"><a:solidFill><a:schemeClr val=\"tx1\"/></a:solidFill><a:latin typeface=\"+mn-lt\"/><a:ea typeface=\"+mn-ea\"/><a:cs typeface=\"+mn-cs\"/></a:defRPr></a:lvl9pPr></p:otherStyle></p:txStyles></p:sldMaster>"
+  };
+  const strategyA='http://schemas.openxmlformats.org/drawingml/2006/main';
+  const strategyP='http://schemas.openxmlformats.org/presentationml/2006/main';
+  const strategyR='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  const strategyPackageR='http://schemas.openxmlformats.org/package/2006/relationships';
+  const strategyTypes='application/vnd.openxmlformats-officedocument.presentationml.';
+  const strategyXML = value=>String(value??'').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\uFFFE\uFFFF]/g,'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+  const strategyEmu = inches=>Math.round(inches*914400);
+  function strategySlideXml(slide,theme,index,total){
+    let id=1;
+    const group='<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>';
+    const box=(x,y,w,h,content,style={})=>{
+      id++;
+      const fill=style.fill?'<a:solidFill><a:srgbClr val="'+style.fill+'"/></a:solidFill>':'<a:noFill/>';
+      const tx=content==null?'':'<p:txBody><a:bodyPr wrap="square" lIns="0" tIns="0" rIns="0" bIns="0"><a:normAutofit/></a:bodyPr><a:lstStyle/>'+
+        String(content).split(/\r?\n/).map(line=>'<a:p><a:r><a:rPr lang="ja-JP" sz="'+(style.size||20)*100+'" b="'+(style.bold?1:0)+'"><a:solidFill><a:srgbClr val="'+(style.color||theme.dark)+'"/></a:solidFill><a:latin typeface="Aptos"/><a:ea typeface="Yu Gothic"/></a:rPr><a:t>'+strategyXML(line)+'</a:t></a:r></a:p>').join('')+'</p:txBody>';
+      return '<p:sp><p:nvSpPr><p:cNvPr id="'+id+'" name="'+(content==null?'Background ':'Text ')+id+'"/><p:cNvSpPr'+(content==null?'':' txBox="1"')+'/><p:nvPr/></p:nvSpPr>'+
+        '<p:spPr><a:xfrm><a:off x="'+strategyEmu(x)+'" y="'+strategyEmu(y)+'"/><a:ext cx="'+strategyEmu(w)+'" cy="'+strategyEmu(h)+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom>'+fill+'<a:ln><a:noFill/></a:ln></p:spPr>'+tx+'</p:sp>';
+    };
+    const shapes=[];
+    if(slide.cover){
+      shapes.push(box(0,0,13.3333,7.5,null,{fill:theme.dark}),box(0,0,.16,7.5,null,{fill:theme.accent}),
+        box(.86,.83,11.65,.48,slide.eyebrow,{bold:true,size:16,color:theme.light}),
+        box(.86,1.68,11.65,2.05,slide.title,{bold:true,size:46,color:'FFFFFF'}),
+        box(.86,4.03,11.2,1.72,slide.rows[0].body,{size:27,color:theme.light}));
+    }else{
+      shapes.push(box(0,0,13.3333,7.5,null,{fill:theme.paper}),box(0,0,13.3333,.1,null,{fill:theme.accent}),
+        box(.77,.53,11.77,1.15,slide.title,{bold:true,size:slide.title.length>32?24:33}));
+      const step=4.88/slide.rows.length;
+      for(const [i,row] of slide.rows.entries()){
+        const y=1.85+i*step;
+        shapes.push(box(.77,y,11.77,step-.12,null,{fill:theme.light}));
+        if(slide.rows.length===1){
+          shapes.push(box(1,y+.25,11.3,.43,row.label,{bold:true,size:14,color:theme.accent}),
+            box(1,y+.86,11.3,step-1.13,row.body,{size:28}));
+        }else{
+          shapes.push(box(1,y+.2,2.16,step-.39,row.label,{bold:true,size:13,color:theme.accent}),
+            box(3.32,y+.19,8.89,step-.40,row.body,{size:slide.rows.length>=4?15:19}));
+        }
+      }
+    }
+    shapes.push(box(.85,7.04,11.55,.26,(index+1)+' / '+total,{size:10,color:slide.cover?'FFFFFF':theme.accent}));
+    return '<p:sld xmlns:a="'+strategyA+'" xmlns:r="'+strategyR+'" xmlns:p="'+strategyP+'" showMasterSp="0"><p:cSld><p:spTree>'+group+
+      shapes.join('')+'</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>';
+  }
+  function strategyPptxFiles(slides,theme){
+    const files={...strategyPptxTemplate};
+    const slideRel=files['ppt/slides/_rels/slide1.xml.rels'];
+    let ids='',rels='',types='';
+    for(const [index,slide] of slides.entries()){
+      const number=index+1;
+      ids+='<p:sldId id="'+(256+index)+'" r:id="rId'+(number+1)+'"/>';
+      rels+='<Relationship Id="rId'+(number+1)+'" Type="'+strategyR+'/slide" Target="slides/slide'+number+'.xml"/>';
+      types+='<Override PartName="/ppt/slides/slide'+number+'.xml" ContentType="'+strategyTypes+'slide+xml"/>';
+      files['ppt/slides/slide'+number+'.xml']=strategySlideXml(slide,theme,index,slides.length);
+      files['ppt/slides/_rels/slide'+number+'.xml.rels']=slideRel;
+    }
+    files['ppt/presentation.xml']=files['ppt/presentation.xml'].replace('<p:sldIdLst/>','<p:sldIdLst>'+ids+'</p:sldIdLst>');
+    files['ppt/_rels/presentation.xml.rels']=files['ppt/_rels/presentation.xml.rels'].replace('</Relationships>',rels+'</Relationships>');
+    files['_rels/.rels']='<Relationships xmlns="'+strategyPackageR+'"><Relationship Id="rId1" Type="'+strategyR+'/officeDocument" Target="ppt/presentation.xml"/></Relationships>';
+    files['[Content_Types].xml']='<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'+
+      '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'+
+      '<Default Extension="xml" ContentType="application/xml"/>'+
+      '<Override PartName="/ppt/presentation.xml" ContentType="'+strategyTypes+'presentation.main+xml"/>'+
+      '<Override PartName="/ppt/slideMasters/slideMaster1.xml" ContentType="'+strategyTypes+'slideMaster+xml"/>'+
+      '<Override PartName="/ppt/slideLayouts/slideLayout7.xml" ContentType="'+strategyTypes+'slideLayout+xml"/>'+
+      '<Override PartName="/ppt/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>'+types+'</Types>';
+    return files;
+  }
+  const strategyCrcTable = Uint32Array.from({length:256},(_,n)=>{
+    for(let i=0;i<8;i++) n=(n>>>1)^((n&1)?0xedb88320:0);
+    return n>>>0;
+  });
+  function strategyZip(files){
+    const utf8=new TextEncoder();
+    const chunks=[],directory=[];
+    let offset=0,dirSize=0;
+    for(const [path,content] of Object.entries(files)){
+      const name=utf8.encode(path),data=utf8.encode(content);
+      let crc=0xffffffff;
+      for(const byte of data) crc=(crc>>>8)^strategyCrcTable[(crc^byte)&255];
+      crc=(crc^0xffffffff)>>>0;
+      const local=new Uint8Array(30+name.length),head=new DataView(local.buffer);
+      head.setUint32(0,0x04034b50,true);
+      head.setUint16(4,20,true);
+      head.setUint16(12,0x21,true);
+      head.setUint32(14,crc,true);
+      head.setUint32(18,data.length,true);
+      head.setUint32(22,data.length,true);
+      head.setUint16(26,name.length,true);
+      local.set(name,30);
+      const central=new Uint8Array(46+name.length),entry=new DataView(central.buffer);
+      entry.setUint32(0,0x02014b50,true);
+      entry.setUint16(4,20,true);
+      central.set(local.subarray(4,28),6);
+      entry.setUint32(42,offset,true);
+      central.set(name,46);
+      chunks.push(local,data);
+      directory.push(central);
+      offset+=local.length+data.length;
+      dirSize+=central.length;
+    }
+    const end=new Uint8Array(22),view=new DataView(end.buffer);
+    view.setUint32(0,0x06054b50,true);
+    view.setUint16(8,directory.length,true);
+    view.setUint16(10,directory.length,true);
+    view.setUint32(12,dirSize,true);
+    view.setUint32(16,offset,true);
+    return new Blob([...chunks,...directory,end],{type:'application/vnd.openxmlformats-officedocument.presentationml.presentation'});
+  }
+  function downloadStrategyPptx(slides,theme,name){
+    const url=URL.createObjectURL(strategyZip(strategyPptxFiles(slides,theme)));
+    const anchor=document.createElement('a');
+    anchor.href=url;
+    anchor.download=name.trim().replace(/[\\/:*?"<>|]/g,'-')+'.pptx';
+    document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  renderThresholds();bind();bindFinanceChat();bindTaxTools();bindEdinet();bindSole();bindKnowledge();bindAid();bindStrategy();renderDashboard();renderInput();save();
 })();
 </script>
 </body>
