@@ -274,6 +274,26 @@
     #trendChart{max-width:100%;min-width:0;overflow-x:auto}
     #trendChart svg{display:block;width:auto;height:234px;max-width:none;overflow:hidden;font-size:12px}
     @media(max-width:480px){.chart-area{padding-inline:10px}.chart-type .btn{font-size:11px}}
+
+    .sidebar{overflow-y:auto}
+    .sidebar .nav-item{flex-shrink:0}
+    #wealthPage .tax-layout{grid-template-columns:minmax(0,.9fr) minmax(0,1.45fr)}
+    #wealthPage h2{font-size:17px;margin:0 0 10px}
+    .wealth-basics h3{font-size:14px;margin:16px 0 4px}
+    .wealth-basics p{margin:0}
+    .wealth-basics ul{margin:16px 0 0;padding-left:19px}
+    .wealth-basics a{color:var(--green)}
+    .wealth-assumptions{margin-bottom:14px}
+    #wealthPage .fields{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:14px}
+    #wealthPage .hint{font-size:11px;color:var(--muted)}
+    #wealthPage label{font-size:12px}
+    #wealthPage .tax-result p{margin:0 0 6px}
+    #wealthPage .tax-result dl>div:first-child{font-weight:750}
+    .wealth-table{min-width:420px;margin-top:8px}
+    .wealth-table th,.wealth-table td{padding:8px;border-bottom-color:var(--line)}
+    .wealth-table tbody th{background:transparent}
+    @media(max-width:830px){#wealthPage .tax-layout{grid-template-columns:1fr}}
+    @media(max-width:460px){#wealthPage .fields{grid-template-columns:1fr}}
   </style>
 </head>
 <body>
@@ -285,6 +305,7 @@
     <button class="nav-item" data-page="statements"><span class="nav-icon">▤</span>決算書を入力</button>
     <button class="nav-item" data-page="report"><span class="nav-icon">▧</span>まとめレポート</button>
     <button class="nav-item" data-page="tax"><span class="nav-icon" aria-hidden="true">¥</span>税務・税金試算</button>
+    <button class="nav-item" data-page="wealth"><span class="nav-icon" aria-hidden="true">◎</span>資産形成・ふるさと納税</button>
     <button class="nav-item" data-page="edinet"><span class="nav-icon" aria-hidden="true">↗</span>EDINET企業分析</button>
     <button class="nav-item" data-page="sole"><span class="nav-icon" aria-hidden="true">▤</span>個人事業の学習</button>
     <button class="nav-item" data-page="knowledge"><span class="nav-icon" aria-hidden="true">◇</span>会計・税務ノウハウ</button>
@@ -323,6 +344,139 @@
         <p class="footer-note">このレポートは入力された決算書数値に基づく参考分析です。融資判断、信用格付け、将来の返済可能性を保証するものではありません。</p>
       </section>
 
+      <section class="page" id="wealthPage" aria-labelledby="wealthHeading">
+        <header class="page-head"><div>
+          <h1 id="wealthHeading">資産形成・ふるさと納税</h1>
+          <p class="subtitle">個人向けの制度を学び、入力条件を変えて試算できます。</p>
+        </div></header>
+        <nav class="tax-switch wealth-nav" aria-label="学ぶテーマ">
+          <button type="button" class="btn" data-wealth-topic="furusato" aria-pressed="true" aria-controls="furusatoWealthPanel">ふるさと納税</button>
+          <button type="button" class="btn" data-wealth-topic="ideco" aria-pressed="false" aria-controls="idecoWealthPanel">iDeCo</button>
+          <button type="button" class="btn" data-wealth-topic="nisa" aria-pressed="false" aria-controls="nisaWealthPanel">NISA</button>
+          <button type="button" class="btn" data-wealth-topic="investing" aria-pressed="false" aria-controls="investingWealthPanel">投資の基礎</button>
+        </nav>
+          <section id="furusatoWealthPanel" data-wealth-panel="furusato" aria-labelledby="furusatoWealthSim">
+            <div class="tax-layout">
+              <article class="card form-card wealth-basics">
+                <h2>基礎知識</h2>
+                <p>応援したい自治体に寄附する制度です。所定の手続きをすると、上限の範囲内で年間の寄附合計から2,000円を引いた額が所得税・住民税から控除されます。</p>
+                <h3>手続き</h3>
+                <p>確定申告が不要で寄附先が年間5自治体以内なら、原則としてワンストップ特例を申請できます。医療費控除や事業所得などで確定申告をする場合は、申請済みの寄附もすべて申告します。</p>
+                <h3>上限の見方</h3>
+                <p>年収や売上よりも、寄附した年の所得・所得控除・税額が上限を左右します。前年の住民税通知書は、所得や控除が同程度の場合の目安に使えます。</p>
+                <ul><li><a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1155.htm" target="_blank" rel="noopener noreferrer">国税庁の制度案内</a></li><li><a href="https://www.city.nagaokakyo.lg.jp/0000004858.html" target="_blank" rel="noopener noreferrer">長岡京市の上限計算式</a></li></ul>
+              </article>
+              <article class="card form-card">
+                <h2 id="furusatoWealthSim">ふるさと納税のシミュレーション</h2>
+                <p class="subtitle wealth-assumptions">確定申告・総合課税の標準的なケースでの目安です。他の寄附、住宅ローン控除などの税額控除、税率区分をまたぐケースは反映しません。ワンストップ特例では控除が住民税にまとめられます。</p>
+                <form>
+                  <div class="fields">
+                    <div class="field"><label for="wealth-furusato-donation">年間の寄附予定額（円）</label><input id="wealth-furusato-donation" name="donation" type="number" value="60000" min="0" max="1000000000" step="1" required></div>
+                    <div class="field"><label for="wealth-furusato-totalIncome">見込みの総所得金額等（円）</label><input id="wealth-furusato-totalIncome" name="totalIncome" type="number" value="4600000" min="0" max="1000000000" step="1" aria-describedby="wealth-furusato-totalIncome-hint" required><span class="hint" id="wealth-furusato-totalIncome-hint">給与所得や事業所得などの所得控除前の合計が目安です。年収・売上高とは異なります。</span></div>
+                    <div class="field"><label for="wealth-furusato-residentLevy">住民税の所得割額（円）</label><input id="wealth-furusato-residentLevy" name="residentLevy" type="number" value="250000" min="0" max="1000000000" step="1" aria-describedby="wealth-furusato-residentLevy-hint" required><span class="hint" id="wealth-furusato-residentLevy-hint">市区町村民税と都道府県民税の合計。調整控除後、その他の税額控除前。均等割や森林環境税は含めません。</span></div>
+                    <div class="field"><label for="wealth-furusato-bracket">特例控除の計算に使う所得税率</label><select id="wealth-furusato-bracket" name="bracket" aria-describedby="wealth-furusato-bracket-hint"><option value="0">0％</option><option value="5">5％</option><option value="10">10％</option><option value="20" selected>20％</option><option value="23">23％</option><option value="33">33％</option><option value="40">40％</option><option value="45">45％</option></select><span class="hint" id="wealth-furusato-bracket-hint">給与・事業所得などの総合課税の税率。住民税の課税状況によって適用率が異なる場合があります。</span></div>
+                  </div>
+                  <button type="submit" class="btn btn-primary">試算する</button>
+                </form>
+                <div class="tax-result" role="status" aria-atomic="true"></div>
+              </article>
+            </div>
+          </section>
+          <section id="idecoWealthPanel" data-wealth-panel="ideco" aria-labelledby="idecoWealthSim" hidden>
+            <div class="tax-layout">
+              <article class="card form-card wealth-basics">
+                <h2>基礎知識</h2>
+                <p>老後に向けて自分で掛金を出し、商品を選んで運用する私的年金です。掛金は全額が所得控除の対象です。</p>
+                <h3>税の扱い</h3>
+                <p>運用中の利益は非課税です。受取時は一時金・年金など受取方法や、他の退職金を受け取った時期によって税額が変わります。</p>
+                <h3>引き出せる時期</h3>
+                <p>原則60歳まで引き出せません。通算加入者等期間によって受取開始が遅くなる場合があります。口座手数料がかかります。</p>
+                <h3>加入条件</h3>
+                <p>企業型DCでマッチング拠出をしている場合はiDeCoと併用できません。国民年金保険料が免除されている場合なども加入条件を確認してください。</p>
+                <ul><li><a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/nenkin/nenkin/kyoshutsu/2025kaisei.html" target="_blank" rel="noopener noreferrer">厚生労働省の2026年12月改正</a></li><li><a href="https://www.ideco-koushiki.jp/" target="_blank" rel="noopener noreferrer">iDeCo公式サイト</a></li></ul>
+              </article>
+              <article class="card form-card">
+                <h2 id="idecoWealthSim">iDeCoのシミュレーション</h2>
+                <p class="subtitle wealth-assumptions">2026年12月施行の上限で、同じ掛金を12か月拠出した場合の負担軽減額を概算します。所得税は所得階層別、住民税は所得割10%の標準税率で計算し、税額控除や自治体ごとの税率差を省略します。残高は受取時の税・一時手数料を差し引く前の金額です。</p>
+                <form>
+                  <div class="fields">
+                    <div class="field"><label for="wealth-ideco-pension">年金の加入区分</label><select id="wealth-ideco-pension" name="pension"><option value="employee">会社員・公務員（第2号）</option><option value="self">自営業など（第1号・第4号）</option><option value="spouse">扶養配偶者（第3号）</option><option value="continuing">60歳以降の継続加入（第5号）</option></select></div>
+                    <div class="field"><label for="wealth-ideco-otherPension">共通枠を使う他制度の掛金等（円／月）</label><input id="wealth-ideco-otherPension" name="otherPension" type="number" value="0" min="0" max="75000" step="1" aria-describedby="wealth-ideco-otherPension-hint" required><span class="hint" id="wealth-ideco-otherPension-hint">会社員は企業型DC事業主掛金・DB等の掛金相当額・iDeCo＋事業主掛金。自営業等は国民年金基金掛金または付加保険料。対象がなければ0円。</span></div>
+                    <div class="field"><label for="wealth-ideco-monthly">iDeCoの自己負担掛金（円／月）</label><input id="wealth-ideco-monthly" name="monthly" type="number" value="20000" min="5000" max="75000" step="1000" required></div>
+                    <div class="field"><label for="wealth-ideco-taxableIncome">所得税の課税所得（円）</label><input id="wealth-ideco-taxableIncome" name="taxableIncome" type="number" value="3500000" min="0" max="330000000" step="1" aria-describedby="wealth-ideco-taxableIncome-hint" required><span class="hint" id="wealth-ideco-taxableIncome-hint">iDeCo控除を差し引く前の、所得控除後の金額です。</span></div>
+                    <div class="field"><label for="wealth-ideco-taxableResident">住民税所得割の課税所得（円）</label><input id="wealth-ideco-taxableResident" name="taxableResident" type="number" value="3600000" min="0" max="330000000" step="1" aria-describedby="wealth-ideco-taxableResident-hint" required><span class="hint" id="wealth-ideco-taxableResident-hint">所得税とは所得控除額が異なります。iDeCo控除前の金額を入力します。</span></div>
+                    <div class="field"><label for="wealth-ideco-fee">口座から引かれる手数料（円／月）</label><input id="wealth-ideco-fee" name="fee" type="number" value="200" min="0" max="4999" step="1" aria-describedby="wealth-ideco-fee-hint" required><span class="hint" id="wealth-ideco-fee-hint">例として200円。利用する金融機関の金額に置き換えられます。</span></div>
+                    <div class="field"><label for="wealth-ideco-years">運用期間（年）</label><input id="wealth-ideco-years" name="years" type="number" value="20" min="1" max="50" step="1" required></div>
+                    <div class="field"><label for="wealth-ideco-annualRate">想定年利（％・商品コスト控除後）</label><input id="wealth-ideco-annualRate" name="annualRate" type="number" value="3" min="-99" max="40" step="0.1" required></div>
+                  </div>
+                  <button type="submit" class="btn btn-primary">試算する</button>
+                </form>
+                <div class="tax-result" role="status" aria-atomic="true"></div>
+              </article>
+            </div>
+          </section>
+          <section id="nisaWealthPanel" data-wealth-panel="nisa" aria-labelledby="nisaWealthSim" hidden>
+            <div class="tax-layout">
+              <article class="card form-card wealth-basics">
+                <h2>基礎知識</h2>
+                <p>対象商品をNISA口座で購入すると、売却益や一定の配当・分配金が非課税になります。非課税保有期間は無期限です。</p>
+                <h3>2つの投資枠</h3>
+                <p>つみたて投資枠は年120万円、成長投資枠は年240万円。18歳以上向けの総枠は取得額で1,800万円、そのうち成長投資枠は1,200万円までです。</p>
+                <h3>売却と損失</h3>
+                <p>売却した分の取得額は翌年以降に総枠で再利用できます。年間投資枠は同じ年に戻りません。NISAの損失は課税口座の利益と相殺できません。</p>
+                <ul><li><a href="https://www.fsa.go.jp/policy/nisa2/know/" target="_blank" rel="noopener noreferrer">金融庁のNISA制度案内</a></li><li><a href="https://www.fsa.go.jp/policy/nisa2/question/index.html" target="_blank" rel="noopener noreferrer">金融庁のNISA Q&A</a></li></ul>
+              </article>
+              <article class="card form-card">
+                <h2 id="nisaWealthSim">NISAのシミュレーション</h2>
+                <p class="subtitle wealth-assumptions">今年の残り枠から積み立てを始めます。売却による枠の再利用は含めず、枠外の予定額は投資しません。既存分は枠判定にだけ使います。課税口座は同額を投資して最後に全額売却し、利益に20.315%を課税する例です。分配金・外国税は省略します。</p>
+                <form>
+                  <div class="fields">
+                    <div class="field"><label for="wealth-nisa-monthlyT">つみたて投資枠の予定額（円／月）</label><input id="wealth-nisa-monthlyT" name="monthlyT" type="number" value="50000" min="0" max="10000000" step="1" required></div>
+                    <div class="field"><label for="wealth-nisa-monthlyG">成長投資枠の予定額（円／月）</label><input id="wealth-nisa-monthlyG" name="monthlyG" type="number" value="20000" min="0" max="10000000" step="1" required></div>
+                    <div class="field"><label for="wealth-nisa-yearT">今年使ったつみたて投資枠（円）</label><input id="wealth-nisa-yearT" name="yearT" type="number" value="0" min="0" max="1200000" step="1" required></div>
+                    <div class="field"><label for="wealth-nisa-yearG">今年使った成長投資枠（円）</label><input id="wealth-nisa-yearG" name="yearG" type="number" value="0" min="0" max="2400000" step="1" required></div>
+                    <div class="field"><label for="wealth-nisa-heldTotal">すでに使用した総枠（取得額・円）</label><input id="wealth-nisa-heldTotal" name="heldTotal" type="number" value="0" min="0" max="18000000" step="1" aria-describedby="wealth-nisa-heldTotal-hint" required><span class="hint" id="wealth-nisa-heldTotal-hint">今年の購入分や、今年売却して来年まで復活しない総枠も含めてください。</span></div>
+                    <div class="field"><label for="wealth-nisa-heldG">上の総枠のうち成長投資枠（取得額・円）</label><input id="wealth-nisa-heldG" name="heldG" type="number" value="0" min="0" max="12000000" step="1" required></div>
+                    <div class="field"><label for="wealth-nisa-years">運用期間（年）</label><input id="wealth-nisa-years" name="years" type="number" value="20" min="1" max="50" step="1" required></div>
+                    <div class="field"><label for="wealth-nisa-annualRate">想定年利（％・商品コスト控除後）</label><input id="wealth-nisa-annualRate" name="annualRate" type="number" value="4" min="-99" max="40" step="0.1" required></div>
+                  </div>
+                  <button type="submit" class="btn btn-primary">試算する</button>
+                </form>
+                <div class="tax-result" role="status" aria-atomic="true"></div>
+              </article>
+            </div>
+          </section>
+          <section id="investingWealthPanel" data-wealth-panel="investing" aria-labelledby="investingWealthSim" hidden>
+            <div class="tax-layout">
+              <article class="card form-card wealth-basics">
+                <h2>基礎知識</h2>
+                <p>投資は元本が増える可能性と減る可能性があります。お金を使う時期を考え、期間・リターン・コストを分けて見てみましょう。</p>
+                <h3>複利と手数料</h3>
+                <p>運用益を再投資すると、元本と運用益の両方が次の年の運用に回ります。手数料が毎年差し引かれると、その分も長期では運用差になります。</p>
+                <h3>長期・積立・分散</h3>
+                <p>購入時期や投資先を分けると、一度に買う場合や一つの投資先に集中する場合の影響を抑えられます。株式・債券・投資信託では値動きの特徴が異なります。</p>
+                <ul><li><a href="https://www.fsa.go.jp/policy/nisa2/invest/" target="_blank" rel="noopener noreferrer">金融庁の資産形成ガイド</a></li></ul>
+              </article>
+              <article class="card form-card">
+                <h2 id="investingWealthSim">投資の基礎のシミュレーション</h2>
+                <p class="subtitle wealth-assumptions">毎月末に積み立て、各ケースで年率・コスト・物価上昇率が一定と仮定します。将来の相場予測ではありません。税金は試算に含めません。</p>
+                <form>
+                  <div class="fields">
+                    <div class="field"><label for="wealth-investing-initial">最初に投資する金額（円）</label><input id="wealth-investing-initial" name="initial" type="number" value="100000" min="0" max="1000000000" step="1" required></div>
+                    <div class="field"><label for="wealth-investing-monthly">毎月の積立額（円）</label><input id="wealth-investing-monthly" name="monthly" type="number" value="20000" min="0" max="1000000000" step="1" required></div>
+                    <div class="field"><label for="wealth-investing-years">運用期間（年）</label><input id="wealth-investing-years" name="years" type="number" value="20" min="1" max="50" step="1" required></div>
+                    <div class="field"><label for="wealth-investing-annualRate">基本ケースの想定年利（％・コスト控除前）</label><input id="wealth-investing-annualRate" name="annualRate" type="number" value="4" min="-90" max="35" step="0.1" required></div>
+                    <div class="field"><label for="wealth-investing-cost">年間の運用コスト（％）</label><input id="wealth-investing-cost" name="cost" type="number" value="0.2" min="0" max="20" step="0.1" required></div>
+                    <div class="field"><label for="wealth-investing-inflation">物価上昇率（年率％）</label><input id="wealth-investing-inflation" name="inflation" type="number" value="2" min="-10" max="20" step="0.1" required></div>
+                  </div>
+                  <button type="submit" class="btn btn-primary">試算する</button>
+                </form>
+                <div class="tax-result" role="status" aria-atomic="true"></div>
+              </article>
+            </div>
+          </section>
+      </section>
+
       <section class="page" id="taxPage">
         <div class="page-head"><div><h1>税務相談・税金シミュレーション</h1><p class="subtitle">日本の税制。金額はすべて円で入力します。</p></div></div>
         <div class="form-actions"><div id="taxContext" class="crumb"></div><label class="style-picker"><span>分析対象の区分</span><select id="taxEntity" aria-label="分析対象の区分"><option value="corporate">法人</option><option value="individual">個人</option></select></label></div>
@@ -330,6 +484,7 @@
           <button type="button" class="btn" data-tax-topic="income" aria-pressed="true">所得税・法人税</button>
           <button type="button" class="btn" data-tax-topic="inheritance" aria-pressed="false">相続税</button>
           <button type="button" class="btn" data-tax-topic="consumption" aria-pressed="false">消費税</button>
+          <button type="button" class="btn" data-goto="wealth">ふるさと納税・資産形成 →</button>
         </div>
         <div class="tax-layout">
           <article class="card form-card">
@@ -715,6 +870,7 @@
           <button class="btn" type="button" data-study-area="language">多言語</button>
           <button class="btn" type="button" data-study-area="ai">AI資格・実務</button>
           <button class="btn" type="button" data-study-area="it">IT資格・技術</button>
+          <button class="btn" type="button" data-goto="wealth">資産形成・ふるさと納税 →</button>
         </nav>
         <div class="study-layout">
           <aside class="card form-card" aria-label="学ぶ内容を選ぶ">
@@ -1025,7 +1181,7 @@
       : '「しずく旅館」は架空の会社。自分のデータで分析するなら「会社を追加」からスタート。';
   }
   function renderDashboard(){renderEdinetSource();renderTaxProfile();renderDemoNotice();renderCompanySelect();renderKpis();renderMetrics();renderInsights();renderSummary();renderChart();renderReport();updateChatContext();}
-  function page(name){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));const isAid=name==='subsidy'||name==='grant';$(isAid?'aidPage':name+'Page').classList.add('active');document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.page===name));$('crumbLabel').textContent={overview:'ダッシュボード',statements:'決算書を入力',report:'まとめレポート',tax:'税務・税金試算',edinet:'EDINET企業分析',sole:'個人事業の学習',knowledge:'会計・税務ノウハウ',subsidy:'補助金を探す',grant:'助成金を探す',strategy:'中期経営計画',pitch:'ピッチ資料を作る',learning:'学習'}[name];if(isAid)showAidSearch(name);if(name!=='learning')$('studyAudio')?.pause();if(name!=='pitch' && practice?.startAt!=null){stopPracticeClock();renderPracticeSlide();}if(name==='statements')renderInput();if(name==='report')renderReport();if(name==='overview')renderChart();$('sidebar').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'});}
+  function page(name){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));const isAid=name==='subsidy'||name==='grant';$(isAid?'aidPage':name+'Page').classList.add('active');document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.page===name));$('crumbLabel').textContent={overview:'ダッシュボード',statements:'決算書を入力',report:'まとめレポート',tax:'税務・税金試算',wealth:'資産形成・ふるさと納税',edinet:'EDINET企業分析',sole:'個人事業の学習',knowledge:'会計・税務ノウハウ',subsidy:'補助金を探す',grant:'助成金を探す',strategy:'中期経営計画',pitch:'ピッチ資料を作る',learning:'学習'}[name];if(isAid)showAidSearch(name);if(name!=='learning')$('studyAudio')?.pause();if(name!=='pitch' && practice?.startAt!=null){stopPracticeClock();renderPracticeSlide();}if(name==='statements')renderInput();if(name==='report')renderReport();if(name==='overview')renderChart();$('sidebar').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'});}
   function toCsv(rows){return rows.map(row=>row.map(v=>{const s=String(v??'');return /[",\n\r]/.test(s)?`"${s.replace(/"/g,'""')}"`:s;}).join(',')).join('\r\n');}
   function download(name,text,type='text/csv;charset=utf-8'){const blob=new Blob(['\ufeff',text],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),500);}
   const csvKeys=['period','months','unit','basis','industry',...fields.bs.map(f=>f.key),...fields.pl.map(f=>f.key),...fields.cf.map(f=>f.key)];
@@ -5026,7 +5182,182 @@
     });
     renderStudy();
   }
-  renderThresholds();bind();bindFinanceChat();bindTaxTools();bindEdinet();bindSole();bindKnowledge();bindAid();bindStrategy();bindStudy();renderDashboard();renderInput();save();
+  function calculateDonation({donation,totalIncome,residentLevy,bracket}) {
+    const incomeRate = bracket / 100 * 1.021;
+    const specialRate = .9 - incomeRate;
+    const specialLimit = residentLevy * .2;
+    const residentDonationLimit = Math.floor(totalIncome * .3);
+    const ceiling = Math.min(residentDonationLimit, Math.floor(specialLimit / specialRate + 2000));
+    const income = Math.max(0, Math.min(donation, Math.floor(totalIncome * .4)) - 2000) * incomeRate;
+    const basic = Math.max(0, Math.min(donation, residentDonationLimit) - 2000) * .1;
+    const special = Math.min(Math.max(0, donation - 2000) * specialRate, specialLimit);
+    const resident = Math.min(residentLevy, basic + special);
+    const relief = Math.round(income + resident);
+    return {ceiling, relief, burden: donation - relief, income: Math.round(income), resident: Math.round(resident)};
+  }
+
+  function calculateNationalIncomeTax(taxable) {
+    const brackets = [[40000000,.45,4796000],[18000000,.4,2796000],[9000000,.33,1536000],[6950000,.23,636000],[3300000,.2,427500],[1950000,.1,97500],[0,.05,0]];
+    const base = Math.floor(Math.max(0, taxable) / 1000) * 1000;
+    const [,rate,deduction] = brackets.find(([threshold]) => base >= threshold);
+    const national = base * rate - deduction;
+    return Math.round(national) + Math.floor(national * .021);
+  }
+
+  function monthlyGrowth(annualRate) {
+    return (1 + annualRate / 100) ** (1 / 12);
+  }
+
+  function forecastBalance(initial, monthly, months, growth) {
+    let balance = initial;
+    for (let month = 0; month < months; month++) {
+      balance = balance * growth + monthly;
+    }
+    return balance;
+  }
+
+  function calculateIdeco({pension,otherPension,monthly,taxableIncome,taxableResident,fee,years,annualRate}) {
+    const sharedLimits = {employee:62000, self:75000, spouse:23000, continuing:62000};
+    const deductibleOther = pension === "spouse" ? 0 : otherPension;
+    const limit = Math.max(0, Math.floor((sharedLimits[pension] - deductibleOther) / 1000) * 1000);
+    if (monthly > limit) return {limit, unavailable:true};
+    const annual = monthly * 12;
+    const national = calculateNationalIncomeTax(taxableIncome) - calculateNationalIncomeTax(taxableIncome - annual);
+    const residentBase = Math.floor(taxableResident / 1000) * 1000;
+    const resident = Math.min(residentBase, annual) * .1;
+    const balance = forecastBalance(0, monthly - fee, years * 12, monthlyGrowth(annualRate));
+    return {limit, annual, relief:national + resident, national, resident, principal:annual * years, balance};
+  }
+
+  function calculateNisa(plan, firstMonth) {
+    const {monthlyT,monthlyG,yearT,yearG,heldTotal,heldG,years,annualRate} = plan;
+    if (heldG < yearG || heldTotal - heldG < yearT) return null;
+    let usedT = yearT;
+    let usedG = yearG;
+    let usedTotal = heldTotal;
+    let usedGrowth = heldG;
+    let balance = 0;
+    const months = years * 12;
+    const growth = monthlyGrowth(annualRate);
+    for (let month = 0; month < months; month++) {
+      if (month > 0 && (firstMonth - 1 + month) % 12 === 0) {
+        usedT = 0;
+        usedG = 0;
+      }
+      const buyT = Math.min(monthlyT, 1200000 - usedT, 18000000 - usedTotal);
+      const buyG = Math.min(monthlyG, 2400000 - usedG, 12000000 - usedGrowth, 18000000 - usedTotal - buyT);
+      usedT += buyT;
+      usedG += buyG;
+      usedTotal += buyT + buyG;
+      usedGrowth += buyG;
+      balance = balance * growth + buyT + buyG;
+    }
+    const principal = usedTotal - heldTotal;
+    const tax = Math.max(0, balance - principal) * .20315;
+    return {principal,balance,tax,taxable:balance - tax,remaining:18000000 - usedTotal,skipped:(monthlyT + monthlyG) * months - principal};
+  }
+
+  function calculateInvesting({initial,monthly,years,annualRate,cost,inflation}) {
+    const principal = initial + monthly * years * 12;
+    const scenarioRates = [["低め",annualRate - 5],["基本",annualRate],["高め",annualRate + 5]];
+    const scenarios = scenarioRates.map(([label,rate]) => {
+      const growth = ((1 + rate / 100) * (1 - cost / 100)) ** (1 / 12);
+      const balance = forecastBalance(initial, monthly, years * 12, growth);
+      return {label,rate,balance,real:balance / ((1 + inflation / 100) ** years),gain:balance - principal};
+    });
+    return {principal,scenarios};
+  }
+
+  function bindWealth() {
+    const section = $("wealthPage");
+    const buttons = [...section.querySelectorAll("[data-wealth-topic]")];
+    const panels = [...section.querySelectorAll("[data-wealth-panel]")];
+    const numberFormat = new Intl.NumberFormat("ja-JP", {maximumFractionDigits:0});
+    const yen = value => numberFormat.format(value) + " 円";
+    const pct = value => new Intl.NumberFormat("ja-JP",{maximumFractionDigits:1}).format(value) + "％";
+    const totals = rows => "<dl>" + rows.map(([label,value]) => "<div><dt>" + label + "</dt><dd>" + yen(value) + "</dd></div>").join("") + "</dl>";
+    const monthInJapan = () => Number(new Intl.DateTimeFormat("en-US", {timeZone:"Asia/Tokyo", month:"numeric"}).format(new Date()));
+    function results(topic, plan) {
+      if (topic === "furusato") {
+        const result = calculateDonation(plan);
+        return totals([
+          ["自己負担が原則2,000円になる寄附上限の目安",result.ceiling],
+          ["予定額で減る税金の合計",result.relief],
+          ["所得税の軽減額（内訳）",result.income],
+          ["住民税の軽減額（内訳）",result.resident],
+          ["予定額での自己負担の目安",result.burden]
+        ]);
+      }
+      if (topic === "ideco") {
+        const result = calculateIdeco(plan);
+        if (result.unavailable) {
+          const message = result.limit < 5000 ? "残り枠が最低掛金の5,000円を下回るため、この条件では拠出できません。" : "掛金が上限を超えています。月額を調整してください。";
+          return "<p>" + message + "</p>" + totals([["毎月の上限の目安",result.limit]]);
+        }
+        return totals([
+          ["毎月の上限の目安",result.limit],
+          ["12か月の掛金",result.annual],
+          ["12か月の税負担軽減額",result.relief],
+          ["所得税・復興特別所得税の軽減額（内訳）",result.national],
+          ["住民税の軽減額（内訳）",result.resident],
+          ["拠出元本の合計",result.principal],
+          ["運用後の残高（受取時の税引前）",result.balance]
+        ]);
+      }
+      if (topic === "nisa") {
+        const firstMonth = monthInJapan();
+        const result = calculateNisa(plan, firstMonth);
+        if (!result) return "<p>今年の購入額は各枠の使用済み取得額に含めて入力してください。成長投資枠の使用額は総枠の内数です。</p>";
+        return "<p class=\"subtitle\">" + firstMonth + "月から積み立てる想定</p>" + totals([
+          ["NISAで積み立てた元本",result.principal],
+          ["NISAの期末残高",result.balance],
+          ["課税口座の売却後手取り",result.taxable],
+          ["非課税による差",result.tax],
+          ["期末の未使用総枠",result.remaining],
+          ["枠を超えて積み立てなかった額",result.skipped]
+        ]);
+      }
+      const result = calculateInvesting(plan);
+      const scenarioRows = result.scenarios.map(({label,rate,balance,real,gain}) =>
+        "<tr><th scope=\"row\">" + label + "（" + pct(rate) + "）</th><td>" + yen(balance) + "</td><td>" + yen(gain) + "</td><td>" + yen(real) + "</td></tr>").join("");
+      return totals([["投資した元本",result.principal]]) +
+        "<div class=\"table-wrap\" tabindex=\"0\" role=\"region\" aria-label=\"運用ケースの比較\"><table class=\"period-table wealth-table\"><thead><tr><th scope=\"col\">想定年利</th><th scope=\"col\">運用後の残高</th><th scope=\"col\">元本との差</th><th scope=\"col\">今の物価での価値</th></tr></thead><tbody>" + scenarioRows + "</tbody></table></div>";
+    }
+
+    for (const button of buttons) {
+      button.addEventListener("click", () => {
+        const topic = button.dataset.wealthTopic;
+        for (const option of buttons) option.setAttribute("aria-pressed", String(option === button));
+        for (const panel of panels) panel.hidden = panel.dataset.wealthPanel !== topic;
+      });
+    }
+    for (const panel of panels) {
+      const topic = panel.dataset.wealthPanel;
+      const form = panel.querySelector("form");
+      const output = panel.querySelector("[role='status']");
+      function readPlan() {
+        return Object.fromEntries([...form.querySelectorAll("input,select")].map(input => [
+          input.name,input.name === "pension" ? input.value : Number(input.value)
+        ]));
+      }
+      function render() {
+        output.innerHTML = results(topic, readPlan());
+      }
+      if (topic === "ideco") {
+        const pension = form.elements.namedItem("pension");
+        const other = form.elements.namedItem("otherPension");
+        pension.addEventListener("change", () => {other.disabled = pension.value === "spouse";});
+      }
+      form.addEventListener("input", () => {output.textContent = "";});
+      form.addEventListener("submit", event => {
+        event.preventDefault();
+        render();
+      });
+      render();
+    }
+  }
+
+  renderThresholds();bind();bindWealth();bindFinanceChat();bindTaxTools();bindEdinet();bindSole();bindKnowledge();bindAid();bindStrategy();bindStudy();renderDashboard();renderInput();save();
 })();
 </script>
 </body>
