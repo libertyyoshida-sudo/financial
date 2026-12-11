@@ -2,6 +2,8 @@
 <html lang="ja">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-N2+TtoyT4Nvie8TGxY4rmRFGc3FsB8FTREcdMEUO8sQ='; script-src-attr 'none'; style-src 'unsafe-inline'; img-src data:; media-src 'self' blob:; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#38154f">
   <meta name="description" content="決算書から財務の状態と変化を整理する財務分析ツール">
@@ -349,11 +351,12 @@
     <button class="nav-item" data-page="strategy"><span class="nav-icon" aria-hidden="true">▥</span>中期経営計画</button>
     <button class="nav-item" data-page="pitch"><span class="nav-icon" aria-hidden="true">▱</span>ピッチ資料を作る</button>
     <button class="nav-item" data-page="learning"><span class="nav-icon" aria-hidden="true">▤</span>学習</button>
-    <div class="sidebar-bottom"><span class="local-dot"></span>この端末にデータを保存中<br><span style="padding-left:13px">外部サーバーへ送信しません</span></div>
+    <div class="sidebar-bottom"><span class="local-dot"></span><span id="storageModeLabel">入力データはこのブラウザーに保存します</span><br><a id="storageModeLink" href="?temporary=1" target="_blank" rel="noopener noreferrer" style="color:inherit">保存せずに使う ↗</a></div>
   </aside>
   <main class="main">
     <header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="btn mobile-menu" id="menuBtn" aria-label="メニュー">☰</button><div class="crumb">財務スコープ　/　<span id="crumbLabel">ダッシュボード</span></div></div><div class="top-actions"><label class="style-picker"><span>カラー</span><select id="themePicker" aria-label="画面カラー"><option value="gal">💖 ギャル</option><option value="kids">🌈 キッズ</option><option value="anime">✨ アニメ</option><option value="school">🎒 高校生</option><option value="street">🔥 ヤンキー</option><option value="accountant">🧾 会計士</option><option value="consultant">📊 コンサル</option><option value="comedian">🎙️ お笑い</option></select></label><span class="crumb top-hide" id="savedLabel">保存済み</span><button class="btn top-hide" id="exportBtn">↓ CSV出力</button><button class="btn btn-primary" id="printBtn">レポートを印刷</button></div></header>
     <div class="content">
+      <p class="notice" id="temporaryNotice" hidden>一時利用モードです。このタブの入力はブラウザーに保存せず、再読み込みやタブを閉じると消えます。必要な内容はCSVや各書き出し機能で保存できます。</p>
       <div class="field page-persona">
         <span class="person-portrait" id="pagePortrait" aria-hidden="true"></span>
         <div class="page-persona-controls"><label for="pagePersona">画面のキャラクター <span lang="en">· Page character</span></label><select id="pagePersona"></select></div>
@@ -369,7 +372,7 @@
         <div class="section"><div class="section-head"><div><h2>決算期ごとに見くらべ</h2><p>表の「円」「千円」「百万円」もチェック。</p></div></div><div class="card table-card"><div class="table-wrap" id="summaryTable"></div></div><p class="footer-note">「—」は、必要な数字がそろっていないか、式で計算できないときの表示です。</p></div>
       </section>
       <section class="page" id="statementsPage">
-        <div class="page-head"><div><h1>決算書を入力</h1><p class="subtitle">決算書の数値を入力します。入力内容はこのブラウザー内に保存されます。</p></div></div>
+        <div class="page-head"><div><h1>決算書を入力</h1><p class="subtitle">決算書の数値を入力します。通常モードではこのブラウザーに保存します。</p></div></div>
         <div class="form-actions"><div class="form-actions-left"><label for="periodSelect" class="crumb">対象期</label><select class="small-select" id="periodSelect"></select><button class="btn" id="addPeriodBtn">＋ 決算期を追加</button><button class="btn btn-danger" id="deletePeriodBtn">この期を削除</button></div><div class="table-actions"><label class="btn import-label">↑ CSVを取り込む<input id="importFile" type="file" accept=".csv,text/csv"></label><button class="btn" id="templateBtn">テンプレート</button><button class="btn btn-primary" id="saveBtn">保存</button></div></div>
         <div class="card form-card"><h2 class="form-title">決算期情報</h2><div class="fields" id="periodFields"></div></div>
         <div class="card form-card"><h2 class="form-title">持っているもの・返すお金（貸借対照表／B/S） <span class="crumb">金額は選択単位で入力</span></h2><div class="fields" id="bsFields"></div></div>
@@ -771,7 +774,6 @@
             <button class="btn btn-primary" type="submit">検索する</button>
             <button class="btn" type="reset">条件をクリア</button>
             <label><input id="aidCityOnly" type="checkbox"> 市区町村名を含む候補に限定</label>
-            <label id="aidOpenWrap"><input id="aidOpenOnly" type="checkbox"> Jグランツで募集中の公募のみ</label>
           </div>
         </form>
         <div class="aid-actions aid-links" id="aidLinks"></div>
@@ -793,7 +795,7 @@
               <button class="btn btn-primary" type="submit">計画・申請メモを書き出す</button>
               <a class="btn" id="aidPlanOfficial" target="_blank" rel="noopener noreferrer">公募要領・申請方法を確認 ↗</a>
             </div>
-            <p class="footer-note" id="aidSaveStatus" role="status">入力した内容はこのブラウザに保存します。メモを使い、公式の様式と窓口で提出してください。</p>
+            <p class="footer-note" id="aidSaveStatus" role="status">通常モードでは入力内容をこのブラウザーに保存します。申請は公式の様式と窓口で行ってください。</p>
           </form>
         </section>
       </section>
@@ -1005,6 +1007,11 @@
 (() => {
   'use strict';
   const STORE_KEY = 'financial-scope-v1';
+  const temporaryMode = new URLSearchParams(location.search).get('temporary') === '1';
+  const storage = {
+    getItem(key) { return temporaryMode ? null : localStorage.getItem(key); },
+    setItem(key,value) { if (!temporaryMode) localStorage.setItem(key,value); }
+  };
   const fields = {
     meta: [
       {key:'period',label:'決算期末日',type:'date'}, {key:'months',label:'会計期間（月）',type:'number',step:'1',min:'1',max:'36'},
@@ -1038,7 +1045,7 @@
   });
   function loadState(){
     try{
-      const raw=localStorage.getItem(STORE_KEY);
+      const raw=storage.getItem(STORE_KEY);
       if(raw){
         const previous=JSON.parse(raw);
         if(Array.isArray(previous.companies)&&previous.companies.length){
@@ -1067,9 +1074,11 @@
   const money=(n,unit='千円')=>n===null||!Number.isFinite(n)?'—':`${Math.round(n).toLocaleString('ja-JP')} ${unit}`;
   const ratio=(n,d=1)=>n===null||!Number.isFinite(n)?'—':`${(n/d).toLocaleString('ja-JP',{maximumFractionDigits:1,minimumFractionDigits:0})}%`;
   const periodLabel=p=>p?.period?`${p.period.slice(0,4)}年${p.period.slice(5,7)}月期`:'未設定の決算期';
-  const unitOf=p=>p?.unit||'千円';
-  function save(show=false){try{localStorage.setItem(STORE_KEY,JSON.stringify(state));$('savedLabel').textContent='保存済み';if(show)toast('この端末に保存しました');}catch(e){$('savedLabel').textContent='保存できません';toast('保存容量を超えました。CSVに出力してください');}}
-  function queueSave(){ $('savedLabel').textContent='保存中…';clearTimeout(saveTimer);saveTimer=setTimeout(()=>save(),250); }
+  const allowedUnits = ['円','千円','百万円'];
+  const allowedBases = ['個別','連結'];
+  const unitOf = p => allowedUnits.includes(p?.unit) ? p.unit : '千円';
+  function save(show=false){if(temporaryMode){$('savedLabel').textContent='一時利用';if(show)toast('必要な内容はCSVなどに書き出せます。');return;}try{storage.setItem(STORE_KEY,JSON.stringify(state));$('savedLabel').textContent='保存済み';if(show)toast('この端末に保存しました');}catch(e){$('savedLabel').textContent='保存できません';toast('保存容量を超えました。CSVに出力してください');}}
+  function queueSave(){ if(temporaryMode) return; $('savedLabel').textContent='保存中…';clearTimeout(saveTimer);saveTimer=setTimeout(()=>save(),250); }
   let toastTimer;function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2300);}
   function escAttr(s){return esc(s).replace(/`/g,'&#96;');}
   function renderCompanySelect(){const select=$('companySelect');select.innerHTML=state.companies.map(c=>`<option value="${escAttr(c.id)}">${esc(c.name)}${c.isDemo?' · デモ':''}</option>`).join('');select.value=activeCompany().id;}
@@ -1119,7 +1128,7 @@
     }
     if(!issues.length)issues.push({level:'good',title:'今ある数字では、目安に引っかかる項目はありません',copy:'数字の見え方は業種や時期で変わります。来期の支払い予定も見ておこう。'});
     return issues;}
-  function renderInsights(){const issues=dataWarnings(currentPeriod());$('insights').innerHTML=issues.slice(0,6).map(x=>`<div class="insight"><span class="insight-dot ${x.level==='bad'?'bad':x.level==='warn'?'warn':''}"></span><div><div class="insight-title">${x.title}</div><div class="insight-copy">${x.copy}</div></div></div>`).join('');}
+  function renderInsights(){const issues=dataWarnings(currentPeriod());$('insights').innerHTML=issues.slice(0,6).map(x=>`<div class="insight"><span class="insight-dot ${x.level==='bad'?'bad':x.level==='warn'?'warn':''}"></span><div><div class="insight-title">${x.title}</div><div class="insight-copy">${esc(x.copy)}</div></div></div>`).join('');}
   function renderSummary(){const c=activeCompany(),ps=c.periods;const rows=[['売上高','sales'],['営業利益','operatingIncome'],['営業CF','operatingCF'],['資産合計','totalAssets'],['負債合計','totalLiabilities'],['純資産合計','equity'],['流動比率','currentRatio'],['純資産比率','equityRatio'],['固定長期適合率','fixedLongRatio']];$('summaryTable').innerHTML=`<table class="period-table"><thead><tr><th>指標</th>${ps.map(p=>`<th>${esc(periodLabel(p))}</th>`).join('')}</tr></thead><tbody>${rows.map(([name,key])=>`<tr><td class="period-name">${name}</td>${ps.map(p=>{const v=['currentRatio','equityRatio','fixedLongRatio'].includes(key)?metrics(p)[key]:val(p,key);return `<td>${['currentRatio','equityRatio','fixedLongRatio'].includes(key)?ratio(v):money(v,unitOf(p))}</td>`;}).join('')}</tr>`).join('')}</tbody></table>`;}
 
   const chartKeys=[
@@ -1131,7 +1140,7 @@
   const chartModeKey='financial-scope-chart-mode-v1';
   const chartSeries=new Set(chartKeys.map(([key])=>key));
   let chartMode='line';
-  try{if(localStorage.getItem(chartModeKey)==='bar') chartMode='bar';}catch{}
+  try{if(storage.getItem(chartModeKey)==='bar') chartMode='bar';}catch{}
   function chartValues(periods,keys){
     const rows=periods.map(period=>keys.map(([key])=>{
       const value=val(period,key);
@@ -1219,7 +1228,7 @@
       const mode=event.target.closest('[data-chart-mode]')?.dataset.chartMode;
       if(!mode) return;
       chartMode=mode;
-      try{localStorage.setItem(chartModeKey,mode);}catch{}
+      try{storage.setItem(chartModeKey,mode);}catch{}
       renderChart();
     });
     $('chartLegend').addEventListener('click',event=>{
@@ -1242,8 +1251,8 @@
     }
   }
 
-  function renderReport(){const c=activeCompany(),p=currentPeriod(),m=metrics(p),warnings=dataWarnings(p);$('reportCompany').textContent=c.name;$('reportPeriod').textContent=`${periodLabel(p)} · ${p.basis||'区分未設定'} · ${unitOf(p)} · ${p.months||'—'}か月`;$('reportDate').textContent=`作成日：${new Date().toLocaleDateString('ja-JP')}`;const top=[['流動比率',ratio(m.currentRatio)],['当座比率',ratio(m.quickRatio)],['純資産比率（近似）',ratio(m.equityRatio)],['固定長期適合率',ratio(m.fixedLongRatio)],['営業利益率',ratio(m.operatingMargin)],['有利子負債返済年数（参考）',m.debtYears===null?'—':m.debtYears.toFixed(1)+'年']];$('reportContent').innerHTML=`<div class="report-block"><h3>主要指標</h3><div class="table-wrap"><table class="period-table"><thead><tr><th>指標</th><th>分析値</th><th>計算根拠</th></tr></thead><tbody>${top.map(([n,v])=>{const d=metricDefs.find(x=>x.name===n);return `<tr><td>${n}</td><td>${v}</td><td>${d?.source||'—'}</td></tr>`;}).join('')}</tbody></table></div></div><div class="report-block"><h3>確認ポイント</h3><ul>${warnings.map(x=>`<li><b>${x.title}：</b>${x.copy}</li>`).join('')}</ul></div><div class="report-block"><h3>分析上の前提</h3><p>純資産合計を自己資本の近似として使用しています。有利子負債は短期借入金、1年以内返済予定の長期借入金、長期借入金、社債の合計です。未入力項目や決算期の違いにより、指標を算出できない場合があります。</p><p>注意基準は一律の健全性判定ではありません。業種、季節性、会計方針、資金調達環境、将来の返済予定と合わせて確認してください。</p></div><div class="callout">本レポートは、入力された決算書データの整理と確認を支援する参考分析です。信用格付け、融資審査、税務・会計上の結論、将来の返済可能性を示すものではありません。</div>`;}
-  function renderThresholds(){const defs=[['currentRatio','流動比率の注意値（%）'],['equityRatio','純資産比率の注意値（%）'],['fixedLongRatio','固定長期適合率の注意値（%）'],['debtYears','返済年数の注意値（年）']],t=activeCompany().thresholds||defaultThresholds;$('thresholdFields').innerHTML=defs.map(([key,label])=>`<div class="field"><label for="threshold-${key}">${label}</label><input id="threshold-${key}" type="number" min="0" step="1" value="${t[key]}"></div>`).join('');}
+  function renderReport(){const c=activeCompany(),p=currentPeriod(),m=metrics(p),warnings=dataWarnings(p);$('reportCompany').textContent=c.name;$('reportPeriod').textContent=`${periodLabel(p)} · ${p.basis||'区分未設定'} · ${unitOf(p)} · ${p.months||'—'}か月`;$('reportDate').textContent=`作成日：${new Date().toLocaleDateString('ja-JP')}`;const top=[['流動比率',ratio(m.currentRatio)],['当座比率',ratio(m.quickRatio)],['純資産比率（近似）',ratio(m.equityRatio)],['固定長期適合率',ratio(m.fixedLongRatio)],['営業利益率',ratio(m.operatingMargin)],['有利子負債返済年数（参考）',m.debtYears===null?'—':m.debtYears.toFixed(1)+'年']];$('reportContent').innerHTML=`<div class="report-block"><h3>主要指標</h3><div class="table-wrap"><table class="period-table"><thead><tr><th>指標</th><th>分析値</th><th>計算根拠</th></tr></thead><tbody>${top.map(([n,v])=>{const d=metricDefs.find(x=>x.name===n);return `<tr><td>${n}</td><td>${v}</td><td>${d?.source||'—'}</td></tr>`;}).join('')}</tbody></table></div></div><div class="report-block"><h3>確認ポイント</h3><ul>${warnings.map(x=>`<li><b>${x.title}：</b>${esc(x.copy)}</li>`).join('')}</ul></div><div class="report-block"><h3>分析上の前提</h3><p>純資産合計を自己資本の近似として使用しています。有利子負債は短期借入金、1年以内返済予定の長期借入金、長期借入金、社債の合計です。未入力項目や決算期の違いにより、指標を算出できない場合があります。</p><p>注意基準は一律の健全性判定ではありません。業種、季節性、会計方針、資金調達環境、将来の返済予定と合わせて確認してください。</p></div><div class="callout">本レポートは、入力された決算書データの整理と確認を支援する参考分析です。信用格付け、融資審査、税務・会計上の結論、将来の返済可能性を示すものではありません。</div>`;}
+  function renderThresholds(){const defs=[['currentRatio','流動比率の注意値（%）'],['equityRatio','純資産比率の注意値（%）'],['fixedLongRatio','固定長期適合率の注意値（%）'],['debtYears','返済年数の注意値（年）']],t=activeCompany().thresholds||defaultThresholds;$('thresholdFields').innerHTML=defs.map(([key,label])=>`<div class="field"><label for="threshold-${key}">${label}</label><input id="threshold-${key}" type="number" min="0" step="1" value="${escAttr(t[key])}"></div>`).join('');}
   function renderDemoNotice(){
     const company=activeCompany();
     $('demoNotice').hidden=!company.isDemo;
@@ -1254,35 +1263,123 @@
   }
   function renderDashboard(){renderEdinetSource();renderTaxProfile();renderDemoNotice();renderCompanySelect();renderKpis();renderMetrics();renderInsights();renderSummary();renderChart();renderReport();updateChatContext();}
   function page(name){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));const isAid=name==='subsidy'||name==='grant';$(isAid?'aidPage':name+'Page').classList.add('active');document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.page===name));$('crumbLabel').textContent={overview:'ダッシュボード',statements:'決算書を入力',report:'まとめレポート',tax:'税務・税金試算',wealth:'資産形成・ふるさと納税',edinet:'EDINET企業分析',sole:'個人事業の学習',knowledge:'会計・税務ノウハウ',subsidy:'補助金を探す',grant:'助成金を探す',strategy:'中期経営計画',pitch:'ピッチ資料を作る',learning:'学習'}[name];if(isAid)showAidSearch(name);if(name!=='learning')$('studyAudio')?.pause();if(name!=='pitch' && practice?.startAt!=null){stopPracticeClock();renderPracticeSlide();}if(name==='statements')renderInput();if(name==='report')renderReport();if(name==='overview')renderChart();renderPageVoice();$('sidebar').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'});}
-  function toCsv(rows){return rows.map(row=>row.map(v=>{const s=String(v??'');return /[",\n\r]/.test(s)?`"${s.replace(/"/g,'""')}"`:s;}).join(',')).join('\r\n');}
+  function spreadsheetText(value) {
+    const text = String(value ?? '');
+    return /^\s*[=+\-@]|^[\t\r\n]/u.test(text.normalize('NFKC')) ? "'" + text : text;
+  }
+
+  function toCsv(rows){
+    return rows.map(row=>row.map(value=>{
+      const cell = typeof value === 'number' && Number.isFinite(value) ? String(value) : spreadsheetText(value);
+      return /[",\r\n]/.test(cell) ? '"' + cell.replaceAll('"','""') + '"' : cell;
+    }).join(',')).join('\r\n');
+  }
   function download(name,text,type='text/csv;charset=utf-8'){const blob=new Blob(['\ufeff',text],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),500);}
   const csvKeys=['period','months','unit','basis','industry',...fields.bs.map(f=>f.key),...fields.pl.map(f=>f.key),...fields.cf.map(f=>f.key)];
-  function exportCsv(){const rows=[csvKeys,...activeCompany().periods.map(p=>csvKeys.map(k=>p[k]??''))];download(`${activeCompany().name.replace(/[\\/:*?"<>|]/g,'_')}_financial.csv`,toCsv(rows));toast('CSVを出力しました');}
-  function parseCsv(text){const out=[];let row=[],v='',quoted=false;for(let i=0;i<text.length;i++){const ch=text[i];if(quoted){if(ch==='"'&&text[i+1]==='"'){v+='"';i++;}else if(ch==='"')quoted=false;else v+=ch;}else if(ch==='"')quoted=true;else if(ch===','){row.push(v);v='';}else if(ch==='\n'){row.push(v.replace(/\r$/,''));out.push(row);row=[];v='';}else v+=ch;}if(v!==''||row.length){row.push(v.replace(/\r$/,''));out.push(row);}return out.filter(r=>r.some(c=>c.trim()!==''));}
-  function importCsv(file){
-    const reader=new FileReader();
-    reader.onload=()=>{
-      try{
-        const rows=parseCsv(String(reader.result||'').replace(/^\ufeff/,''));
-        if(rows.length<2)throw Error('データ行がありません');
-        const headers=rows[0].map(x=>x.trim()),map=new Map(headers.map((h,i)=>[h,i]));
-        if(!map.has('period'))throw Error('period列がありません。テンプレートを使用してください');
-        const numericKeys=['months',...fields.bs.map(f=>f.key),...fields.pl.map(f=>f.key),...fields.cf.map(f=>f.key)];
-        const imported=rows.slice(1).map((row,rowIndex)=>{
-          const p=blankPeriod();
-          for(const k of csvKeys){
-            if(!map.has(k))continue;
-            const v=(row[map.get(k)]??'').trim();
-            if(numericKeys.includes(k)&&v!==''&&!Number.isFinite(Number(v)))throw Error(`${rowIndex+2}行目の「${labels[k]||k}」は数値で入力してください`);
-            p[k]=numericKeys.includes(k)?(v===''?'':Number(v)):v;
-          }
-          if(p.months!==''&&(!Number.isFinite(Number(p.months))||p.months<1||p.months>36))throw Error(`${rowIndex+2}行目の会計期間（月）を確認してください`);
-          return p;
-        });
-        activeCompany().periods=imported;selectedPeriod=0;save();renderInput();renderDashboard();toast(`${imported.length}期分を取り込みました`);
-      }catch(e){toast(`取込できません：${e.message}`);}finally{$('importFile').value='';}
-    };
-    reader.readAsText(file,'utf-8');
+  const csvNumbers = new Set(['months',...fields.bs.map(f=>f.key),...fields.pl.map(f=>f.key),...fields.cf.map(f=>f.key)]);
+  function exportCsv(){const rows=[csvKeys,...activeCompany().periods.map(p=>csvKeys.map(k=>csvNumbers.has(k)?num(p[k])??'':p[k]??''))];download(`${activeCompany().name.replace(/[\\/:*?"<>|]/g,'_')}_financial.csv`,toCsv(rows));toast('CSVを出力しました');}
+  const csvByteLimit = 2 * 1024 * 1024;
+  const csvRowLimit = 1000;
+
+  function parseCsv(text) {
+    const rows = [];
+    let row = [], cell = '', quoted = false, closed = false;
+    function nextCell() {
+      if (row.length >= 80) throw Error('CSVの列数が多すぎます。');
+      row.push(cell);
+      cell = '';
+      closed = false;
+    }
+    function nextRow() {
+      nextCell();
+      if (row.some(value => value.trim() !== '')) {
+        if (rows.length === csvRowLimit + 1) throw Error('CSVは1,000件まで取り込めます。');
+        rows.push(row);
+      }
+      row = [];
+    }
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (quoted) {
+        if (ch === '"' && text[i+1] === '"') { cell += '"'; i++; }
+        else if (ch === '"') { quoted = false; closed = true; }
+        else cell += ch;
+      } else if (ch === ',') nextCell();
+      else if (ch === '\n' || ch === '\r') {
+        if (ch === '\r' && text[i+1] === '\n') i++;
+        nextRow();
+      } else if (closed || (ch === '"' && cell)) {
+        throw Error('CSVの引用符の位置を確認してください。');
+      } else if (ch === '"') quoted = true;
+      else cell += ch;
+    }
+    if (quoted) throw Error('CSVに閉じていない引用符があります。');
+    if (cell || closed || row.length) nextRow();
+    return rows;
+  }
+
+  function validCsvDate(value) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith('0000')) return false;
+    const date = new Date(value+'T00:00:00Z');
+    return Number.isFinite(date.valueOf()) && date.toISOString().slice(0,10) === value;
+  }
+
+  function readFinancialCsv(text) {
+    const [headers,...rows] = parseCsv(text.replace(/^\ufeff/,''));
+    if (!rows.length) throw Error('データ行がありません。');
+    const byName = new Map(headers.map((name,i)=>[name.trim(),i]));
+    if (byName.size !== headers.length) throw Error('同じ名前の列が重複しています。');
+    if (!byName.has('period')) throw Error('period列がありません。テンプレートを使ってください。');
+    return rows.map((row,index)=>{
+      const period = blankPeriod();
+      const fail = label => { throw Error((index+2)+'行目の'+label+'を確認してください。'); };
+      for (const key of csvKeys) {
+        if (!byName.has(key)) continue;
+        let value = (row[byName.get(key)] ?? '').trim();
+        if (csvNumbers.has(key) && value !== '') {
+          const number = Number(value);
+          if (!Number.isFinite(number)) fail(labels[key] || '会計期間（月）');
+          if (key === 'months' && (!Number.isInteger(number) || number < 1 || number > 36)) fail('会計期間（月）');
+          value = number;
+        }
+        if (key === 'period' && value !== '' && !validCsvDate(value)) fail('決算期末日（YYYY-MM-DD）');
+        if (key === 'unit' && value !== '' && !allowedUnits.includes(value)) fail('金額単位（円・千円・百万円）');
+        if (key === 'basis' && value !== '' && !allowedBases.includes(value)) fail('決算区分（個別・連結）');
+        if (key === 'industry') {
+          if (value.startsWith("'") && spreadsheetText(value.slice(1)) === value) value = value.slice(1);
+          if (value.length > 200) fail('業種（200文字以内）');
+        }
+        if ((key === 'unit' || key === 'basis') && value === '') continue;
+        period[key] = value;
+      }
+      return period;
+    });
+  }
+
+  let csvImportPending = false;
+  async function importCsv(file) {
+    const picker = $('importFile');
+    if (csvImportPending) return;
+    csvImportPending = true;
+    picker.disabled = true;
+    const target = activeCompany();
+    try {
+      if (file.size > csvByteLimit) throw Error('CSVファイルは2MBまでです。');
+      const imported = readFinancialCsv(await file.text());
+      if (activeCompany() !== target) throw Error('対象の会社が切り替わりました。もう一度取り込んでください。');
+      target.periods = imported;
+      selectedPeriod = 0;
+      save();
+      renderInput();
+      renderDashboard();
+      toast(imported.length+'期分を取り込みました');
+    } catch(error) {
+      toast('取込できません：'+error.message);
+    } finally {
+      csvImportPending = false;
+      picker.disabled = false;
+      picker.value = '';
+    }
   }
   function makeTemplate(){const sample=blankPeriod();sample.period='2026-03-31';sample.industry='';download('financial-template.csv',toCsv([csvKeys,csvKeys.map(k=>sample[k]??'') ]));toast('CSVテンプレートを出力しました');}
   function createCompany(name,entityType){const c={entityType,id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),name:name.trim(),periods:[blankPeriod()],thresholds:{...defaultThresholds}};state.companies.push(c);state.activeId=c.id;selectedPeriod=0;save();renderThresholds();renderDashboard();renderInput();}
@@ -1301,7 +1398,15 @@
     save();
     page('overview');
   }
-  function bind(){bindChart();$('openSoleDemo').addEventListener('click',showSoleDemo);document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>page(b.dataset.page)));document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>page(b.dataset.goto)));$('companySelect').addEventListener('change',e=>{state.activeId=e.target.value;selectedPeriod=activeCompany().periods.length-1;renderThresholds();renderDashboard();renderInput();save();});$('periodSelect').addEventListener('change',e=>{selectedPeriod=Number(e.target.value);renderInput();renderDashboard();});document.querySelector('.content').addEventListener('input',onFieldChange);document.querySelector('.content').addEventListener('change',onFieldChange);$('thresholdFields').addEventListener('input',e=>{const key=e.target.id?.replace('threshold-',''),t=activeCompany().thresholds;if(!key||!(key in t))return;const n=Number(e.target.value);if(Number.isFinite(n)&&n>=0){t[key]=n;save();renderDashboard();}});
+  function bind(){
+    if(temporaryMode){
+      $('temporaryNotice').hidden=false;
+      $('storageModeLabel').textContent='一時利用モード';
+      $('storageModeLink').textContent='通常モードを開く ↗';
+      $('storageModeLink').href='./';
+      $('saveBtn').hidden=true;
+    }
+    bindChart();$('openSoleDemo').addEventListener('click',showSoleDemo);document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>page(b.dataset.page)));document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>page(b.dataset.goto)));$('companySelect').addEventListener('change',e=>{state.activeId=e.target.value;selectedPeriod=activeCompany().periods.length-1;renderThresholds();renderDashboard();renderInput();save();});$('periodSelect').addEventListener('change',e=>{selectedPeriod=Number(e.target.value);renderInput();renderDashboard();});document.querySelector('.content').addEventListener('input',onFieldChange);document.querySelector('.content').addEventListener('change',onFieldChange);$('thresholdFields').addEventListener('input',e=>{const key=e.target.id?.replace('threshold-',''),t=activeCompany().thresholds;if(!key||!(key in t))return;const n=Number(e.target.value);if(Number.isFinite(n)&&n>=0){t[key]=n;save();renderDashboard();}});
     $('addPeriodBtn').addEventListener('click',()=>{activeCompany().periods.push(blankPeriod());selectedPeriod=activeCompany().periods.length-1;renderInput();renderDashboard();save();page('statements');});$('deletePeriodBtn').addEventListener('click',()=>{if(activeCompany().periods.length<=1){toast('各社に最低1期のデータが必要です');return;}if(confirm(`${periodLabel(currentPeriod())}を削除しますか？`)){activeCompany().periods.splice(selectedPeriod,1);selectedPeriod=Math.max(0,selectedPeriod-1);renderInput();renderDashboard();save();}});$('saveBtn').addEventListener('click',()=>save(true));$('exportBtn').addEventListener('click',exportCsv);$('templateBtn').addEventListener('click',makeTemplate);$('importFile').addEventListener('change',e=>{if(e.target.files?.[0])importCsv(e.target.files[0]);});$('printBtn').addEventListener('click',()=>window.print());$('reportPrintBtn').addEventListener('click',()=>window.print());$('menuBtn').addEventListener('click',()=>$('sidebar').classList.toggle('open'));
     $('newCompanyBtn').addEventListener('click',()=>{$('newCompanyName').value='';$('newCompanyType').value=entityType();$('companyModal').classList.add('open');$('newCompanyName').focus();});$('duplicateCompanyBtn').addEventListener('click',()=>{const c=activeCompany(),copy={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),name:`${c.name}（複製）`,entityType:entityType(),periods:JSON.parse(JSON.stringify(c.periods)),thresholds:{...c.thresholds}};state.companies.push(copy);state.activeId=copy.id;selectedPeriod=copy.periods.length-1;save();renderThresholds();renderDashboard();renderInput();toast('会社データを複製しました');});$('deleteCompanyBtn').addEventListener('click',()=>{if(state.companies.length<=1){toast('最後の1社は削除できません');return;}if(confirm(`「${activeCompany().name}」と登録データを削除しますか？`)){state.companies=state.companies.filter(c=>c.id!==state.activeId);state.activeId=state.companies[0].id;selectedPeriod=activeCompany().periods.length-1;save();renderThresholds();renderDashboard();renderInput();toast('会社データを削除しました');}});$('cancelCompany').addEventListener('click',()=>$('companyModal').classList.remove('open'));$('createCompany').addEventListener('click',()=>{const n=$('newCompanyName').value.trim();if(!n){toast('会社名を入力してください');return;}createCompany(n,$('newCompanyType').value);$('companyModal').classList.remove('open');page('statements');});$('companyModal').addEventListener('click',e=>{if(e.target===$('companyModal'))$('companyModal').classList.remove('open');});$('newCompanyName').addEventListener('keydown',e=>{if(e.key==='Enter')$('createCompany').click();});}
 
@@ -1587,7 +1692,7 @@
       "voiceError": "音声を認識できませんでした。もう一度試すか、文字で入力してください。",
       "micDenied": "マイクを使えません。ブラウザーの権限を確認してください。",
       "noVoice": "このブラウザーでは音声入力を利用できません。",
-      "micNotice": "音声認識にはブラウザーのサービスが使われます。",
+      "micNotice": "ブラウザーの設定によって録音音声が外部の音声認識サービスに送信されます。機密情報はテキストで入力してください。",
       "enable": "端末内AIを使う",
       "ready": "端末内AIが使えます",
       "unavailable": "決算データガイド · この言語の端末内AIは利用不可",
@@ -1622,7 +1727,7 @@
       "voiceError": "No speech was recognized. Try again or type your question.",
       "micDenied": "Microphone access is unavailable. Check your browser permissions.",
       "noVoice": "Voice input is unavailable in this browser.",
-      "micNotice": "Speech recognition may use your browser provider’s service.",
+      "micNotice": "Your browser may send microphone audio to an external service. Type confidential information instead.",
       "enable": "Enable on-device AI",
       "ready": "On-device AI is ready",
       "unavailable": "Finance guide · On-device AI unavailable for this language",
@@ -1657,7 +1762,7 @@
       "voiceError": "음성을 인식하지 못했어요. 다시 시도하거나 글자로 입력하세요.",
       "micDenied": "마이크를 사용할 수 없어요. 브라우저 권한을 확인하세요.",
       "noVoice": "이 브라우저에서는 음성 입력을 사용할 수 없어요.",
-      "micNotice": "음성 인식에 브라우저 제공업체의 서비스가 사용될 수 있어요.",
+      "micNotice": "브라우저가 음성을 외부 서비스로 전송할 수 있습니다. 기밀 정보는 키보드로 입력하세요.",
       "enable": "기기 내 AI 사용",
       "ready": "기기 내 AI를 사용할 수 있어요",
       "unavailable": "재무 가이드 · 이 언어의 기기 내 AI는 사용할 수 없어요",
@@ -1692,7 +1797,7 @@
       "voiceError": "未识别到语音。请重试或输入文字。",
       "micDenied": "无法使用麦克风。请检查浏览器权限。",
       "noVoice": "当前浏览器不支持语音输入。",
-      "micNotice": "语音识别可能使用浏览器提供商的服务。",
+      "micNotice": "浏览器可能会把录音发送到外部服务。机密信息请使用键盘输入。",
       "enable": "启用设备端 AI",
       "ready": "设备端 AI 已就绪",
       "unavailable": "财务指南 · 此语言暂不支持设备端 AI",
@@ -2030,7 +2135,7 @@
   const chatLocaleKey = 'financial-chat-language-v1';
   function readChatLocale(){
     try{
-      const stored = localStorage.getItem(chatLocaleKey);
+      const stored = storage.getItem(chatLocaleKey);
       if(Object.hasOwn(chatLocales,stored)) return stored;
     }catch{}
     return 'ja';
@@ -2371,7 +2476,7 @@
   const appearanceKey = 'financial-scope-appearance-v1';
   function readAppearance(){
     try {
-      const saved = JSON.parse(localStorage.getItem(appearanceKey) || '{}');
+      const saved = JSON.parse(storage.getItem(appearanceKey) || '{}');
       return {
         theme: Object.hasOwn(chatPersonas,saved?.theme) && !Object.hasOwn(languageCharacters,saved.theme) ? saved.theme : 'gal',
         persona: Object.hasOwn(chatPersonas,saved?.persona) ? saved.persona : 'gal'
@@ -2384,7 +2489,7 @@
   const appearance = readAppearance();
   const currentPersona = () => chatPersonas[appearance.persona];
   function saveAppearance(){
-    try {localStorage.setItem(appearanceKey,JSON.stringify(appearance));} catch {}
+    try {storage.setItem(appearanceKey,JSON.stringify(appearance));} catch {}
   }
 
   function chatAuthor(persona, ai=false){
@@ -2737,7 +2842,7 @@
       aiSetupController?.abort();
       aiSetupController = undefined;
       chatLocaleId = event.target.value;
-      try{localStorage.setItem(chatLocaleKey,chatLocaleId);}catch{}
+      try{storage.setItem(chatLocaleKey,chatLocaleId);}catch{}
       refreshChatLocale();
       chatContextState = undefined;
       updateChatContext();
@@ -3120,13 +3225,13 @@
   const filingKey='financial-sole-filing-'+filingYear;
   function filingPreferences(){
     try{
-      const data=JSON.parse(localStorage.getItem(filingKey)||'{}');
+      const data=JSON.parse(storage.getItem(filingKey)||'{}');
       return {type:data.type==='white'?'white':'blue',checks:data.checks||{}};
     }catch{return {type:'blue',checks:{}};}
   }
   const filingSettings=filingPreferences();
   function saveFiling(){
-    try{localStorage.setItem(filingKey,JSON.stringify(filingSettings));}catch{}
+    try{storage.setItem(filingKey,JSON.stringify(filingSettings));}catch{}
   }
   function renderFilingChecklist(){
     const blue=filingSettings.type==='blue';
@@ -3604,16 +3709,13 @@
   const aidDate = new Intl.DateTimeFormat('ja-JP',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Tokyo'});
 
   let aidKind = 'subsidy';
-  let aidSnapshot = null;
-  let aidSnapshotError = false;
-  let aidSnapshotRequest;
   let aidVisibleCount = 20;
   let aidSelected = null;
   let aidResults = [];
   const aidPlanKey = 'financial-scope-application-notes-v1';
   let aidDrafts = {};
   try{
-    const saved = JSON.parse(localStorage.getItem(aidPlanKey) || '{}');
+    const saved = JSON.parse(storage.getItem(aidPlanKey) || '{}');
     if(saved && !Array.isArray(saved) && typeof saved==='object') aidDrafts = saved;
   }catch{}
 
@@ -3641,19 +3743,6 @@
     const end = Date.parse(item.end);
     return Number.isFinite(end) && end>=now && (!Number.isFinite(start) || start<=now);
   }
-  function aidLiveItem(row){
-    if(!row || !/^[A-Za-z0-9]{10,18}$/.test(row.id) || typeof row.title!=='string' ||
-      !/補助/.test(row.title) || /助成金|奨励金/.test(row.title)) return null;
-    return {type:'subsidy',id:'j-'+row.id,title:row.title,live:true,area:String(row.area || ''),
-      industries:Array.isArray(row.industries)?row.industries:[],institution:String(row.institution || ''),
-      start:row.start,end:row.end,limit:Number(row.limit),employees:String(row.employees || ''),
-      tags:[[/販路|販売|出展|展示会|観光|商品開発/,'販路開拓'],[/設備|省力|生産性|効率|機械/,'設備・省力化'],
-        [/DX|デジタル|IT導入|AI導入|システム/i,'IT・DX'],[/創業|起業|新事業|事業進出/,'創業・新事業'],
-        [/省エネ|脱炭素|再エネ|電力/,'省エネ'],[/承継|M&A/i,'事業承継']]
-        .filter(([pattern])=>pattern.test(row.title)).map(([,tag])=>tag),
-      detail:'対象要件・経費・申請先はJグランツの公募要領で確認してください。',
-      url:'https://www.jgrants-portal.go.jp/subsidy/'+row.id};
-  }
   function searchAid(items,filters,now=Date.now()){
     const {type,pref,city,industry,purpose,openOnly,cityOnly} = filters;
     const terms = aidText(filters.keyword).split(/\s+/).filter(Boolean);
@@ -3675,7 +3764,7 @@
   function aidFilters(){
     return {type:aidKind,...aidLocation($('aidCity').value,$('aidPref').value),
       industry:$('aidIndustry').value,purpose:$('aidPurpose').value,keyword:$('aidKeyword').value,
-      cityOnly:$('aidCityOnly').checked,openOnly:aidKind==='subsidy' && $('aidOpenOnly').checked};
+      cityOnly:$('aidCityOnly').checked};
   }
   function renderAidSearch(){
     const filters = aidFilters();
@@ -3685,14 +3774,10 @@
     $('aidLinks').innerHTML = aidLink(type.official,type.officialLabel)+aidLink(type.extra,type.extraLabel)+
       (region ? aidLink(region,(aidKind==='subsidy' && aidLocalLinks[city]?.[0] ? city : pref)+'の公式案内') : '')+
       (aidKind==='grant' ? aidLink(aidMhlw+'index_00060.html','雇用関係助成金の電子申請') : '');
-    const date = aidSnapshot?.updatedAt ? Date.parse(aidSnapshot.updatedAt) : NaN;
-    $('aidFeedStatus').textContent = aidKind==='grant' ? '厚生労働省の主要な雇用・労働関係助成金を掲載しています。受付状況と所管窓口は各制度の公式案内をご確認ください。' :
-      aidSnapshotError ? 'Jグランツの公募データを読み込めませんでした。制度ガイドと公式検索をご利用ください。' :
-      !Number.isFinite(date) ? 'Jグランツの公募データを読み込んでいます。制度ガイドも検索できます。' :
-      'Jグランツ収録：'+aidSnapshot.rows.length+'件（'+aidDate.format(date)+'更新）。'+
-        (aidSnapshot.failures ? '一部の検索条件で公募を取得できませんでした。' : '')+
-        (Date.now()-date>36*60*60*1000 ? '取得から時間が経過しています。' : '')+'募集状況は公式要領をご確認ください。';
-    aidResults = searchAid([...aidCatalog,...(aidSnapshot?.rows ?? [])],filters);
+    $('aidFeedStatus').textContent = aidKind==='grant'
+      ? '雇用・労働関係の制度ガイドです。受付状況は各制度の公式案内でご確認ください。'
+      : '補助金の制度ガイドです。最新の公募と申請条件はJグランツなどの公式サイトでご確認ください。';
+    aidResults = searchAid(aidCatalog,filters);
     const where = [pref,city].filter(Boolean).join(' ');
     $('aidCount').textContent = (where ? where+' ／ ' : '')+(aidResults.length ? aidResults.length+'件の候補' :
       '該当する候補が見つかりませんでした。条件を広げるか、公式検索でご確認ください。');
@@ -3725,20 +3810,9 @@
     const previousPurpose = $('aidPurpose').value;
     aidSelect('aidPurpose','すべての目的',config.uses);
     if(config.uses.includes(previousPurpose)) $('aidPurpose').value = previousPurpose;
-    $('aidOpenWrap').hidden = type!=='subsidy';
     aidVisibleCount = 20;
     renderAidSearch();
     renderAidDraftButtons();
-    if(type==='subsidy' && !aidSnapshotRequest){
-      aidSnapshotRequest = fetch('./subsidy-catalog.json',{signal:AbortSignal.timeout(10000)})
-        .then(response=>{if(!response.ok) throw new Error('Unavailable');return response.json();})
-        .then(data=>{
-          if(!Array.isArray(data.rows) || data.failures>=data.queries) throw new Error('Invalid catalogue');
-          aidSnapshot = {...data,rows:data.rows.map(aidLiveItem).filter(Boolean)};
-        })
-        .catch(()=>{aidSnapshotError=true;})
-        .finally(()=>{if(aidKind==='subsidy') renderAidSearch();});
-    }
   }
 
   const aidNumberMax = 1000000000000;
@@ -3811,7 +3885,7 @@
       else field.value = String(value);
     }
     renderAidBudget();
-    $('aidSaveStatus').textContent = draft?'この端末に保存したメモを表示しています。':'入力した内容はこのブラウザに保存します。';
+    $('aidSaveStatus').textContent = temporaryMode ? '一時利用中です。必要な内容は書き出してください。' : draft ? 'このブラウザーに保存したメモを表示しています。' : '入力内容はこのブラウザーに保存します。';
     $('aidPlan').hidden = false;
     $('aidPlanHeading').focus({preventScroll:true});
     $('aidPlan').scrollIntoView({block:'start',behavior:'instant'});
@@ -3821,8 +3895,8 @@
     const {id,title,type,url,detail}=aidSelected;
     aidDrafts[id] = {item:{id,title,type,url,detail},values:aidPlanValues(),modified:Date.now()};
     try{
-      localStorage.setItem(aidPlanKey,JSON.stringify(aidDrafts));
-      $('aidSaveStatus').textContent = 'この端末に保存しました。';
+      storage.setItem(aidPlanKey,JSON.stringify(aidDrafts));
+      $('aidSaveStatus').textContent = temporaryMode ? 'このタブで編集中です。必要な内容は書き出してください。' : 'このブラウザーに保存しました。';
     }catch{
       $('aidSaveStatus').textContent = 'ブラウザに保存できません。計画・申請メモを書き出せます。';
     }
@@ -3939,7 +4013,7 @@
   const strategyFormat = new Intl.NumberFormat('ja-JP',{maximumFractionDigits:1});
   const strategyMoney = n=>strategyFormat.format(n)+'万円';
   let strategyDraft = {};
-  try{strategyDraft=JSON.parse(localStorage.getItem(strategyStoreKey) || '{}') || {};}catch{}
+  try{strategyDraft=JSON.parse(storage.getItem(strategyStoreKey) || '{}') || {};}catch{}
   const strategyValues = id=>Object.fromEntries(new FormData($(id)));
   function strategyForecast(values){
     if(['baseYear','sales','profit','growth','margin'].some(key=>values[key]==='' || values[key]==null)) return null;
@@ -3962,7 +4036,7 @@
   }
   function saveStrategy(){
     try{
-      localStorage.setItem(strategyStoreKey,JSON.stringify({plan:strategyValues('strategyForm'),pitch:strategyValues('pitchForm')}));
+      storage.setItem(strategyStoreKey,JSON.stringify({plan:strategyValues('strategyForm'),pitch:strategyValues('pitchForm')}));
       return true;
     }catch{return false;}
   }
@@ -4505,7 +4579,7 @@
   let sparLastApply=null;
   let sparBusy=false;
   try{
-    const stored=JSON.parse(localStorage.getItem(sparStorageKey)||'{}');
+    const stored=JSON.parse(storage.getItem(sparStorageKey)||'{}');
     const settings=stored?.settings;
     if(settings && Object.hasOwn(sparFrameworks,settings.framework)){
       sparSettings.framework=settings.framework;
@@ -4517,7 +4591,7 @@
   }catch{}
 
   function saveSpar(){
-    try{localStorage.setItem(sparStorageKey,JSON.stringify({settings:sparSettings,history:sparHistory.slice(-48)}));return true;}catch{return false;}
+    try{storage.setItem(sparStorageKey,JSON.stringify({settings:sparSettings,history:sparHistory.slice(-48)}));return true;}catch{return false;}
   }
   function sparTargetField(key){
     return sparTargets.some(target=>target.key===key)?$('pitch-'+key):null;
@@ -4666,7 +4740,7 @@
     renderPitch();
     renderSparTarget();
     $('sparUndo').hidden=false;
-    $('sparDraftStatus').textContent=saveStrategy()?'ピッチの下書きに反映し、この端末に保存しました。':'ピッチの下書きに反映しました。ブラウザへの保存はできませんでした。';
+    $('sparDraftStatus').textContent=saveStrategy()?(temporaryMode?'このタブの下書きに反映しました。':'ピッチの下書きに反映し、このブラウザーに保存しました。'):'ピッチの下書きに反映しました。ブラウザへの保存はできませんでした。';
   }
   function undoSparDraft(){
     if(!sparLastApply) return;
@@ -4714,7 +4788,7 @@
     renderSparThread(true);
     const saved=saveSpar();
     const status=$('sparStatus');
-    status.textContent=saved?'会話をこの端末に保存しました。':'ブラウザに会話を保存できませんでした。';
+    status.textContent=saved?(temporaryMode?'会話をこのタブに表示しています。':'会話をこのブラウザーに保存しました。'):'ブラウザに会話を保存できませんでした。';
     if(!$('sparAi').checked||typeof globalThis.LanguageModel?.create!=='function') return;
     sparBusy=true;
     $('sparSend').disabled=true;
@@ -4789,10 +4863,10 @@
     restoreStrategyForm('pitchForm',strategyDraft.pitch);
     $('strategyForm').addEventListener('submit',event=>event.preventDefault());
     $('pitchForm').addEventListener('submit',event=>event.preventDefault());
-    $('strategyForm').addEventListener('input',()=>{renderStrategy();$('strategyStatus').textContent=saveStrategy()?'この端末に保存しました。':'ブラウザに保存できません。';});
+    $('strategyForm').addEventListener('input',()=>{renderStrategy();$('strategyStatus').textContent=saveStrategy()?(temporaryMode?'このタブで編集中です。':'このブラウザーに保存しました。'):'ブラウザに保存できません。';});
     $('pitchForm').addEventListener('input',()=>{
       renderPitch();
-      $('pitchStatus').textContent=saveStrategy()?'この端末に保存しました。':'ブラウザに保存できません。';
+      $('pitchStatus').textContent=saveStrategy()?(temporaryMode?'このタブで編集中です。':'このブラウザーに保存しました。'):'ブラウザに保存できません。';
       if(practice?.started) $('rehearseStatus').textContent='編集した内容は「やり直す」で練習に反映します。';
     });
     $('strategySample').addEventListener('click',()=>{restoreStrategyForm('strategyForm',strategyExamples,true);renderStrategy();saveStrategy();});
@@ -5047,7 +5121,7 @@
   let studyTesting=false;
   let studyLocked=false;
   try{
-    const saved=JSON.parse(localStorage.getItem(studyKey)||'{}');
+    const saved=JSON.parse(storage.getItem(studyKey)||'{}');
     if(['language','ai','it'].includes(saved?.area)) studySettings.area=saved.area;
     if(Object.hasOwn(studyLanguages,saved?.language)) studySettings.language=saved.language;
     if(Object.hasOwn(studyContexts,saved?.context)) studySettings.context=saved.context;
@@ -5060,7 +5134,7 @@
     if(saved?.solved && typeof saved.solved==='object') studySettings.solved=saved.solved;
   }catch{}
   function saveStudy(){
-    try{localStorage.setItem(studyKey,JSON.stringify(studySettings));return true;}catch{return false;}
+    try{storage.setItem(studyKey,JSON.stringify(studySettings));return true;}catch{return false;}
   }
   function studyActive(){
     const {area,language,context,tracks,positions}=studySettings;

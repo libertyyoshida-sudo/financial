@@ -6,12 +6,9 @@ on:
     paths:
       - "index.html"
       - "financial-analysis-design.md"
-      - "scripts/collect-subsidies.mjs"
       - "scripts/build-learning-audio.mjs"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
-  schedule:
-    - cron: '27 21 * * *'
 
 permissions:
   contents: read
@@ -30,9 +27,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
       - name: Configure Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
       - name: Prepare site
         run: |
           mkdir dist
@@ -44,15 +43,13 @@ jobs:
             sudo apt-get install -y --no-install-recommends espeak-ng ffmpeg
           fi
           node scripts/build-learning-audio.mjs dist/learning-audio
-      - name: Fetch public J-Grants listings
-        run: node scripts/collect-subsidies.mjs dist/subsidy-catalog.json
       - name: Upload site artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
           path: dist
           name: github-pages-${{ github.run_attempt }}
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
         with:
           artifact_name: github-pages-${{ github.run_attempt }}
